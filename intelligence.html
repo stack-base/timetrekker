@@ -53,7 +53,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-    /* Full Dynamic Viewport Height for iOS Safari & Android Chrome */
     html, body {
         height: 100vh;
         height: 100dvh;
@@ -69,12 +68,10 @@
         overscroll-behavior: none;
     }
 
-    /* Safe Area Padding */
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .pb-safe-composer { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 
-    /* Minimal Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #333537; border-radius: 9999px; }
@@ -82,24 +79,15 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Gemini-Style Coral Gradient Greeting */
     .coral-gradient-text {
         background: linear-gradient(90deg, #ff5757 0%, #ff8a65 55%, #ffb49a 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
 
-    /* AI Prose Readability */
-    .ai-prose {
-        line-height: 1.65;
-        color: #e3e3e3;
-    }
-    .ai-prose strong {
-        color: #ffffff;
-        font-weight: 600;
-    }
+    .ai-prose { line-height: 1.65; color: #e3e3e3; }
+    .ai-prose strong { color: #ffffff; font-weight: 600; }
 
-    /* Smooth Animations */
     @keyframes fadeSlideUp {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
@@ -121,52 +109,36 @@
         50% { transform: rotate(180deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 138, 101, 0.55)); }
         100% { transform: rotate(360deg) scale(0.92); filter: drop-shadow(0 0 2px rgba(255, 87, 87, 0.25)); }
     }
-    .sparkle-thinking {
-        animation: sparkleSpinPulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
+    .sparkle-thinking { animation: sparkleSpinPulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 
     /* Collapsible Desktop Sidebar Rail */
     @media (min-width: 1024px) {
-        #sidebar {
-            width: 280px;
-            transition: width 0.25s cubic-bezier(0.2, 0, 0, 1);
-        }
-        #sidebar.is-collapsed {
-            width: 68px;
-        }
+        #sidebar { width: 280px; transition: width 0.25s cubic-bezier(0.2, 0, 0, 1); }
+        #sidebar.is-collapsed { width: 68px; }
         #sidebar.is-collapsed .sidebar-label,
-        #sidebar.is-collapsed .sidebar-section-full {
-            display: none !important;
-        }
-        #sidebar.is-collapsed .sidebar-icon-btn {
-            justify-content: center;
-            padding-left: 0;
-            padding-right: 0;
-        }
+        #sidebar.is-collapsed .sidebar-section-full { display: none !important; }
+        #sidebar.is-collapsed .sidebar-icon-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.is-collapsed #sidebar-profile { justify-content: center; padding-left: 0; padding-right: 0; }
     }
 
-    /* Mobile Bottom Sheet Handle */
-    .sheet-handle {
-        width: 36px;
-        height: 4px;
-        background-color: #4a4d50;
-        border-radius: 9999px;
-        margin: 10px auto 4px;
-    }
+    .sheet-handle { width: 36px; height: 4px; background-color: #4a4d50; border-radius: 9999px; margin: 10px auto 4px; }
+
+    .rank-bar { height: 6px; border-radius: 9999px; background: #282a2c; overflow: hidden; }
+    .rank-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #ff5757, #ff8a65); }
 </style>
 </head>
 <body class="bg-gem-bg text-gem-text selection:bg-coral/25 selection:text-white flex flex-col">
 
-<!-- ==================== ORION ADMIN BANNER (Hidden unless ?uid= by ORION_ID) ==================== -->
+<!-- ORION ADMIN BANNER -->
 <div id="orion-banner" class="hidden h-6 bg-red-600/90 text-white text-[10px] font-semibold uppercase tracking-widest flex items-center justify-center shrink-0 z-[160]">
     <i class="ph-bold ph-eye mr-1.5"></i>
     <span id="orion-banner-text">Orion View</span>
 </div>
 
-<!-- ==================== TOAST CONTAINER ==================== -->
+<!-- TOAST CONTAINER -->
 <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"></div>
 
-<!-- ==================== INITIAL AUTH LOADING ==================== -->
+<!-- INITIAL AUTH LOADING -->
 <div id="auth-loading-screen" class="fixed inset-0 z-[130] bg-gem-bg flex flex-col items-center justify-center p-6 text-center">
     <div class="w-12 h-12 rounded-2xl bg-gem-surface border border-gem-border flex items-center justify-center mb-4">
         <svg class="w-6 h-6 animate-pulse" viewBox="0 0 24 24" fill="none">
@@ -182,15 +154,14 @@
     <p class="text-sm font-display font-medium text-gem-muted">TimeTrekker Intelligence</p>
 </div>
 
-<!-- ==================== MAIN APPLICATION SHELL ==================== -->
+<!-- MAIN APPLICATION SHELL -->
 <div id="app-shell" class="hidden flex-1 flex min-h-0 w-full relative overflow-hidden">
 
-    <!-- Mobile Sidebar Overlay -->
     <div id="sidebar-overlay" onclick="app.toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
-    <!-- ==================== COLLAPSIBLE GEMINI SIDEBAR ==================== -->
+    <!-- SIDEBAR -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[280px] max-w-[85vw] bg-gem-surface flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0 pt-safe pb-safe">
-        <!-- Top Controls: Hamburger + New Chat -->
+        <!-- Top Controls -->
         <div class="p-3 flex flex-col gap-3 shrink-0">
             <div class="flex items-center justify-between">
                 <button onclick="app.toggleDesktopSidebar()" title="Collapse menu" class="hidden lg:flex w-11 h-11 rounded-full items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors">
@@ -201,20 +172,18 @@
                 </button>
             </div>
 
-            <!-- New Chat Pill -->
             <button onclick="app.startNewChat()" title="New chat" class="sidebar-icon-btn h-11 px-3.5 rounded-full bg-gem-hover/70 hover:bg-gem-hover text-gem-text flex items-center gap-3 transition-colors">
                 <i class="ph ph-plus text-lg shrink-0 text-gem-muted"></i>
                 <span class="sidebar-label text-sm font-medium whitespace-nowrap">New chat</span>
             </button>
 
-            <!-- Prompt Library Button -->
             <button onclick="app.openQuestionsModal()" title="Prompt Library" class="sidebar-icon-btn h-10 px-3.5 rounded-full hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
                 <i class="ph ph-sparkle text-lg shrink-0 text-coral-soft"></i>
                 <span class="sidebar-label text-sm font-medium whitespace-nowrap">Prompt Library</span>
             </button>
         </div>
 
-        <!-- Middle: Recent Chats -->
+        <!-- Recent Chats -->
         <div class="sidebar-section-full flex-1 overflow-y-auto px-3 py-2">
             <div class="flex items-center justify-between px-3 mb-2">
                 <span class="text-xs font-medium text-gem-muted">Recent</span>
@@ -225,27 +194,31 @@
             </div>
         </div>
 
-        <!-- Bottom Footer: Refresh Data + Open TimeTrekker -->
+        <!-- Bottom: Open TimeTrekker + Profile + Sign out -->
         <div class="p-3 border-t border-gem-border/50 shrink-0 space-y-1">
-            <button onclick="app.refreshWorkspaceData(true)" title="Refresh workspace data" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors text-left">
-                <i id="sidebar-refresh-icon" class="ph ph-arrows-clockwise text-lg shrink-0"></i>
-                <div class="sidebar-label min-w-0 flex-1 leading-tight">
-                    <div class="text-xs font-medium text-gem-text">Refresh data</div>
-                    <div id="sidebar-cache-age" class="text-[11px] text-gem-faint truncate">Not cached yet</div>
-                </div>
-            </button>
-
-            <a href="./application.html" title="Open TimeTrekker" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
-                <i class="ph ph-arrow-square-out text-lg shrink-0"></i>
-                <span class="sidebar-label text-xs font-medium whitespace-nowrap">Open TimeTrekker</span>
+            <a id="open-timetrekker-link" href="./application.html" title="Open TimeTrekker" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
+                <i class="ph ph-mountains text-lg shrink-0 text-coral-soft"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">Open TimeTrekker</span>
             </a>
+
+            <div id="sidebar-profile" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-gem-bg/50 border border-gem-border/40 mt-1">
+                <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-coral to-coral-soft flex items-center justify-center text-sm font-semibold text-white shrink-0 overflow-hidden">U</div>
+                <div class="sidebar-label min-w-0 flex-1 leading-tight">
+                    <div id="sidebar-name" class="text-sm font-semibold text-white truncate">User</div>
+                    <div id="sidebar-email" class="text-[11px] text-gem-muted truncate">&nbsp;</div>
+                </div>
+            </div>
+
+            <button onclick="app.signOutUser()" title="Sign out" class="sidebar-icon-btn w-full min-h-[40px] px-3 rounded-xl text-red-400 hover:bg-red-500/10 flex items-center gap-3 transition-colors">
+                <i class="ph ph-sign-out text-lg shrink-0"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">Sign out</span>
+            </button>
         </div>
     </aside>
 
-    <!-- ==================== MAIN CANVAS ==================== -->
+    <!-- MAIN CANVAS -->
     <main class="flex-1 flex flex-col relative min-w-0 bg-gem-bg h-full">
 
-        <!-- Ultra-Clean Gemini Top Bar -->
         <header class="pt-safe flex-shrink-0 z-20 bg-gem-bg/90 backdrop-blur-md">
             <div class="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6">
                 <div class="flex items-center gap-2 min-w-0">
@@ -257,55 +230,24 @@
                         <span class="px-1.5 py-0.5 rounded-md border border-gem-border/80 bg-gem-surface text-[10px] font-sans font-semibold tracking-wider uppercase text-gem-muted shrink-0">BETA</span>
                     </button>
                 </div>
-
-                <!-- Right: User Avatar Button + Popover -->
-                <div class="relative shrink-0">
-                    <button id="account-menu-btn" onclick="app.toggleAccountPopover()" aria-label="Account menu" class="w-10 h-10 rounded-full bg-gem-surface hover:ring-2 hover:ring-gem-border flex items-center justify-center text-xs font-semibold text-white overflow-hidden transition-all">
-                        <span id="header-avatar-content">U</span>
-                    </button>
-
-                    <!-- Compact Account Popover -->
-                    <div id="account-popover" class="hidden absolute right-0 mt-2 w-72 bg-gem-surface border border-gem-border rounded-2xl shadow-2xl p-4 z-50 animate-fade-up">
-                        <div class="flex items-center gap-3 pb-3 border-b border-gem-border/70">
-                            <div id="popover-avatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-coral to-coral-soft flex items-center justify-center text-sm font-semibold text-white shrink-0 overflow-hidden">U</div>
-                            <div class="min-w-0 flex-1">
-                                <div id="popover-name" class="text-sm font-semibold text-white truncate">User</div>
-                                <div id="popover-email" class="text-xs text-gem-muted truncate">...</div>
-                            </div>
-                        </div>
-                        <div class="py-2.5 text-xs text-gem-muted flex items-center justify-between border-b border-gem-border/70">
-                            <span id="popover-cache-age">Cached just now</span>
-                            <button onclick="app.refreshWorkspaceData(true)" class="text-coral-soft hover:text-coral font-medium flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-gem-hover transition-colors">
-                                <i class="ph ph-arrows-clockwise"></i> Refresh
-                            </button>
-                        </div>
-                        <div class="pt-2 space-y-1">
-                            <a href="./application.html" class="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-medium text-gem-text hover:bg-gem-hover flex items-center gap-2.5 transition-colors">
-                                <i class="ph ph-mountains text-base text-gem-muted"></i> Open TimeTrekker
-                            </a>
-                            <button onclick="app.signOutUser()" class="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 flex items-center gap-2.5 transition-colors">
-                                <i class="ph ph-sign-out text-base"></i> Sign out
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <button onclick="app.startNewChat()" aria-label="New chat" title="New chat" class="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors shrink-0">
+                    <i class="ph ph-note-pencil text-xl"></i>
+                </button>
             </div>
         </header>
 
-        <!-- Scrollable Chat & Welcome Container -->
         <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-40 scroll-smooth" style="-webkit-overflow-scrolling: touch;">
             <div class="max-w-[780px] mx-auto w-full min-h-full flex flex-col">
 
-                <!-- ==================== WELCOME SCREEN (NEW CHAT STATE) ==================== -->
+                <!-- WELCOME -->
                 <div id="welcome-state" class="my-auto py-8 sm:py-12 flex flex-col items-start animate-fade-up">
-                    <h1 id="welcome-greeting" class="font-display text-4xl sm:text-5xl font-medium tracking-tight coral-gradient-text leading-tight">
+                    <h1 id="welcome-greeting" class="font-display text-4xl sm:text-5xl font-medium tracking-tight coral-gradient-text leading-tight" style="line-height: 1.5;">
                         Hello
                     </h1>
                     <p class="font-display text-2xl sm:text-3xl font-normal text-gem-faint mt-1.5 tracking-tight">
                         How can I help with your focus today?
                     </p>
 
-                    <!-- 4 Minimal Quick-Starter Chips -->
                     <div class="flex flex-wrap gap-2.5 mt-8 w-full">
                         <button onclick="app.submitPrompt('Give me my complete Daily Brief')" class="min-h-[44px] px-4 py-2.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-sm text-gem-text flex items-center gap-2 transition-colors">
                             <i class="ph ph-sun text-coral-soft text-base"></i>
@@ -323,9 +265,12 @@
                             <i class="ph ph-clock text-amber-400 text-base"></i>
                             <span>Peak Hours</span>
                         </button>
+                        <button onclick="app.submitPrompt('Give me my productivity score')" class="min-h-[44px] px-4 py-2.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-sm text-gem-text flex items-center gap-2 transition-colors">
+                            <i class="ph ph-gauge text-emerald-400 text-base"></i>
+                            <span>Productivity Score</span>
+                        </button>
                     </div>
 
-                    <!-- Browse All Questions Pill -->
                     <button onclick="app.openQuestionsModal()" class="mt-4 min-h-[40px] px-4 py-2 rounded-full text-xs font-medium text-gem-muted hover:text-gem-text hover:bg-gem-surface flex items-center gap-2 transition-colors">
                         <i class="ph ph-sparkle text-coral-soft"></i>
                         <span>Browse all questions</span>
@@ -333,15 +278,13 @@
                     </button>
                 </div>
 
-                <!-- ==================== CHAT MESSAGES STREAM ==================== -->
                 <div id="chat-messages" class="hidden space-y-8 pt-4 pb-6"></div>
             </div>
         </div>
 
-        <!-- ==================== FLOATING GEMINI PILL COMPOSER ==================== -->
+        <!-- COMPOSER -->
         <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gem-bg via-gem-bg/95 to-transparent pt-6 px-3 sm:px-6 pb-safe-composer z-20">
             <div class="max-w-[780px] mx-auto">
-                <!-- Slash-Command Autocomplete Popover -->
                 <div id="composer-hints" class="hidden mb-2.5 bg-gem-surface border border-gem-border rounded-2xl p-1.5 shadow-2xl max-h-60 overflow-y-auto"></div>
 
                 <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-gem-surface border border-transparent focus-within:border-gem-border rounded-[28px] px-2.5 py-2 shadow-lg transition-colors">
@@ -349,7 +292,7 @@
                         <i class="ph ph-plus text-xl"></i>
                     </button>
 
-                    <textarea id="chat-input" rows="1" placeholder="Ask TimeTrekker Intelligence"
+                    <textarea id="chat-input" rows="1" placeholder="Ask about your tasks, focus or projects"
                         class="flex-1 bg-transparent text-base md:text-[15px] text-gem-text placeholder-gem-muted outline-none px-1 py-2.5 resize-none max-h-36 leading-snug min-w-0"></textarea>
 
                     <button type="submit" id="send-btn" aria-label="Send message" class="w-11 h-11 rounded-full bg-gem-hover text-gem-faint flex items-center justify-center shrink-0 transition-all">
@@ -358,31 +301,28 @@
                 </form>
 
                 <p class="text-[11px] leading-snug text-gem-faint text-center mt-2.5 px-2 select-none">
-                    TimeTrekker Intelligence is an experimental AI in Beta and can make mistakes. Please verify important schedules and insights.
+                    TimeTrekker Intelligence only answers questions about your TimeTrekker data. It is a Beta and can make mistakes — please verify important schedules.
                 </p>
             </div>
         </div>
     </main>
 </div>
 
-<!-- ==================== PREDEFINED QUESTIONS MODAL ("PROMPT LIBRARY") ==================== -->
+<!-- PROMPT LIBRARY MODAL -->
 <div id="questions-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-[120] hidden flex items-end md:items-center justify-center md:p-6 opacity-0 transition-opacity duration-200">
     <div id="questions-panel" class="bg-gem-surface border-t md:border border-gem-border w-full md:max-w-2xl max-h-[88dvh] md:max-h-[82vh] rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-250 pb-safe">
-        <!-- Mobile Drag Handle -->
         <div class="md:hidden shrink-0"><div class="sheet-handle"></div></div>
 
-        <!-- Modal Header -->
         <div class="px-5 py-4 border-b border-gem-border/70 flex items-center justify-between shrink-0">
             <div>
                 <h2 class="font-display text-lg font-medium text-white">Prompt Library</h2>
-                <p class="text-xs text-gem-muted">Select any question to analyze your workspace</p>
+                <p id="questions-count" class="text-xs text-gem-muted">Select any question to analyze your workspace</p>
             </div>
             <button onclick="app.closeQuestionsModal()" aria-label="Close Prompt Library" class="w-11 h-11 rounded-full text-gem-muted hover:text-white hover:bg-gem-hover flex items-center justify-center transition-colors">
                 <i class="ph ph-x text-xl"></i>
             </button>
         </div>
 
-        <!-- Search & Category Filter Pills -->
         <div class="p-4 border-b border-gem-border/60 space-y-3 shrink-0">
             <div class="relative">
                 <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gem-muted text-base"></i>
@@ -392,12 +332,11 @@
             <div id="question-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
 
-        <!-- Questions List -->
         <div id="questions-list-container" class="flex-1 overflow-y-auto p-4 space-y-1.5 bg-gem-bg/60"></div>
     </div>
 </div>
 
-<!-- ==================== CUSTOM CONFIRM MODAL (No window.confirm) ==================== -->
+<!-- CONFIRM MODAL -->
 <div id="confirm-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-[140] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
     <div class="bg-gem-surface border border-gem-border w-full max-w-sm rounded-3xl p-6 shadow-2xl">
         <h3 id="confirm-title" class="font-display text-lg font-medium text-white mb-2">Clear chat history?</h3>
@@ -409,13 +348,12 @@
     </div>
 </div>
 
-<!-- ==================== CACHE-FIRST PRODUCTION LOGIC ==================== -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, updateDoc, query, orderBy, limit, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-// ==================== PRODUCTION FIREBASE CONFIGURATION ====================
+// ==================== FIREBASE ====================
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDkKhb8m0znWyC2amv6uGpA8KmbkuW-j1U",
     authDomain: "timetrekker-app.firebaseapp.com",
@@ -428,15 +366,13 @@ const FIREBASE_CONFIG = {
 
 const APP_ID = 'timetrekker-v1';
 const ORION_ID = "oxnHr84lGgOkLQuxSouJaXJDx1I3";
-const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes local cache
+const CACHE_TTL_MS = 5 * 60 * 1000; // data is silently re-fetched when older than this
 
 const fb = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fb);
 const db = getFirestore(fb);
 
-try {
-    enableIndexedDbPersistence(db).catch(() => {});
-} catch (e) {}
+try { enableIndexedDbPersistence(db).catch(() => {}); } catch (e) {}
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const VIEW_AS_UID = URL_PARAMS.get('uid');
@@ -456,7 +392,19 @@ if (typeof Chart !== 'undefined') {
     }
 }
 
-// ==================== IST DATE & FORMATTING HELPERS ====================
+// ==================== DATE & FORMAT HELPERS (IST) ====================
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const strToDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = strToDate(s); d.setDate(d.getDate() + n); return ymd(d); };
+const daysBetween = (a, b) => Math.round((strToDate(b) - strToDate(a)) / 86400000);
+const fmtDay = (s) => strToDate(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtShortDay = (s) => strToDate(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const fmtHr = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+const fmtClock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const plural = (n, w, pl) => `${n} ${n === 1 ? w : (pl || w + 's')}`;
+const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+
 const getISTNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
 
 const parseDate = (val) => {
@@ -471,18 +419,14 @@ const parseDate = (val) => {
     return new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
 };
 
-const getDayStr = (dParam) => {
-    const d = dParam ? parseDate(dParam) : getISTNow();
-    if (!d) return '';
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
 const esc = (str) => {
     if (str === null || str === undefined) return '';
     const div = document.createElement('div');
     div.textContent = String(str);
     return div.innerHTML;
 };
+const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const fmtMin = (mins) => {
     const m = Math.round(mins || 0);
@@ -492,61 +436,7 @@ const fmtMin = (mins) => {
     if (h > 0) return `${h}h`;
     return `${rem}m`;
 };
-
-const fmtRelativeCacheAge = (ts) => {
-    if (!ts) return 'Not cached yet';
-    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-    if (diffSec < 60) return 'Cached just now';
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return `Cached ${diffMin}m ago`;
-    const diffHr = Math.floor(diffMin / 60);
-    return `Cached ${diffHr}h ago`;
-};
-
-// ==================== PREDEFINED QUESTIONS CATALOG (23 QUESTIONS) ====================
-const QUESTION_CATEGORIES = [
-    { id: 'all', label: 'All' },
-    { id: 'brief', label: 'Daily Brief' },
-    { id: 'focus', label: 'Focus Analytics' },
-    { id: 'tasks', label: 'Task Audit' },
-    { id: 'projects', label: 'Projects & Tags' },
-    { id: 'coaching', label: 'Coaching' }
-];
-
-const PREDEFINED_QUESTIONS = [
-    // Daily Brief
-    { id: 'daily_brief', category: 'brief', text: 'Give me my complete Daily Brief', desc: 'Today’s workload, overdue alerts, and recommended starting point' },
-    { id: 'today_tasks', category: 'brief', text: 'What tasks are scheduled for today?', desc: 'Active tasks due today with Pomodoro estimates' },
-    { id: 'overdue_tasks', category: 'brief', text: 'Which overdue tasks need my attention?', desc: 'Past-due tasks that are still incomplete' },
-    { id: 'upcoming_tasks', category: 'brief', text: 'Show my upcoming tasks for tomorrow & beyond', desc: 'Chronological view of your upcoming schedule' },
-    { id: 'high_priority', category: 'brief', text: 'Show all high-priority & urgent tasks', desc: 'All active tasks marked High priority' },
-    { id: 'next_task', category: 'brief', text: 'What should I work on next?', desc: 'Smart recommendation based on urgency and due date' },
-
-    // Focus Analytics
-    { id: 'focus_trend_7d', category: 'focus', text: 'Show my 7-day focus trend chart', desc: 'Daily focus hours over the last 7 days' },
-    { id: 'focus_today', category: 'focus', text: 'How much have I focused today?', desc: 'Today’s logged sessions and total focus duration' },
-    { id: 'peak_hours', category: 'focus', text: 'What are my peak productivity hours?', desc: '24-hour focus distribution chart to find your prime time' },
-    { id: 'weekday_perf', category: 'focus', text: 'Which day of the week am I most productive?', desc: 'Monday through Sunday focus comparison chart' },
-    { id: 'morning_vs_night', category: 'focus', text: 'Am I an Early Bird or a Night Owl?', desc: 'Compare focus logged before 12 PM vs after 8 PM' },
-    { id: 'streak_status', category: 'focus', text: 'What is my current focus streak?', desc: 'Consecutive days with logged Pomodoro sessions' },
-    { id: 'recent_sessions', category: 'focus', text: 'Show my recent focus sessions log', desc: 'Latest completed Pomodoro sessions with timestamps' },
-    { id: 'weekly_scorecard', category: 'focus', text: 'Give me my Weekly Productivity Scorecard', desc: 'Focus hours, completed tasks, and weekly summary' },
-
-    // Task Audit
-    { id: 'completion_rate', category: 'tasks', text: 'What is my task completion rate & efficiency?', desc: 'Completed vs active tasks ratio' },
-    { id: 'priority_breakdown', category: 'tasks', text: 'Show my task priority breakdown chart', desc: 'Visual distribution of High, Medium, Low & None priorities' },
-    { id: 'est_accuracy', category: 'tasks', text: 'Audit my Pomodoro estimation accuracy', desc: 'Compare estimated vs actual Pomodoros on finished tasks' },
-    { id: 'completed_tasks', category: 'tasks', text: 'Show my recently completed tasks', desc: 'Review your finished tasks and wins' },
-
-    // Projects & Tags
-    { id: 'project_breakdown', category: 'projects', text: 'Break down my focus time by project', desc: 'Doughnut chart and ranking of time invested per project' },
-    { id: 'top_tags', category: 'projects', text: 'What are my most used task tags?', desc: 'Top tags across your active and completed tasks' },
-    { id: 'project_tasks', category: 'projects', text: 'List active tasks grouped by project', desc: 'Overview of pending work inside each project' },
-
-    // Coaching
-    { id: 'workload_burnout', category: 'coaching', text: 'Check my workload & burnout risk', desc: 'Assess today’s estimated hours and overdue backlog' },
-    { id: 'focus_tips', category: 'coaching', text: 'Give me personalized productivity recommendations', desc: 'Tailored advice based on your real TimeTrekker patterns' }
-];
+const hrs = (mins) => Number((mins / 60).toFixed(2));
 
 // ==================== APPLICATION STATE ====================
 const state = {
@@ -565,7 +455,8 @@ const state = {
     slashIndex: 0,
     isGenerating: false,
     pendingTimeouts: [],
-    thinkingRowEl: null
+    thinkingRowEl: null,
+    fetching: false
 };
 
 // ==================== CACHE & LOCAL CHAT STORAGE ====================
@@ -579,40 +470,31 @@ function loadWorkspaceCache(uid) {
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.timestamp) return null;
         return parsed;
-    } catch (e) {
-        return null;
-    }
+    } catch (e) { return null; }
 }
 
 function saveWorkspaceCache(uid) {
     try {
-        const payload = {
+        localStorage.setItem(getCacheKey(uid), JSON.stringify({
             timestamp: state.cacheTimestamp || Date.now(),
             profile: state.profile,
             tasks: state.tasks,
             logs: state.logs
-        };
-        localStorage.setItem(getCacheKey(uid), JSON.stringify(payload));
-    } catch (e) {
-        console.warn('Cache write failed:', e);
-    }
+        }));
+    } catch (e) { console.warn('Cache write failed:', e); }
 }
 
 function loadChatsFromLocal(uid) {
     try {
         const raw = localStorage.getItem(getChatsKey(uid));
         state.chats = raw ? JSON.parse(raw) : [];
-    } catch (e) {
-        state.chats = [];
-    }
+    } catch (e) { state.chats = []; }
     renderRecentChats();
 }
 
 function saveChatsToLocal() {
     if (!state.effectiveUid) return;
-    try {
-        localStorage.setItem(getChatsKey(state.effectiveUid), JSON.stringify(state.chats.slice(0, 30)));
-    } catch (e) {}
+    try { localStorage.setItem(getChatsKey(state.effectiveUid), JSON.stringify(state.chats.slice(0, 30))); } catch (e) {}
 }
 
 function rebuildProjectsSet() {
@@ -622,19 +504,12 @@ function rebuildProjectsSet() {
     state.projects = p;
 }
 
-function updateCacheAgeUI() {
-    const text = fmtRelativeCacheAge(state.cacheTimestamp);
-    const sideEl = document.getElementById('sidebar-cache-age');
-    const popEl = document.getElementById('popover-cache-age');
-    if (sideEl) sideEl.textContent = text;
-    if (popEl) popEl.textContent = text;
-}
+const isStale = () => !state.cacheTimestamp || (Date.now() - state.cacheTimestamp) > CACHE_TTL_MS;
 
-// ==================== ONE-TIME FIRESTORE FETCH (NO LISTENERS) ====================
-async function fetchWorkspaceFromFirebase(uid, isManual = false) {
-    const refreshIcon = document.getElementById('sidebar-refresh-icon');
-    if (refreshIcon) refreshIcon.classList.add('animate-spin');
-
+// ==================== FIRESTORE FETCH (ONE-TIME, NO LISTENERS) ====================
+async function fetchWorkspaceFromFirebase(uid) {
+    if (state.fetching) return;
+    state.fetching = true;
     try {
         const [profileSnap, tasksSnap, logsSnap] = await Promise.all([
             getDoc(doc(db, 'artifacts', APP_ID, 'users', uid)),
@@ -658,17 +533,13 @@ async function fetchWorkspaceFromFirebase(uid, isManual = false) {
         }
 
         const tasks = [];
-        tasksSnap.forEach(docSnap => {
-            tasks.push({ id: docSnap.id, ...docSnap.data() });
-        });
+        tasksSnap.forEach(docSnap => tasks.push({ id: docSnap.id, ...docSnap.data() }));
         state.tasks = tasks;
 
         let allSessions = [];
         logsSnap.forEach(docSnap => {
             const data = docSnap.data();
-            if (Array.isArray(data.sessions)) {
-                allSessions = allSessions.concat(data.sessions);
-            }
+            if (Array.isArray(data.sessions)) allSessions = allSessions.concat(data.sessions);
         });
         allSessions.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
         state.logs = allSessions;
@@ -677,14 +548,10 @@ async function fetchWorkspaceFromFirebase(uid, isManual = false) {
         rebuildProjectsSet();
         saveWorkspaceCache(uid);
         renderUserIdentity();
-        updateCacheAgeUI();
-
-        if (isManual) showToast('Workspace data refreshed', 'success');
     } catch (err) {
         console.error('Firestore fetch failed:', err);
-        if (isManual) showToast('Could not refresh data. Using cached copy.', 'error');
     } finally {
-        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        state.fetching = false;
     }
 }
 
@@ -693,121 +560,142 @@ function renderUserIdentity() {
     const firstName = name.split(' ')[0];
     const email = state.profile.email || '';
     const initial = name.charAt(0).toUpperCase();
-    const avatarHtml = state.profile.photoURL
-        ? `<img src="${esc(state.profile.photoURL)}" alt="${esc(name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${esc(initial)}'">`
-        : esc(initial);
 
-    const headerAv = document.getElementById('header-avatar-content');
-    const popAv = document.getElementById('popover-avatar');
-    const popName = document.getElementById('popover-name');
-    const popEmail = document.getElementById('popover-email');
+    const av = document.getElementById('sidebar-avatar');
+    if (av) {
+        if (state.profile.photoURL) {
+            av.innerHTML = `<img src="${escAttr(state.profile.photoURL)}" alt="${escAttr(name)}" class="w-full h-full object-cover">`;
+            const img = av.querySelector('img');
+            if (img) img.onerror = () => { av.textContent = initial; };
+        } else {
+            av.textContent = initial;
+        }
+    }
+    const nm = document.getElementById('sidebar-name');
+    const em = document.getElementById('sidebar-email');
+    if (nm) nm.textContent = name;
+    if (em) em.textContent = email || '\u00a0';
+
     const greetingEl = document.getElementById('welcome-greeting');
-
-    if (headerAv) headerAv.innerHTML = avatarHtml;
-    if (popAv) popAv.innerHTML = avatarHtml;
-    if (popName) popName.textContent = name;
-    if (popEmail) popEmail.textContent = email;
-
     if (greetingEl) {
         const hr = getISTNow().getHours();
-        let greet = 'Hello';
-        if (hr < 12) greet = 'Good morning';
-        else if (hr < 17) greet = 'Good afternoon';
-        else greet = 'Good evening';
+        const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
         greetingEl.textContent = `${greet}, ${firstName}`;
     }
 }
 
-// ==================== WORKSPACE ANALYTICS SNAPSHOT ====================
-function computeWorkspaceStats() {
+// ==================== WORKSPACE CONTEXT (computed per question) ====================
+function buildCtx() {
     const now = getISTNow();
-    const todayStr = getDayStr(now);
-    const tmDate = new Date(now);
-    tmDate.setDate(tmDate.getDate() + 1);
-    const tomorrowStr = getDayStr(tmDate);
+    const today = ymd(now);
+    const tomorrow = addDays(today, 1);
+    const yesterday = addDays(today, -1);
+    const dow = now.getDay() || 7;
+    const weekStart = addDays(today, -(dow - 1));
+    const weekEnd = addDays(weekStart, 6);
+    const lastWeekStart = addDays(weekStart, -7);
+    const monthStr = today.slice(0, 7);
 
-    const startOfWeek = new Date(now);
-    const wd = startOfWeek.getDay() || 7;
-    if (wd !== 1) startOfWeek.setDate(now.getDate() - (wd - 1));
-    startOfWeek.setHours(0, 0, 0, 0);
+    const tasks = state.tasks;
+    const todo = tasks.filter(t => t.status === 'todo');
+    const done = tasks.filter(t => t.status === 'done');
+    const taskMap = new Map(tasks.map(t => [t.id, t]));
 
-    const todoTasks = state.tasks.filter(t => t.status === 'todo');
-    const doneTasks = state.tasks.filter(t => t.status === 'done');
-
-    const todayTasks = todoTasks.filter(t => t.dueDate === todayStr);
-    const overdueTasks = todoTasks.filter(t => t.dueDate && t.dueDate < todayStr);
-    const tomorrowTasks = todoTasks.filter(t => t.dueDate === tomorrowStr);
-    const upcomingTasks = todoTasks
-        .filter(t => t.dueDate && t.dueDate > todayStr)
-        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
-    const highPriorityTasks = todoTasks.filter(t => t.priority === 'high');
-
-    const logsToday = state.logs.filter(l => {
-        const d = parseDate(l.completedAt);
-        return d && getDayStr(d) === todayStr;
-    });
-    const logsWeek = state.logs.filter(l => {
-        const d = parseDate(l.completedAt);
-        return d && d >= startOfWeek;
-    });
-
-    const totalFocusMins = state.logs.reduce((acc, l) => acc + (Number(l.duration) || 25), 0);
-    const todayFocusMins = logsToday.reduce((acc, l) => acc + (Number(l.duration) || 25), 0);
-    const weekFocusMins = logsWeek.reduce((acc, l) => acc + (Number(l.duration) || 25), 0);
-
-    const tasksDoneWeek = doneTasks.filter(t => {
-        const d = parseDate(t.completedAt);
-        return d && d >= startOfWeek;
-    });
-
-    const todayEstMins = todayTasks.reduce((acc, t) => acc + ((parseInt(t.estimatedPomos) || 1) * (parseInt(t.pomoDuration) || 25)), 0);
-
-    // Streak calculation
-    let streak = 0;
-    for (let i = 0; i < 365; i++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - i);
-        const ds = getDayStr(d);
-        const hasLog = state.logs.some(l => {
-            const ld = parseDate(l.completedAt);
-            return ld && getDayStr(ld) === ds;
-        });
-        if (hasLog) streak++;
-        else if (i > 0) break;
-    }
-
-    // Hourly & weekday buckets
-    const hours = Array(24).fill(0);
-    const weekdays = Array(7).fill(0); // Mon..Sun
-    let morningMins = 0;
-    let nightMins = 0;
+    const logs = [];
     state.logs.forEach(l => {
         const d = parseDate(l.completedAt);
         if (!d) return;
-        const dur = Number(l.duration) || 25;
-        const h = d.getHours();
-        hours[h] += dur;
-        const dayIdx = d.getDay() === 0 ? 6 : d.getDay() - 1;
-        weekdays[dayIdx] += dur;
-        if (h < 12) morningMins += dur;
-        if (h >= 20) nightMins += dur;
+        logs.push({ ...l, d, day: ymd(d), hour: d.getHours(), dur: Number(l.duration) || 25 });
     });
 
-    const totalTasksCount = todoTasks.length + doneTasks.length;
-    const completionRate = totalTasksCount > 0 ? Math.round((doneTasks.length / totalTasksCount) * 100) : 0;
+    const minsByDay = {};
+    const sessByDay = {};
+    logs.forEach(l => {
+        minsByDay[l.day] = (minsByDay[l.day] || 0) + l.dur;
+        sessByDay[l.day] = (sessByDay[l.day] || 0) + 1;
+    });
+
+    const dayMins = (s) => minsByDay[s] || 0;
+    const rangeMins = (a, b) => logs.reduce((acc, l) => (l.day >= a && l.day <= b ? acc + l.dur : acc), 0);
+    const rangeSess = (a, b) => logs.reduce((acc, l) => (l.day >= a && l.day <= b ? acc + 1 : acc), 0);
+    const activeDaysIn = (a, b) => Object.keys(minsByDay).filter(d => d >= a && d <= b).length;
+
+    const doneDay = (t) => { const d = parseDate(t.completedAt); return d ? ymd(d) : null; };
+    const sessions = (t) => (Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0);
+    const eP = (t) => parseInt(t.estimatedPomos) || 1;
+    const dur = (t) => parseInt(t.pomoDuration) || 25;
+    const remMin = (t) => Math.max(0, eP(t) - sessions(t)) * dur(t);
+
+    const todayTasks = todo.filter(t => t.dueDate === today);
+    const overdueTasks = todo.filter(t => t.dueDate && t.dueDate < today);
+    const tomorrowTasks = todo.filter(t => t.dueDate === tomorrow);
+    const upcomingTasks = todo.filter(t => t.dueDate && t.dueDate > today).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const weekTasks = todo.filter(t => t.dueDate && t.dueDate >= today && t.dueDate <= weekEnd).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const highPriorityTasks = todo.filter(t => t.priority === 'high');
+    const undatedTasks = todo.filter(t => !t.dueDate);
+
+    const todayFocusMins = dayMins(today);
+    const weekFocusMins = rangeMins(weekStart, today);
+    const totalFocusMins = logs.reduce((a, l) => a + l.dur, 0);
+    const todayEstMins = todayTasks.reduce((a, t) => a + eP(t) * dur(t), 0);
+    const todayRemMins = todayTasks.reduce((a, t) => a + remMin(t), 0);
+
+    // streaks
+    let streak = 0;
+    for (let i = 0; i < 365; i++) {
+        const ds = addDays(today, -i);
+        if (minsByDay[ds]) streak++;
+        else if (i > 0) break;
+    }
+    const activeDays = Object.keys(minsByDay).sort();
+    let longestStreak = activeDays.length ? 1 : 0;
+    let run = 1;
+    for (let i = 1; i < activeDays.length; i++) {
+        if (addDays(activeDays[i - 1], 1) === activeDays[i]) run++; else run = 1;
+        if (run > longestStreak) longestStreak = run;
+    }
+
+    // buckets
+    const hours = Array(24).fill(0);
+    const weekdays = Array(7).fill(0);
+    let morningMins = 0, nightMins = 0, lateNightMins = 0;
+    logs.forEach(l => {
+        hours[l.hour] += l.dur;
+        const di = l.d.getDay() === 0 ? 6 : l.d.getDay() - 1;
+        weekdays[di] += l.dur;
+        if (l.hour < 12) morningMins += l.dur;
+        if (l.hour >= 20) nightMins += l.dur;
+        if (l.hour >= 22 || l.hour < 5) lateNightMins += l.dur;
+    });
+
+    const completionRate = pct(done.length, todo.length + done.length);
+
+    const projectNames = new Set(['Inbox']);
+    tasks.forEach(t => projectNames.add(t.project || 'Inbox'));
+    logs.forEach(l => projectNames.add(l.project || 'Inbox'));
 
     return {
-        now, todayStr, tomorrowStr,
-        todoTasks, doneTasks, todayTasks, overdueTasks, tomorrowTasks, upcomingTasks, highPriorityTasks,
-        logsToday, logsWeek, totalFocusMins, todayFocusMins, weekFocusMins, tasksDoneWeek, todayEstMins,
-        streak, hours, weekdays, morningMins, nightMins, completionRate
+        now, today, tomorrow, yesterday, dow, weekStart, weekEnd, lastWeekStart, monthStr,
+        tasks, todo, done, taskMap, logs, minsByDay, sessByDay,
+        dayMins, rangeMins, rangeSess, activeDaysIn, doneDay, sessions, eP, dur, remMin,
+        todayTasks, overdueTasks, tomorrowTasks, upcomingTasks, weekTasks, highPriorityTasks, undatedTasks,
+        todayFocusMins, weekFocusMins, totalFocusMins, todayEstMins, todayRemMins,
+        streak, longestStreak, activeDays, hours, weekdays, morningMins, nightMins, lateNightMins,
+        completionRate, projectNames
     };
 }
 
-// ==================== UI RENDERING HELPERS FOR CHAT RESPONSES ====================
+// ==================== UI COMPONENT HELPERS ====================
+const R = (html, plain, followUps = [], chart = null) => ({ html, plainText: plain, followUps, chart });
+const P = (h) => `<p>${h}</p>`;
+const secLabel = (t, cls = 'text-gem-muted') => `<div class="text-xs font-semibold uppercase tracking-wider ${cls} mt-5 mb-1">${esc(t)}</div>`;
+const note = (t) => `<p class="text-xs text-gem-muted mt-2">${t}</p>`;
+const emptyBox = (t) => `<div class="text-sm text-gem-muted italic py-3 px-4 rounded-2xl bg-gem-surface/60 border border-gem-border/40 my-3">${esc(t)}</div>`;
+
 function renderKpiGrid(items) {
+    const cols = Math.min(items.length, 4);
     return `
-        <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 4)} gap-2.5 my-4">
+        <div class="grid grid-cols-2 sm:grid-cols-${cols} gap-2.5 my-4">
             ${items.map(it => `
                 <div class="bg-gem-surface/90 border border-gem-border/60 rounded-2xl p-3.5">
                     <div class="text-[11px] font-medium text-gem-muted uppercase tracking-wider">${esc(it.label)}</div>
@@ -815,653 +703,1006 @@ function renderKpiGrid(items) {
                     ${it.sub ? `<div class="text-[11px] text-gem-faint mt-0.5">${esc(it.sub)}</div>` : ''}
                 </div>
             `).join('')}
-        </div>
-    `;
+        </div>`;
 }
 
-function renderInteractiveTaskList(tasks, emptyText = 'No tasks found.') {
-    if (!tasks || tasks.length === 0) {
-        return `<div class="text-sm text-gem-muted italic py-3 px-4 rounded-2xl bg-gem-surface/60 border border-gem-border/40 my-3">${esc(emptyText)}</div>`;
-    }
+function renderRank(items) {
+    if (!items.length) return '';
+    const max = Math.max(...items.map(i => i.value), 1);
+    return `
+        <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl px-4 py-3 my-3 space-y-3">
+            ${items.map(i => `
+                <div>
+                    <div class="flex items-center justify-between gap-3 text-sm">
+                        <span class="text-gem-text font-medium truncate">${esc(i.label)}</span>
+                        <span class="text-xs text-gem-muted shrink-0">${esc(i.text)}</span>
+                    </div>
+                    <div class="rank-bar mt-1.5"><span style="width:${Math.max(3, Math.round((i.value / max) * 100))}%"></span></div>
+                </div>`).join('')}
+        </div>`;
+}
+
+function renderRows(rows) {
+    if (!rows.length) return '';
+    return `
+        <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl px-4 py-1 my-3">
+            ${rows.map(r => `
+                <div class="flex items-center justify-between gap-3 py-2.5 border-b border-gem-border/40 last:border-0 text-sm">
+                    <div class="min-w-0">
+                        <div class="text-gem-text font-medium truncate">${esc(r.title)}</div>
+                        ${r.sub ? `<div class="text-xs text-gem-muted truncate">${esc(r.sub)}</div>` : ''}
+                    </div>
+                    ${r.right ? `<span class="text-xs font-semibold ${r.rightCls || 'text-coral-soft'} shrink-0">${esc(r.right)}</span>` : ''}
+                </div>`).join('')}
+        </div>`;
+}
+
+function renderProgress(label, valuePct, rightText) {
+    return `
+        <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl px-4 py-3 my-3">
+            <div class="flex items-center justify-between text-sm mb-2"><span class="font-medium text-gem-text">${esc(label)}</span><span class="text-xs text-gem-muted">${esc(rightText || valuePct + '%')}</span></div>
+            <div class="rank-bar"><span style="width:${Math.min(100, Math.max(2, valuePct))}%"></span></div>
+        </div>`;
+}
+
+function renderTaskList(tasks, emptyText = 'No tasks found.', max = 12) {
+    if (!tasks || tasks.length === 0) return emptyBox(emptyText);
+    const today = ymd(getISTNow());
     const prioBadge = {
         high: '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/15 text-red-400">High</span>',
         med: '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400">Med</span>',
         low: '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-400">Low</span>'
     };
-
     return `
         <div class="space-y-1.5 my-3">
-            ${tasks.slice(0, 12).map(t => {
-                const done = t.status === 'done';
+            ${tasks.slice(0, max).map(t => {
+                const isDone = t.status === 'done';
                 const cP = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
                 const eP = parseInt(t.estimatedPomos) || 1;
-                const dur = parseInt(t.pomoDuration) || 25;
+                const du = parseInt(t.pomoDuration) || 25;
+                const overdue = !isDone && t.dueDate && t.dueDate < today;
                 return `
                     <div class="flex items-center gap-3 p-3 rounded-2xl bg-gem-surface/80 hover:bg-gem-surface border border-gem-border/50 transition-colors">
-                        <button type="button" onclick="app.toggleTaskFromChat('${esc(t.id)}', this)" aria-label="Toggle task status"
-                            class="w-6 h-6 rounded-full border-2 ${done ? 'bg-coral border-coral text-white' : 'border-gem-muted hover:border-coral text-transparent'} flex items-center justify-center shrink-0 transition-colors">
+                        <button type="button" data-toggle-task="${escAttr(t.id)}" aria-label="Toggle task status"
+                            class="w-6 h-6 rounded-full border-2 ${isDone ? 'bg-coral border-coral text-white' : 'border-gem-muted hover:border-coral text-transparent'} flex items-center justify-center shrink-0 transition-colors">
                             <i class="ph-bold ph-check text-xs"></i>
                         </button>
                         <div class="flex-1 min-w-0">
-                            <div class="text-sm font-medium ${done ? 'line-through text-gem-muted' : 'text-gem-text'} truncate">${esc(t.title)}</div>
+                            <div class="text-sm font-medium ${isDone ? 'line-through text-gem-muted' : 'text-gem-text'} truncate">${esc(t.title)}</div>
                             <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-gem-muted">
                                 <span class="flex items-center gap-1"><i class="ph ph-folder text-xs"></i> ${esc(t.project || 'Inbox')}</span>
-                                ${t.dueDate ? `<span class="flex items-center gap-1"><i class="ph ph-calendar-blank text-xs"></i> ${esc(t.dueDate)}</span>` : ''}
-                                <span class="flex items-center gap-1"><i class="ph ph-timer text-xs"></i> ${cP}/${eP} (${fmtMin(eP * dur)})</span>
+                                ${t.dueDate ? `<span class="flex items-center gap-1 ${overdue ? 'text-red-400' : ''}"><i class="ph ph-calendar-blank text-xs"></i> ${esc(fmtShortDay(t.dueDate))}</span>` : ''}
+                                <span class="flex items-center gap-1"><i class="ph ph-timer text-xs"></i> ${cP}/${eP} (${fmtMin(eP * du)})</span>
                             </div>
                         </div>
                         ${prioBadge[t.priority] || ''}
-                    </div>
-                `;
+                    </div>`;
             }).join('')}
-            ${tasks.length > 12 ? `<div class="text-xs text-gem-faint pl-2 pt-1">+ ${tasks.length - 12} more tasks</div>` : ''}
-        </div>
-    `;
+            ${tasks.length > max ? `<div class="text-xs text-gem-faint pl-2 pt-1">+ ${tasks.length - max} more tasks</div>` : ''}
+        </div>`;
 }
 
-// ==================== INTENT MATCHING & RESPONSE GENERATOR ====================
-function matchIntent(rawText) {
-    const q = (rawText || '').trim().toLowerCase();
+const barChart = (title, labels, data, label, color, extra = {}) => ({
+    type: 'bar', title,
+    data: { labels, datasets: [{ label, data, backgroundColor: color, borderRadius: 6, ...extra }] }
+});
+const lineChart = (title, labels, data, label, color) => ({
+    type: 'line', title,
+    data: { labels, datasets: [{ label, data, borderColor: color, backgroundColor: color + '26', fill: true, tension: 0.35, pointRadius: 2, borderWidth: 2 }] }
+});
 
-    // Direct match with predefined questions
-    const exact = PREDEFINED_QUESTIONS.find(item => item.text.toLowerCase() === q);
+// ==================== SHARED RESPONSE BUILDERS ====================
+function trendResponse(c, days) {
+    const labels = [], data = [];
+    for (let i = days - 1; i >= 0; i--) {
+        const ds = addDays(c.today, -i);
+        labels.push(days <= 7 ? strToDate(ds).toLocaleDateString('en-US', { weekday: 'short' }) : fmtShortDay(ds));
+        data.push(hrs(c.dayMins(ds)));
+    }
+    const total = data.reduce((a, b) => a + b, 0);
+    const activeCount = data.filter(v => v > 0).length;
+    const best = Math.max(...data);
+    const bestLabel = labels[data.indexOf(best)];
+    const html = P(`Over the last ${days} days you logged <strong>${total.toFixed(1)} hours</strong> of focus across <strong>${plural(activeCount, 'active day')}</strong>.${best > 0 ? ` Your best day was <strong>${esc(bestLabel)}</strong> with <strong>${best.toFixed(1)}h</strong>.` : ''}`);
+    return R(html, `${days}-day focus total: ${total.toFixed(1)} hours over ${activeCount} active days.`,
+        F('peak_hours', 'focus_week_compare', 'project_breakdown'),
+        days <= 7 ? barChart(`${days}-Day Focus Trend (Hours)`, labels, data, 'Focus Hours', '#ff5757')
+                  : lineChart(`${days}-Day Focus Trend (Hours)`, labels, data, 'Focus Hours', '#ff5757'));
+}
+
+function dateResponse(c, ds) {
+    const label = ds === c.today ? 'Today' : ds === c.tomorrow ? 'Tomorrow' : ds === c.yesterday ? 'Yesterday' : fmtDay(ds);
+    const due = c.todo.filter(t => t.dueDate === ds);
+    const doneT = c.done.filter(t => c.doneDay(t) === ds);
+    const mins = c.dayMins(ds);
+    const sess = c.sessByDay[ds] || 0;
+    const dayLogs = c.logs.filter(l => l.day === ds).sort((a, b) => a.d - b.d);
+    const future = ds > c.today;
+
+    let intro;
+    if (future) intro = `On <strong>${esc(label)}</strong> you have <strong>${plural(due.length, 'active task')}</strong> due, roughly <strong>${fmtMin(due.reduce((a, t) => a + c.eP(t) * c.dur(t), 0))}</strong> of estimated focus.`;
+    else intro = `On <strong>${esc(label)}</strong> you focused for <strong>${fmtMin(mins)}</strong> across <strong>${plural(sess, 'session')}</strong>, completed <strong>${plural(doneT.length, 'task')}</strong>${due.length ? ` and still have <strong>${plural(due.length, 'task')}</strong> that were due` : ''}.`;
+
+    let html = P(intro);
+    if (!future) html += renderKpiGrid([
+        { label: 'Focus', value: fmtMin(mins), color: 'text-coral-soft' },
+        { label: 'Sessions', value: sess },
+        { label: 'Tasks Done', value: doneT.length, color: 'text-emerald-400' },
+        { label: 'Still Due', value: due.length, color: due.length ? 'text-amber-400' : 'text-emerald-400' }
+    ]);
+    if (due.length) html += secLabel('Due that day') + renderTaskList(due);
+    if (doneT.length) html += secLabel('Completed that day') + renderTaskList(doneT);
+    if (dayLogs.length) html += secLabel('Focus sessions') + renderRows(dayLogs.slice(0, 10).map(l => ({
+        title: l.taskTitle || 'Focus Session',
+        sub: `${esc(l.project || 'Inbox')} · ${fmtClock(l.d)}`.replace(/&amp;/g, '&'),
+        right: `${l.dur}m`
+    })));
+    if (!due.length && !doneT.length && !dayLogs.length) html += emptyBox(`Nothing recorded for ${label}.`);
+
+    return R(html, `${label}: ${fmtMin(mins)} focus, ${doneT.length} tasks done, ${due.length} due.`, F('daily_brief', 'focus_trend_7d'));
+}
+
+function projectResponse(c, name) {
+    const pl = name.toLowerCase();
+    const act = c.todo.filter(t => (t.project || 'Inbox').toLowerCase() === pl);
+    const dn = c.done.filter(t => (t.project || 'Inbox').toLowerCase() === pl);
+    const pLogs = c.logs.filter(l => (l.project || 'Inbox').toLowerCase() === pl);
+    const mins = pLogs.reduce((a, l) => a + l.dur, 0);
+    const last7 = pLogs.filter(l => l.day >= addDays(c.today, -6)).reduce((a, l) => a + l.dur, 0);
+    const overdue = act.filter(t => t.dueDate && t.dueDate < c.today).length;
+    const html = P(`Project <strong>${esc(name)}</strong> has <strong>${plural(act.length, 'active task')}</strong>${overdue ? ` (<span class="text-red-400">${overdue} overdue</span>)` : ''}, <strong>${dn.length}</strong> completed, and <strong>${fmtMin(mins)}</strong> of focus logged.`) +
+        renderKpiGrid([
+            { label: 'Active', value: act.length, color: 'text-coral-soft' },
+            { label: 'Completed', value: dn.length, color: 'text-emerald-400' },
+            { label: 'Focus (all time)', value: fmtMin(mins) },
+            { label: 'Focus (7 days)', value: fmtMin(last7) }
+        ]) + renderTaskList(act, `No active tasks in ${name}.`);
+    return R(html, `Project ${name}: ${act.length} active, ${dn.length} done, ${fmtMin(mins)} focus.`, F('project_breakdown', 'project_list', 'neglected_projects'));
+}
+
+function tagResponse(c, tag) {
+    const tl = tag.toLowerCase();
+    const has = (t) => Array.isArray(t.tags) && t.tags.some(g => String(g).toLowerCase() === tl);
+    const act = c.todo.filter(has), dn = c.done.filter(has);
+    const mins = c.logs.reduce((a, l) => { const t = c.taskMap.get(l.taskId); return t && has(t) ? a + l.dur : a; }, 0);
+    const html = P(`Tag <strong>#${esc(tag)}</strong> appears on <strong>${plural(act.length + dn.length, 'task')}</strong> (${act.length} active, ${dn.length} completed) with <strong>${fmtMin(mins)}</strong> of focus logged.`) +
+        renderTaskList(act, `No active tasks tagged ${tag}.`);
+    return R(html, `Tag ${tag}: ${act.length} active, ${dn.length} done, ${fmtMin(mins)} focus.`, F('top_tags', 'focus_by_tag'));
+}
+
+function searchResponse(c, term) {
+    const t0 = term.toLowerCase();
+    const matches = c.tasks.filter(t =>
+        (t.title && t.title.toLowerCase().includes(t0)) ||
+        (t.project && t.project.toLowerCase().includes(t0)) ||
+        (t.note && t.note.toLowerCase().includes(t0)) ||
+        (Array.isArray(t.subtasks) && t.subtasks.some(s => String(s).toLowerCase().includes(t0))) ||
+        (Array.isArray(t.tags) && t.tags.some(g => String(g).toLowerCase().includes(t0)))
+    );
+    if (!matches.length) return R(P(`I couldn't find any task matching "<strong>${esc(term)}</strong>" in your workspace.`), `No tasks match "${term}".`, F('task_overview', 'project_list'));
+    return R(P(`I found <strong>${plural(matches.length, 'task')}</strong> matching "<strong>${esc(term)}</strong>":`) + renderTaskList(matches), `Found ${matches.length} tasks matching "${term}".`, F('daily_brief', 'next_task'));
+}
+
+// ==================== INTENT REGISTRY (KNOWLEDGE BASE) ====================
+const INTENTS = [
+
+// ---------- DAILY BRIEF ----------
+{ id: 'daily_brief', cat: 'brief', text: 'Give me my complete Daily Brief', desc: 'Today’s workload, overdue alerts, and recommended starting point',
+  kw: ['daily brief', 'brief me', 'my day', 'day overview', 'morning brief', 'whats my day', 'today overview', 'overview of today', 'plan my day', 'daily summary'],
+  fn: (c) => {
+    let tone = 'light and manageable';
+    if (c.todayEstMins > 240) tone = 'demanding';
+    else if (c.todayEstMins > 120) tone = 'steady and balanced';
+    const lead = c.todayTasks.find(t => t.priority === 'high') || c.todayTasks[0] || c.overdueTasks[0];
+    const leadNote = lead ? `Start with <strong>${esc(lead.title)}</strong> (${esc(lead.project || 'Inbox')}) to build early momentum.` : `Your schedule is clear right now—a great time to plan ahead or review your backlog.`;
+    const html = P(`You have a <strong>${tone}</strong> day ahead. ${leadNote}`) +
+        renderKpiGrid([
+            { label: 'Due Today', value: c.todayTasks.length, sub: fmtMin(c.todayEstMins) + ' est.' },
+            { label: 'Overdue', value: c.overdueTasks.length, color: c.overdueTasks.length ? 'text-red-400' : 'text-emerald-400' },
+            { label: 'Focused Today', value: fmtMin(c.todayFocusMins), color: 'text-coral-soft' },
+            { label: 'Streak', value: `${c.streak}d`, color: 'text-amber-400' }
+        ]) +
+        (c.todayTasks.length ? secLabel("Today's Tasks") + renderTaskList(c.todayTasks) : '') +
+        (c.overdueTasks.length ? secLabel('Needs Attention', 'text-red-400') + renderTaskList(c.overdueTasks) : '');
+    return R(html, `Daily Brief: ${c.todayTasks.length} tasks due today (${fmtMin(c.todayEstMins)} est.), ${c.overdueTasks.length} overdue, ${fmtMin(c.todayFocusMins)} focused, ${c.streak}-day streak.`, F('focus_trend_7d', 'next_task', 'workload_burnout'));
+  } },
+
+{ id: 'today_tasks', cat: 'brief', text: 'What tasks are scheduled for today?', desc: 'Active tasks due today with Pomodoro estimates',
+  kw: ['tasks for today', 'due today', 'today task', 'todays task', 'scheduled for today', 'what do i have today', 'on my plate today', 'todays schedule', 'tasks today', 'to do today', 'todo today'],
+  fn: (c) => R(P(`You have <strong>${c.todayTasks.length}</strong> active task(s) scheduled for today, totaling roughly <strong>${fmtMin(c.todayEstMins)}</strong> of focus time.`) + renderTaskList(c.todayTasks, 'Nothing scheduled for today.'),
+    `${c.todayTasks.length} active tasks due today (${fmtMin(c.todayEstMins)} estimated).`, F('next_task', 'overdue_tasks', 'today_finish')) },
+
+{ id: 'overdue_tasks', cat: 'brief', text: 'Which overdue tasks need my attention?', desc: 'Past-due tasks that are still incomplete',
+  kw: ['overdue', 'past due', 'missed', 'late task', 'behind on', 'leftover', 'left over', 'slipped', 'backlog', 'pending from'],
+  fn: (c) => R(c.overdueTasks.length
+      ? P(`You have <strong>${c.overdueTasks.length}</strong> overdue task(s). The oldest is due <strong>${esc(fmtShortDay([...c.overdueTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0].dueDate))}</strong>. Clearing or rescheduling these will reduce mental clutter:`) + renderTaskList([...c.overdueTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate)))
+      : P(`You're completely caught up—there are <strong>no overdue tasks</strong> in your workspace.`),
+    c.overdueTasks.length ? `You have ${c.overdueTasks.length} overdue tasks.` : 'No overdue tasks found.', F('what_to_defer', 'daily_brief', 'upcoming_tasks')) },
+
+{ id: 'tomorrow_tasks', cat: 'brief', text: 'What is due tomorrow?', desc: 'Tasks scheduled for tomorrow with total estimate',
+  kw: ['tomorrow', 'due tomorrow', 'tasks tomorrow', 'tomorrows task'],
+  fn: (c) => R(P(`You have <strong>${c.tomorrowTasks.length}</strong> task(s) due tomorrow (${esc(fmtDay(c.tomorrow))}), roughly <strong>${fmtMin(c.tomorrowTasks.reduce((a, t) => a + c.eP(t) * c.dur(t), 0))}</strong> of estimated focus.`) + renderTaskList(c.tomorrowTasks, 'Nothing is scheduled for tomorrow yet.'),
+    `${c.tomorrowTasks.length} tasks due tomorrow.`, F('plan_tomorrow', 'upcoming_tasks')) },
+
+{ id: 'upcoming_tasks', cat: 'brief', text: 'Show my upcoming tasks for tomorrow & beyond', desc: 'Chronological view of your upcoming schedule',
+  kw: ['upcoming', 'next week', 'future task', 'coming up', 'ahead of me', 'beyond tomorrow', 'later tasks'],
+  fn: (c) => R(P(`You have <strong>${c.tomorrowTasks.length}</strong> task(s) due tomorrow and <strong>${c.upcomingTasks.length}</strong> total upcoming task(s) on the horizon.`) + renderTaskList(c.upcomingTasks, 'No upcoming tasks scheduled.'),
+    `Upcoming: ${c.tomorrowTasks.length} tomorrow, ${c.upcomingTasks.length} total.`, F('week_tasks', 'high_priority', 'project_tasks')) },
+
+{ id: 'week_tasks', cat: 'brief', text: 'What is due this week?', desc: 'Everything still due from today through Sunday',
+  kw: ['tasks this week', 'due this week', 'this weeks task', 'week ahead', 'rest of the week', 'tasks for the week', 'weekly tasks', 'remaining this week'],
+  fn: (c) => R(P(`Through <strong>${esc(fmtDay(c.weekEnd))}</strong> you have <strong>${plural(c.weekTasks.length, 'task')}</strong> due, about <strong>${fmtMin(c.weekTasks.reduce((a, t) => a + c.remMin(t), 0))}</strong> of remaining focus work.`) + renderTaskList(c.weekTasks, 'Nothing else is due this week.'),
+    `${c.weekTasks.length} tasks due through ${c.weekEnd}.`, F('upcoming_tasks', 'weekly_scorecard')) },
+
+{ id: 'high_priority', cat: 'brief', text: 'Show all high-priority & urgent tasks', desc: 'All active tasks marked High priority',
+  kw: ['high priority', 'urgent', 'important task', 'critical', 'top priority', 'priority task', 'my priorities', 'priorities today'],
+  fn: (c) => R(P(`You currently have <strong>${c.highPriorityTasks.length}</strong> active high-priority task(s).`) + renderTaskList(c.highPriorityTasks, 'No active high-priority tasks right now.'),
+    `${c.highPriorityTasks.length} active high-priority tasks.`, F('priority_breakdown', 'next_task')) },
+
+{ id: 'next_task', cat: 'brief', text: 'What should I work on next?', desc: 'Smart recommendation based on urgency and due date',
+  kw: ['work on next', 'what next', 'what should i do', 'what to do', 'start with', 'start next', 'recommend a task', 'where do i start', 'what should i start', 'do first', 'focus on next', 'next task', 'what do i do'],
+  fn: (c) => {
+    const prioRank = { high: 3, med: 2, low: 1, none: 0 };
+    const score = (t) => (t.dueDate && t.dueDate < c.today ? 2 : t.dueDate === c.today ? 1 : 0);
+    const scored = [...c.todo].sort((a, b) => score(b) - score(a) || (prioRank[b.priority] || 0) - (prioRank[a.priority] || 0) || (c.sessions(b) - c.sessions(a)));
+    const top = scored[0];
+    if (!top) return R(P(`All your tasks are completed! Take a breather or add a new goal in TimeTrekker.`), 'All tasks are completed.', F('completed_tasks', 'weekly_scorecard'));
+    const reason = top.dueDate && top.dueDate < c.today ? 'it is overdue and needs clearing' : top.priority === 'high' ? 'it is marked High priority' : top.dueDate === c.today ? 'it is due today' : 'it is next in line';
+    return R(P(`I recommend starting with <strong>${esc(top.title)}</strong> because ${reason}.`) + renderTaskList([top]) + (scored[1] ? note(`Up next after that: <strong>${esc(scored[1].title)}</strong>.`) : ''),
+      `Recommended next task: ${top.title} (${reason}).`, F('daily_brief', 'focus_today'));
+  } },
+
+{ id: 'no_due_date', cat: 'brief', text: 'Which tasks have no due date?', desc: 'Active tasks that are not scheduled yet',
+  kw: ['no due date', 'without due date', 'undated', 'no deadline', 'unscheduled', 'without a date', 'no date'],
+  fn: (c) => R(P(`<strong>${plural(c.undatedTasks.length, 'active task')}</strong> ${c.undatedTasks.length === 1 ? 'has' : 'have'} no due date. Scheduling them keeps them from slipping through the cracks.`) + renderTaskList(c.undatedTasks, 'Every active task has a due date.'),
+    `${c.undatedTasks.length} tasks without due date.`, F('upcoming_tasks', 'high_priority')) },
+
+{ id: 'quick_wins', cat: 'brief', text: 'Show me quick wins I can finish fast', desc: 'Active tasks with 30 minutes or less of work remaining',
+  kw: ['quick win', 'quick task', 'short task', 'easy task', 'small task', 'low effort', 'under 30', 'quickest', 'fast task', 'finish quickly', 'few minutes'],
+  fn: (c) => {
+    const list = c.todo.filter(t => c.remMin(t) > 0 && c.remMin(t) <= 30).sort((a, b) => c.remMin(a) - c.remMin(b));
+    return R(P(`You have <strong>${plural(list.length, 'quick win')}</strong> — tasks needing 30 minutes or less to finish.`) + renderTaskList(list, 'No short tasks right now.'),
+      `${list.length} quick-win tasks.`, F('next_task', 'near_complete'));
+  } },
+
+{ id: 'today_finish', cat: 'brief', text: 'When will I finish today’s tasks?', desc: 'Estimated finish time based on remaining Pomodoros',
+  kw: ['finish today', 'when will i finish', 'how long will today', 'how long today', 'time to finish', 'finish all', 'wrap up today', 'end of day', 'what time will i be done', 'time needed today', 'when will i be done'],
+  fn: (c) => {
+    const mins = c.todayRemMins;
+    const pomos = c.todayTasks.reduce((a, t) => a + Math.max(0, c.eP(t) - c.sessions(t)), 0);
+    if (!mins) return R(P(`There's no focus work left on today's schedule — you're done or nothing is planned.`), 'Nothing remaining today.', F('plan_tomorrow', 'day_progress'));
+    const withBreaks = mins + Math.max(0, pomos - 1) * 5;
+    const end = new Date(c.now.getTime() + withBreaks * 60000);
+    return R(P(`You have <strong>${fmtMin(mins)}</strong> of focus work left across <strong>${plural(pomos, 'Pomodoro')}</strong>. If you start now (with 5‑minute breaks) you could be done around <strong>${fmtClock(end)}</strong>.`) +
+      renderKpiGrid([{ label: 'Focus Left', value: fmtMin(mins) }, { label: 'Pomodoros', value: pomos }, { label: 'Est. Finish', value: fmtClock(end), color: 'text-coral-soft' }]) +
+      note('This is an estimate and assumes no interruptions.'), `Remaining ${fmtMin(mins)}, finish around ${fmtClock(end)}.`, F('next_task', 'workload_burnout'));
+  } },
+
+{ id: 'day_progress', cat: 'brief', text: 'How is my day going so far?', desc: 'Progress on today’s tasks and focus',
+  kw: ['how is my day', 'hows my day', 'day progress', 'progress today', 'today progress', 'how am i doing today', 'am i on track', 'on track today', 'today so far'],
+  fn: (c) => {
+    const doneToday = c.done.filter(t => c.doneDay(t) === c.today).length;
+    const total = doneToday + c.todayTasks.length;
+    const p = pct(doneToday, total);
+    return R(P(total ? `You've completed <strong>${doneToday}</strong> of <strong>${total}</strong> tasks today and focused for <strong>${fmtMin(c.todayFocusMins)}</strong>.` : `Nothing was scheduled today, but you've focused for <strong>${fmtMin(c.todayFocusMins)}</strong>.`) +
+      (total ? renderProgress('Today’s task progress', p) : '') +
+      renderKpiGrid([{ label: 'Done Today', value: doneToday, color: 'text-emerald-400' }, { label: 'Still Due', value: c.todayTasks.length }, { label: 'Focused', value: fmtMin(c.todayFocusMins), color: 'text-coral-soft' }, { label: 'Sessions', value: c.sessByDay[c.today] || 0 }]),
+      `Today: ${doneToday}/${total} tasks done, ${fmtMin(c.todayFocusMins)} focus.`, F('next_task', 'today_finish'));
+  } },
+
+{ id: 'reminders', cat: 'brief', text: 'Which tasks have reminders set?', desc: 'Active tasks with a reminder time',
+  kw: ['reminder', 'remind', 'alarm', 'notify', 'notification'],
+  fn: (c) => {
+    const list = c.todo.filter(t => t.reminder).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || a.reminder.localeCompare(b.reminder));
+    return R(P(`<strong>${plural(list.length, 'active task')}</strong> ${list.length === 1 ? 'has' : 'have'} a reminder set.`) +
+      (list.length ? renderRows(list.slice(0, 12).map(t => ({ title: t.title, sub: `${t.dueDate ? fmtShortDay(t.dueDate) : 'No date'} · ${t.project || 'Inbox'}`, right: t.reminder }))) : emptyBox('No reminders set on active tasks.')),
+      `${list.length} tasks with reminders.`, F('today_tasks', 'upcoming_tasks'));
+  } },
+
+{ id: 'repeating', cat: 'brief', text: 'Which tasks repeat or recur?', desc: 'Active tasks with a repeat schedule',
+  kw: ['repeating', 'recurring', 'repeat', 'habit', 'routine', 'daily tasks'],
+  fn: (c) => {
+    const list = c.todo.filter(t => t.repeat && t.repeat !== 'none');
+    const counts = {};
+    list.forEach(t => { counts[t.repeat] = (counts[t.repeat] || 0) + 1; });
+    const summary = Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ');
+    return R(P(list.length ? `You have <strong>${plural(list.length, 'repeating task')}</strong> (${esc(summary)}).` : `You don't have any repeating tasks.`) + renderTaskList(list, 'No recurring tasks found.'),
+      `${list.length} repeating tasks.`, F('today_tasks', 'task_overview'));
+  } },
+
+// ---------- FOCUS ANALYTICS ----------
+{ id: 'focus_trend_7d', cat: 'focus', text: 'Show my 7-day focus trend chart', desc: 'Daily focus hours over the last 7 days',
+  kw: ['7 day', '7day', 'seven day', 'focus trend', 'trend chart', 'past week focus', 'last 7 days', 'daily focus'],
+  fn: (c) => trendResponse(c, 7) },
+
+{ id: 'focus_trend_30d', cat: 'focus', text: 'Show my 30-day focus trend chart', desc: 'Daily focus hours over the last month',
+  kw: ['30 day', '30day', 'last month focus', 'past month', 'monthly trend', 'last 30 days', 'thirty day', 'month trend'],
+  fn: (c) => trendResponse(c, 30) },
+
+{ id: 'focus_today', cat: 'focus', text: 'How much have I focused today?', desc: 'Today’s logged sessions and total focus duration',
+  kw: ['focused today', 'focus today', 'how much have i focused', 'focus time today', 'time focused today', 'worked today', 'how long have i focused', 'focus so far', 'hours today', 'minutes today', 'pomodoros today', 'pomos today', 'sessions today'],
+  fn: (c) => {
+    const logsToday = c.logs.filter(l => l.day === c.today);
+    return R(P(`Today you have logged <strong>${fmtMin(c.todayFocusMins)}</strong> across <strong>${plural(logsToday.length, 'focus session')}</strong>.`) +
+      renderKpiGrid([{ label: 'Focused Today', value: fmtMin(c.todayFocusMins), color: 'text-coral-soft' }, { label: 'Sessions', value: logsToday.length }, { label: 'Remaining Est.', value: fmtMin(c.todayRemMins) }]) +
+      (logsToday.length ? renderRows([...logsToday].sort((a, b) => b.d - a.d).slice(0, 8).map(l => ({ title: l.taskTitle || 'Focus Session', sub: `${l.project || 'Inbox'} · ${fmtClock(l.d)}`, right: `${l.dur}m` }))) : ''),
+      `Today's focus: ${fmtMin(c.todayFocusMins)} across ${logsToday.length} sessions.`, F('recent_sessions', 'streak_status', 'day_progress'));
+  } },
+
+{ id: 'focus_yesterday', cat: 'focus', text: 'How did I do yesterday?', desc: 'Focus time, sessions and completed tasks from yesterday',
+  kw: ['focus yesterday', 'focused yesterday', 'yesterday focus', 'worked yesterday', 'how did i do yesterday', 'yesterdays', 'tasks yesterday', 'yesterday'],
+  fn: (c) => dateResponse(c, c.yesterday) },
+
+{ id: 'focus_week_compare', cat: 'focus', text: 'Am I improving compared to last week?', desc: 'This week versus last week, day by day',
+  kw: ['compare week', 'this week vs last week', 'week over week', 'vs last week', 'than last week', 'last week compared', 'compared to last week', 'week vs week', 'am i improving', 'better than last week', 'last week'],
+  fn: (c) => {
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const cur = [], prev = [];
+    for (let i = 0; i < 7; i++) {
+      const dCur = addDays(c.weekStart, i), dPrev = addDays(c.lastWeekStart, i);
+      cur.push(dCur <= c.today ? hrs(c.dayMins(dCur)) : 0);
+      prev.push(hrs(c.dayMins(dPrev)));
+    }
+    const thisMins = c.rangeMins(c.weekStart, c.today);
+    const prevSameSpan = c.rangeMins(c.lastWeekStart, addDays(c.lastWeekStart, c.dow - 1));
+    const prevFull = c.rangeMins(c.lastWeekStart, addDays(c.lastWeekStart, 6));
+    const diff = thisMins - prevSameSpan;
+    const change = prevSameSpan > 0 ? Math.round((diff / prevSameSpan) * 100) : null;
+    const verdict = prevSameSpan === 0 && thisMins === 0 ? 'No focus has been logged in either week yet.' :
+      prevSameSpan === 0 ? 'You have no focus logged last week to compare with, so this week is a fresh start.' :
+      diff > 0 ? `You're <strong class="text-emerald-400">up ${Math.abs(change)}%</strong> compared with the same days last week.` :
+      diff < 0 ? `You're <strong class="text-amber-400">down ${Math.abs(change)}%</strong> compared with the same days last week.` : `You're level with the same days last week.`;
+    const chart = { type: 'bar', title: 'Focus Hours: This Week vs Last Week', data: { labels: names, datasets: [
+      { label: 'This week', data: cur, backgroundColor: '#ff5757', borderRadius: 5 },
+      { label: 'Last week', data: prev, backgroundColor: '#52525b', borderRadius: 5 } ] } };
+    return R(P(verdict) + renderKpiGrid([{ label: 'This Week', value: fmtMin(thisMins), color: 'text-coral-soft' }, { label: 'Last Week (same days)', value: fmtMin(prevSameSpan) }, { label: 'Last Week (full)', value: fmtMin(prevFull) }]),
+      `This week ${fmtMin(thisMins)} vs ${fmtMin(prevSameSpan)} last week (same days).`, F('weekly_scorecard', 'weekly_review'), chart);
+  } },
+
+{ id: 'peak_hours', cat: 'focus', text: 'What are my peak productivity hours?', desc: '24-hour focus distribution chart to find your prime time',
+  kw: ['peak', 'hourly', 'prime time', 'best hour', 'productive hour', 'productive time', 'time of day', 'what hour', 'which hour', 'golden hour', 'best time to', 'when am i most', 'when do i focus'],
+  fn: (c) => {
+    const maxVal = Math.max(...c.hours);
+    const peakHr = c.hours.indexOf(maxVal);
+    const top3 = c.hours.map((v, h) => ({ v, h })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+    return R(maxVal > 0
+      ? P(`Your prime time is around <strong>${fmtHr(peakHr)}</strong>, where you've logged <strong>${fmtMin(maxVal)}</strong> of total focus.`) + note(`Top hours: ${top3.map(x => `<strong>${fmtHr(x.h)}</strong> (${fmtMin(x.v)})`).join(' · ')}`)
+      : P(`You don't have enough logged focus sessions yet to determine your peak productivity hour.`),
+      maxVal > 0 ? `Peak hour: ${fmtHr(peakHr)} (${fmtMin(maxVal)}).` : 'Not enough focus data yet.', F('morning_vs_night', 'weekday_perf'),
+      barChart('Focus Minutes by Hour of Day', Array.from({ length: 24 }, (_, i) => `${i}h`), c.hours, 'Minutes', c.hours.map((v, i) => (i === peakHr && v > 0 ? '#ff5757' : '#3b82f6')), { borderRadius: 4 }));
+  } },
+
+{ id: 'weekday_perf', cat: 'focus', text: 'Which day of the week am I most productive?', desc: 'Monday through Sunday focus comparison chart',
+  kw: ['day of the week', 'weekday', 'best day', 'which day', 'productive day', 'days of the week', 'most productive day', 'worst day', 'weakest day', 'day wise'],
+  fn: (c) => {
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const maxVal = Math.max(...c.weekdays);
+    const best = c.weekdays.indexOf(maxVal);
+    const nonZero = c.weekdays.map((v, i) => ({ v, i })).filter(x => x.v > 0);
+    const weakest = nonZero.length > 1 ? nonZero.sort((a, b) => a.v - b.v)[0] : null;
+    return R(maxVal > 0
+      ? P(`Historically <strong>${names[best]}</strong> is your strongest day with <strong>${fmtMin(maxVal)}</strong> logged.${weakest ? ` Your lightest day is <strong>${names[weakest.i]}</strong> (${fmtMin(weakest.v)}).` : ''}`)
+      : P(`No weekday focus data has been logged yet.`),
+      maxVal > 0 ? `Most productive weekday: ${names[best]} (${fmtMin(maxVal)}).` : 'No weekday data yet.', F('focus_trend_7d', 'weekday_weekend'),
+      barChart('Focus Minutes by Weekday', names, c.weekdays, 'Minutes', c.weekdays.map((v, i) => (i === best && v > 0 ? '#f59e0b' : '#52525b'))));
+  } },
+
+{ id: 'weekday_weekend', cat: 'focus', text: 'Do I focus more on weekdays or weekends?', desc: 'Compares average daily focus on weekdays vs weekends',
+  kw: ['weekday vs weekend', 'weekdays vs weekends', 'weekend', 'weekends', 'saturday and sunday', 'work on weekends'],
+  fn: (c) => {
+    let wdMins = 0, weMins = 0, wdDays = 0, weDays = 0;
+    Object.entries(c.minsByDay).forEach(([day, m]) => { const g = strToDate(day).getDay(); if (g === 0 || g === 6) { weMins += m; weDays++; } else { wdMins += m; wdDays++; } });
+    const wdAvg = wdDays ? wdMins / wdDays : 0, weAvg = weDays ? weMins / weDays : 0;
+    const verdict = !wdDays && !weDays ? 'No focus data yet.' : weAvg > wdAvg * 1.1 ? 'You tend to focus <strong>more on weekends</strong> per active day.' : wdAvg > weAvg * 1.1 ? 'You tend to focus <strong>more on weekdays</strong> per active day.' : 'Your weekday and weekend focus are about the same per active day.';
+    return R(P(verdict) + renderKpiGrid([{ label: 'Weekday Total', value: fmtMin(wdMins) }, { label: 'Weekday Avg / Active Day', value: fmtMin(wdAvg), color: 'text-coral-soft' }, { label: 'Weekend Total', value: fmtMin(weMins) }, { label: 'Weekend Avg / Active Day', value: fmtMin(weAvg), color: 'text-amber-400' }]),
+      `Weekday avg ${fmtMin(wdAvg)}, weekend avg ${fmtMin(weAvg)}.`, F('weekday_perf', 'consistency'));
+  } },
+
+{ id: 'morning_vs_night', cat: 'focus', text: 'Am I an Early Bird or a Night Owl?', desc: 'Compare focus logged before 12 PM vs after 8 PM',
+  kw: ['early bird', 'night owl', 'morning person', 'night person', 'morning or night', 'morning vs night', 'morning focus', 'night focus', 'before noon', 'late night', 'early morning', 'am i a morning'],
+  fn: (c) => {
+    let verdict = 'Balanced Schedule';
+    if (c.morningMins > c.nightMins * 1.2) verdict = 'Early Bird';
+    else if (c.nightMins > c.morningMins * 1.2) verdict = 'Night Owl';
+    return R(P(`Based on your focus history, you lean toward being a <strong>${verdict}</strong>.`) +
+      renderKpiGrid([{ label: 'Morning (< 12 PM)', value: fmtMin(c.morningMins), color: 'text-amber-400' }, { label: 'Night (≥ 8 PM)', value: fmtMin(c.nightMins), color: 'text-indigo-400' }, { label: 'All-Time Focus', value: fmtMin(c.totalFocusMins) }]),
+      `Focus rhythm: ${verdict}. Morning ${fmtMin(c.morningMins)}, night ${fmtMin(c.nightMins)}.`, F('peak_hours', 'focus_tips'));
+  } },
+
+{ id: 'streak_status', cat: 'focus', text: 'What is my current focus streak?', desc: 'Consecutive days with logged Pomodoro sessions, plus your best',
+  kw: ['streak', 'consecutive', 'in a row', 'days straight', 'longest run', 'best streak', 'longest streak'],
+  fn: (c) => {
+    const msg = c.streak > 0
+      ? `Your current focus streak is <strong>${c.streak} day${c.streak === 1 ? '' : 's'}</strong>.${!c.minsByDay[c.today] ? ' Log a session today to keep it alive!' : ''}`
+      : `You don't have an active streak right now. Complete a focus session today to start one.`;
+    return R(P(msg) + renderKpiGrid([{ label: 'Current Streak', value: `${c.streak} Days`, color: 'text-coral-soft' }, { label: 'Longest Streak', value: `${c.longestStreak} Days`, color: 'text-amber-400' }, { label: 'Active Days', value: c.activeDays.length }, { label: 'Total Sessions', value: c.logs.length }]),
+      `Current streak ${c.streak} days, longest ${c.longestStreak} days.`, F('consistency', 'focus_today'));
+  } },
+
+{ id: 'recent_sessions', cat: 'focus', text: 'Show my recent focus sessions log', desc: 'Latest completed Pomodoro sessions with timestamps',
+  kw: ['recent focus', 'recent session', 'session log', 'session history', 'last session', 'latest session', 'focus log', 'focus history', 'pomodoro log', 'pomodoro history', 'recent pomodoro', 'my sessions', 'show sessions'],
+  fn: (c) => {
+    const recent = [...c.logs].sort((a, b) => b.d - a.d).slice(0, 10);
+    if (!recent.length) return R(P(`No completed Pomodoro sessions found in your recent logs.`), 'No recent focus sessions found.', F('next_task', 'daily_brief'));
+    return R(P(`Here are your <strong>${recent.length}</strong> most recent focus sessions:`) + renderRows(recent.map(l => ({ title: l.taskTitle || 'Focus Session', sub: `${l.project || 'Inbox'} · ${fmtShortDay(l.day)} ${fmtClock(l.d)}`, right: `${l.dur}m` }))),
+      `Showing ${recent.length} recent sessions.`, F('project_breakdown', 'focus_trend_7d'));
+  } },
+
+{ id: 'weekly_scorecard', cat: 'focus', text: 'Give me my Weekly Productivity Scorecard', desc: 'Focus hours, completed tasks, and weekly summary',
+  kw: ['scorecard', 'weekly report', 'this week', 'week summary', 'weekly summary', 'week report'],
+  fn: (c) => {
+    const sess = c.rangeSess(c.weekStart, c.today);
+    const doneWeek = c.done.filter(t => { const d = c.doneDay(t); return d && d >= c.weekStart && d <= c.today; }).length;
+    const avg = sess ? Math.round(c.weekFocusMins / sess) : 0;
+    const prev = c.rangeMins(c.lastWeekStart, addDays(c.lastWeekStart, c.dow - 1));
+    const trend = prev ? ` That's ${c.weekFocusMins >= prev ? 'up' : 'down'} ${Math.abs(pct(c.weekFocusMins - prev, prev))}% vs the same days last week.` : '';
+    return R(P(`Here is your <strong>Weekly Productivity Scorecard</strong> for the current week (since Monday).${trend}`) +
+      renderKpiGrid([{ label: 'Focus This Week', value: fmtMin(c.weekFocusMins), color: 'text-coral-soft' }, { label: 'Sessions', value: sess }, { label: 'Tasks Completed', value: doneWeek, color: 'text-emerald-400' }, { label: 'Avg Session', value: `${avg}m` }]),
+      `Weekly: ${fmtMin(c.weekFocusMins)} focus, ${sess} sessions, ${doneWeek} tasks done.`, F('focus_week_compare', 'weekly_review', 'completion_rate'));
+  } },
+
+{ id: 'monthly_scorecard', cat: 'focus', text: 'Give me my Monthly Productivity Scorecard', desc: 'This month’s focus, sessions, completed tasks and top project',
+  kw: ['monthly scorecard', 'monthly report', 'this month', 'month summary', 'month review', 'monthly summary', 'month report'],
+  fn: (c) => {
+    const start = c.monthStr + '-01';
+    const mins = c.rangeMins(start, c.today), sess = c.rangeSess(start, c.today);
+    const days = c.activeDaysIn(start, c.today);
+    const doneMonth = c.done.filter(t => { const d = c.doneDay(t); return d && d >= start; }).length;
+    const pm = {};
+    c.logs.filter(l => l.day >= start).forEach(l => { const p = l.project || 'Inbox'; pm[p] = (pm[p] || 0) + l.dur; });
+    const top = Object.entries(pm).sort((a, b) => b[1] - a[1])[0];
+    return R(P(`So far this month you've focused for <strong>${fmtMin(mins)}</strong> over <strong>${plural(days, 'active day')}</strong>${top ? `, mostly on <strong>${esc(top[0])}</strong> (${fmtMin(top[1])})` : ''}.`) +
+      renderKpiGrid([{ label: 'Focus This Month', value: fmtMin(mins), color: 'text-coral-soft' }, { label: 'Sessions', value: sess }, { label: 'Active Days', value: days }, { label: 'Tasks Completed', value: doneMonth, color: 'text-emerald-400' }]),
+      `This month: ${fmtMin(mins)} focus, ${sess} sessions, ${doneMonth} tasks done.`, F('focus_trend_30d', 'project_breakdown'));
+  } },
+
+{ id: 'longest_session', cat: 'focus', text: 'What was my longest focus session?', desc: 'Your top five longest Pomodoro sessions',
+  kw: ['longest session', 'longest pomodoro', 'longest focus', 'biggest session', 'best session'],
+  fn: (c) => {
+    const top = [...c.logs].sort((a, b) => b.dur - a.dur).slice(0, 5);
+    if (!top.length) return R(P(`No sessions logged yet.`), 'No sessions yet.', F('next_task'));
+    return R(P(`Your longest session was <strong>${top[0].dur} minutes</strong> on <strong>${esc(fmtShortDay(top[0].day))}</strong> (${esc(top[0].taskTitle || 'Focus Session')}).`) +
+      renderRows(top.map(l => ({ title: l.taskTitle || 'Focus Session', sub: `${fmtShortDay(l.day)} · ${l.project || 'Inbox'}`, right: `${l.dur}m` }))),
+      `Longest session ${top[0].dur} minutes.`, F('focus_totals', 'best_day'));
+  } },
+
+{ id: 'focus_totals', cat: 'focus', text: 'Show my all-time focus statistics', desc: 'Total hours, sessions, average length and more',
+  kw: ['total focus', 'all time', 'overall focus', 'lifetime', 'total hours', 'total time', 'how many hours', 'how many sessions', 'how many pomodoros', 'total pomodoros', 'average session', 'avg session', 'session length', 'average focus', 'how much time have i', 'focus totals', 'focus stats', 'statistics'],
+  fn: (c) => {
+    const n = c.logs.length;
+    const avg = n ? Math.round(c.totalFocusMins / n) : 0;
+    const longest = n ? Math.max(...c.logs.map(l => l.dur)) : 0;
+    const perDay = c.activeDays.length ? c.totalFocusMins / c.activeDays.length : 0;
+    return R(P(n ? `You've logged <strong>${fmtMin(c.totalFocusMins)}</strong> of focus across <strong>${plural(n, 'session')}</strong> on <strong>${plural(c.activeDays.length, 'day')}</strong>.` : `No focus sessions have been logged yet.`) +
+      renderKpiGrid([{ label: 'Total Focus', value: fmtMin(c.totalFocusMins), color: 'text-coral-soft' }, { label: 'Sessions', value: n }, { label: 'Avg Session', value: `${avg}m` }, { label: 'Longest', value: `${longest}m`, color: 'text-amber-400' }, { label: 'Avg / Active Day', value: fmtMin(perDay) }, { label: 'Active Days', value: c.activeDays.length }, { label: 'Current Streak', value: `${c.streak}d` }, { label: 'Best Streak', value: `${c.longestStreak}d` }]) +
+      note('Based on your most recent 12 months of logged sessions.'),
+      `Total focus ${fmtMin(c.totalFocusMins)} across ${n} sessions.`, F('best_day', 'streak_status'));
+  } },
+
+{ id: 'best_day', cat: 'focus', text: 'What was my most productive single day?', desc: 'Your top five highest-focus days on record',
+  kw: ['best single day', 'record day', 'most focused day', 'biggest day', 'top days', 'highest focus day', 'personal best'],
+  fn: (c) => {
+    const top = Object.entries(c.minsByDay).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!top.length) return R(P(`No focus data yet.`), 'No data.', F('next_task'));
+    return R(P(`Your record day was <strong>${esc(fmtDay(top[0][0]))}</strong> with <strong>${fmtMin(top[0][1])}</strong> of focus across <strong>${plural(c.sessByDay[top[0][0]], 'session')}</strong>.`) +
+      renderRank(top.map(([d, m]) => ({ label: fmtDay(d), value: m, text: `${fmtMin(m)} · ${plural(c.sessByDay[d], 'session')}` }))),
+      `Best day ${top[0][0]} with ${fmtMin(top[0][1])}.`, F('weekday_perf', 'focus_totals'));
+  } },
+
+{ id: 'consistency', cat: 'focus', text: 'How consistent is my focus habit?', desc: 'Active days over the last 7, 14 and 30 days',
+  kw: ['consistency', 'consistent', 'how often', 'active days', 'days active', 'focus days', 'regular', 'missed days', 'days off', 'skipped days'],
+  fn: (c) => {
+    const d7 = c.activeDaysIn(addDays(c.today, -6), c.today), d14 = c.activeDaysIn(addDays(c.today, -13), c.today), d30 = c.activeDaysIn(addDays(c.today, -29), c.today);
+    const p30 = pct(d30, 30);
+    const verdict = p30 >= 70 ? 'very consistent' : p30 >= 40 ? 'fairly consistent' : p30 > 0 ? 'still building a habit' : 'not yet started';
+    return R(P(`You focused on <strong>${d30} of the last 30 days</strong> (${p30}%) — you're <strong>${verdict}</strong>.`) +
+      renderProgress('Last 7 days', pct(d7, 7), `${d7}/7 days`) + renderProgress('Last 14 days', pct(d14, 14), `${d14}/14 days`) + renderProgress('Last 30 days', p30, `${d30}/30 days`),
+      `Active ${d7}/7, ${d14}/14, ${d30}/30 days.`, F('streak_status', 'focus_tips'));
+  } },
+
+{ id: 'top_tasks_focus', cat: 'focus', text: 'Which tasks have taken the most focus time?', desc: 'Top tasks ranked by logged focus minutes',
+  kw: ['most time on', 'top tasks', 'focus by task', 'time per task', 'which task took', 'biggest task', 'time sink', 'where does my time go', 'where did my time go', 'most focused task', 'taking the most time', 'most time consuming'],
+  fn: (c) => {
+    const m = {};
+    c.logs.forEach(l => { const k = l.taskId || l.taskTitle || 'Unknown'; if (!m[k]) m[k] = { title: l.taskTitle || (c.taskMap.get(l.taskId) || {}).title || 'Untitled', mins: 0, n: 0, id: l.taskId }; m[k].mins += l.dur; m[k].n++; });
+    const top = Object.values(m).sort((a, b) => b.mins - a.mins).slice(0, 8);
+    if (!top.length) return R(P(`No focus sessions logged yet.`), 'No data.', F('next_task'));
+    return R(P(`<strong>${esc(top[0].title)}</strong> has taken the most focus time — <strong>${fmtMin(top[0].mins)}</strong> across ${plural(top[0].n, 'session')}.`) +
+      renderRank(top.map(x => ({ label: x.title, value: x.mins, text: `${fmtMin(x.mins)}${c.taskMap.get(x.id) && c.taskMap.get(x.id).status === 'done' ? ' · done' : ''}` }))),
+      `Top task by focus: ${top[0].title} (${fmtMin(top[0].mins)}).`, F('project_breakdown', 'est_accuracy'));
+  } },
+
+// ---------- TASK AUDIT ----------
+{ id: 'completion_rate', cat: 'tasks', text: 'What is my task completion rate & efficiency?', desc: 'Completed vs active tasks ratio',
+  kw: ['completion rate', 'efficiency', 'completion %', 'completion percent', 'how many tasks done', 'finish rate', 'percent complete'],
+  fn: (c) => R(P(`Your overall task completion rate is <strong>${c.completionRate}%</strong>.`) + renderProgress('Overall completion', c.completionRate, `${c.done.length} of ${c.tasks.length} tasks`) +
+    renderKpiGrid([{ label: 'Completion Rate', value: `${c.completionRate}%`, color: 'text-emerald-400' }, { label: 'Completed', value: c.done.length }, { label: 'Active Tasks', value: c.todo.length, color: 'text-coral-soft' }]),
+    `Completion rate ${c.completionRate}% (${c.done.length} done, ${c.todo.length} active).`, F('priority_breakdown', 'est_accuracy', 'task_overview')) },
+
+{ id: 'task_overview', cat: 'tasks', text: 'Give me an overview of all my tasks', desc: 'Counts of active, completed, overdue, undated and more',
+  kw: ['task overview', 'how many tasks', 'total tasks', 'task count', 'task stats', 'all my tasks', 'number of tasks', 'tasks do i have', 'how many do i have', 'tasks summary'],
+  fn: (c) => R(P(`You have <strong>${plural(c.tasks.length, 'task')}</strong> in total: <strong>${c.todo.length}</strong> active and <strong>${c.done.length}</strong> completed.`) +
+    renderKpiGrid([{ label: 'Active', value: c.todo.length, color: 'text-coral-soft' }, { label: 'Completed', value: c.done.length, color: 'text-emerald-400' }, { label: 'Overdue', value: c.overdueTasks.length, color: c.overdueTasks.length ? 'text-red-400' : 'text-emerald-400' }, { label: 'Due Today', value: c.todayTasks.length }, { label: 'High Priority', value: c.highPriorityTasks.length, color: 'text-red-400' }, { label: 'No Due Date', value: c.undatedTasks.length }, { label: 'Projects', value: c.projectNames.size }, { label: 'Remaining Work', value: fmtMin(c.todo.reduce((a, t) => a + c.remMin(t), 0)) }]),
+    `${c.todo.length} active, ${c.done.length} done, ${c.overdueTasks.length} overdue.`, F('completion_rate', 'project_list', 'high_priority')) },
+
+{ id: 'priority_breakdown', cat: 'tasks', text: 'Show my task priority breakdown chart', desc: 'Visual distribution of High, Medium, Low & None priorities',
+  kw: ['priority breakdown', 'priority chart', 'priority distribution', 'by priority', 'priority split'],
+  fn: (c) => {
+    const counts = { high: 0, med: 0, low: 0, none: 0 };
+    c.todo.forEach(t => { const p = t.priority; counts[counts[p] !== undefined ? p : 'none']++; });
+    return R(P(`Here is the priority distribution across your <strong>${c.todo.length}</strong> active task(s):`),
+      `High ${counts.high}, Medium ${counts.med}, Low ${counts.low}, None ${counts.none}.`, F('high_priority', 'next_task'),
+      { type: 'doughnut', title: 'Active Task Priority Breakdown', data: { labels: ['High', 'Medium', 'Low', 'None'], datasets: [{ data: [counts.high, counts.med, counts.low, counts.none], backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#52525b'], borderWidth: 0 }] } });
+  } },
+
+{ id: 'est_accuracy', cat: 'tasks', text: 'Audit my Pomodoro estimation accuracy', desc: 'Compare estimated vs actual Pomodoros on finished tasks',
+  kw: ['estimation accuracy', 'accuracy', 'estimated vs', 'estimate vs', 'audit my pomodoro', 'estimates', 'estimating', 'underestimate', 'overestimate', 'estimation'],
+  fn: (c) => {
+    const audited = c.done.filter(t => c.sessions(t) > 0);
+    if (!audited.length) return R(P(`Not enough completed tasks with logged Pomodoros yet to audit estimation accuracy.`), 'Not enough data.', F('completion_rate', 'completed_tasks'));
+    const totalEst = audited.reduce((a, t) => a + c.eP(t), 0), totalAct = audited.reduce((a, t) => a + c.sessions(t), 0);
+    const ratio = pct(totalAct, totalEst);
+    const verdict = ratio > 115 ? 'underestimating task duration' : ratio < 85 ? 'overestimating task duration' : 'estimating well';
+    const worst = [...audited].sort((a, b) => Math.abs(c.sessions(b) - c.eP(b)) - Math.abs(c.sessions(a) - c.eP(a))).slice(0, 3);
+    return R(P(`Across <strong>${audited.length}</strong> completed tasks with Pomodoro logs, you are generally <strong>${verdict}</strong>.`) +
+      renderKpiGrid([{ label: 'Est. Pomos', value: totalEst }, { label: 'Actual Pomos', value: totalAct, color: 'text-coral-soft' }, { label: 'Actual / Est.', value: `${ratio}%` }]) +
+      secLabel('Biggest gaps') + renderRows(worst.map(t => ({ title: t.title, sub: `Estimated ${c.eP(t)} · Actual ${c.sessions(t)}`, right: `${c.sessions(t) - c.eP(t) >= 0 ? '+' : ''}${c.sessions(t) - c.eP(t)}`, rightCls: c.sessions(t) > c.eP(t) ? 'text-amber-400' : 'text-emerald-400' }))),
+      `Estimation audit: ${totalAct} actual vs ${totalEst} estimated Pomodoros (${ratio}%).`, F('over_budget', 'focus_tips'));
+  } },
+
+{ id: 'completed_tasks', cat: 'tasks', text: 'Show my recently completed tasks', desc: 'Review your finished tasks and wins',
+  kw: ['completed task', 'finished task', 'done task', 'wins', 'recently completed', 'what have i completed', 'what did i finish', 'accomplish', 'achievement', 'tasks completed'],
+  fn: (c) => {
+    const rec = [...c.done].sort((a, b) => (parseDate(b.completedAt)?.getTime() || 0) - (parseDate(a.completedAt)?.getTime() || 0));
+    return R(P(`You have completed <strong>${c.done.length}</strong> task(s) in total. Here are your most recent wins:`) + renderTaskList(rec.slice(0, 10), 'No completed tasks yet.'),
+      `${c.done.length} completed tasks.`, F('completed_week', 'completion_rate'));
+  } },
+
+{ id: 'completed_today', cat: 'tasks', text: 'What did I complete today?', desc: 'Tasks you marked done today',
+  kw: ['completed today', 'finished today', 'did i finish today', 'tasks i finished today', 'achieved today', 'complete today', 'did i complete today', 'done today'],
+  fn: (c) => {
+    const list = c.done.filter(t => c.doneDay(t) === c.today);
+    return R(P(list.length ? `You've completed <strong>${plural(list.length, 'task')}</strong> today. Nice work!` : `You haven't completed any tasks today yet.`) + renderTaskList(list, 'Nothing completed yet today.'),
+      `${list.length} tasks completed today.`, F('next_task', 'day_progress'));
+  } },
+
+{ id: 'completed_week', cat: 'tasks', text: 'What did I complete this week?', desc: 'Tasks marked done since Monday',
+  kw: ['completed this week', 'finished this week', 'done this week', 'wins this week', 'tasks completed this week', 'completed week'],
+  fn: (c) => {
+    const list = c.done.filter(t => { const d = c.doneDay(t); return d && d >= c.weekStart && d <= c.today; });
+    return R(P(`You've completed <strong>${plural(list.length, 'task')}</strong> this week.`) + renderTaskList(list, 'Nothing completed this week yet.'),
+      `${list.length} tasks completed this week.`, F('weekly_scorecard', 'weekly_review'));
+  } },
+
+{ id: 'stale_tasks', cat: 'tasks', text: 'Which tasks have been sitting the longest?', desc: 'Oldest active tasks by creation date',
+  kw: ['stale', 'oldest task', 'old task', 'long pending', 'been sitting', 'neglected task', 'gathering dust', 'oldest', 'aging', 'created long ago', 'forgotten'],
+  fn: (c) => {
+    const list = c.todo.map(t => ({ t, d: parseDate(t.createdAt) })).filter(x => x.d).sort((a, b) => a.d - b.d).slice(0, 8);
+    if (!list.length) return R(P(`I don't have creation dates for your active tasks.`), 'No creation dates.', F('task_overview'));
+    return R(P(`Your oldest active task is <strong>${esc(list[0].t.title)}</strong>, created <strong>${daysBetween(ymd(list[0].d), c.today)} days ago</strong>. Consider doing, rescheduling or deleting these:`) +
+      renderRows(list.map(x => ({ title: x.t.title, sub: `${x.t.project || 'Inbox'}${x.t.dueDate ? ' · due ' + fmtShortDay(x.t.dueDate) : ''}`, right: `${daysBetween(ymd(x.d), c.today)}d old`, rightCls: 'text-amber-400' }))),
+      `Oldest active task: ${list[0].t.title}.`, F('what_to_defer', 'overdue_tasks'));
+  } },
+
+{ id: 'in_progress', cat: 'tasks', text: 'Which tasks have I started but not finished?', desc: 'Active tasks that already have logged Pomodoros',
+  kw: ['in progress', 'started but', 'partially', 'unfinished', 'half done', 'begun', 'already started', 'ongoing', 'currently working'],
+  fn: (c) => {
+    const list = c.todo.filter(t => c.sessions(t) > 0).sort((a, b) => c.sessions(b) / c.eP(b) - c.sessions(a) / c.eP(a));
+    return R(P(`<strong>${plural(list.length, 'task')}</strong> ${list.length === 1 ? 'is' : 'are'} in progress.`) + renderTaskList(list, 'No tasks are partially complete.'),
+      `${list.length} tasks in progress.`, F('near_complete', 'next_task'));
+  } },
+
+{ id: 'near_complete', cat: 'tasks', text: 'Which tasks are almost done?', desc: 'Active tasks that are 60% or more complete',
+  kw: ['almost done', 'nearly done', 'near completion', 'almost finished', 'close to done', 'close to finishing', 'nearly finished', 'almost complete', 'about to finish', 'final stretch'],
+  fn: (c) => {
+    const list = c.todo.filter(t => c.sessions(t) > 0 && c.sessions(t) / c.eP(t) >= 0.6).sort((a, b) => c.sessions(b) / c.eP(b) - c.sessions(a) / c.eP(a));
+    return R(P(list.length ? `<strong>${plural(list.length, 'task')}</strong> ${list.length === 1 ? 'is' : 'are'} at least 60% complete — a final push could close them out.` : `No active tasks are close to completion right now.`) + renderTaskList(list, 'Nothing is almost done yet.'),
+      `${list.length} nearly complete tasks.`, F('quick_wins', 'in_progress'));
+  } },
+
+{ id: 'over_budget', cat: 'tasks', text: 'Which tasks went over their Pomodoro estimate?', desc: 'Tasks where actual Pomodoros exceed the estimate',
+  kw: ['over budget', 'overrun', 'took longer', 'taking longer', 'more pomodoros than', 'exceed', 'over estimate', 'went over'],
+  fn: (c) => {
+    const list = c.tasks.filter(t => c.sessions(t) > c.eP(t)).sort((a, b) => (c.sessions(b) - c.eP(b)) - (c.sessions(a) - c.eP(a)));
+    return R(P(list.length ? `<strong>${plural(list.length, 'task')}</strong> used more Pomodoros than estimated.` : `No tasks have exceeded their Pomodoro estimate.`) +
+      renderRows(list.slice(0, 8).map(t => ({ title: t.title, sub: `Estimated ${c.eP(t)} · Actual ${c.sessions(t)} · ${t.status === 'done' ? 'done' : 'active'}`, right: `+${c.sessions(t) - c.eP(t)}`, rightCls: 'text-amber-400' }))),
+      `${list.length} tasks over estimate.`, F('est_accuracy', 'top_tasks_focus'));
+  } },
+
+{ id: 'subtasks', cat: 'tasks', text: 'Show tasks that have subtasks or checklists', desc: 'Active tasks with checklist items',
+  kw: ['subtask', 'checklist', 'sub task', 'steps'],
+  fn: (c) => {
+    const list = c.todo.filter(t => Array.isArray(t.subtasks) && t.subtasks.length).sort((a, b) => b.subtasks.length - a.subtasks.length);
+    return R(P(`<strong>${plural(list.length, 'active task')}</strong> ${list.length === 1 ? 'has' : 'have'} subtasks.`) +
+      renderRows(list.slice(0, 10).map(t => ({ title: t.title, sub: t.subtasks.slice(0, 3).join(' · '), right: `${t.subtasks.length} items` }))),
+      `${list.length} tasks with subtasks.`, F('task_overview', 'next_task'));
+  } },
+
+// ---------- PROJECTS & TAGS ----------
+{ id: 'project_breakdown', cat: 'projects', text: 'Break down my focus time by project', desc: 'Doughnut chart and ranking of time invested per project',
+  kw: ['by project', 'project distribution', 'project breakdown', 'project chart', 'focus per project', 'time per project', 'time by project'],
+  fn: (c) => {
+    const pm = {};
+    c.logs.forEach(l => { const p = l.project || 'Inbox'; pm[p] = (pm[p] || 0) + l.dur; });
+    const sorted = Object.entries(pm).sort((a, b) => b[1] - a[1]);
+    if (!sorted.length) return R(P(`No focus sessions logged across projects yet.`), 'No project focus yet.', F('project_tasks', 'daily_brief'));
+    return R(P(`Your top focus project is <strong>${esc(sorted[0][0])}</strong> with <strong>${fmtMin(sorted[0][1])}</strong> (${pct(sorted[0][1], c.totalFocusMins)}% of all focus).`) +
+      renderRank(sorted.slice(0, 6).map(([p, m]) => ({ label: p, value: m, text: fmtMin(m) }))),
+      `Top project: ${sorted[0][0]} (${fmtMin(sorted[0][1])}).`, F('neglected_projects', 'project_list'),
+      { type: 'doughnut', title: 'Focus Minutes by Project', data: { labels: sorted.slice(0, 6).map(x => x[0]), datasets: [{ data: sorted.slice(0, 6).map(x => Math.round(x[1])), backgroundColor: ['#ff5757', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'], borderWidth: 0 }] } });
+  } },
+
+{ id: 'project_list', cat: 'projects', text: 'List all my projects with task counts', desc: 'Every project with active tasks, completed tasks and focus time',
+  kw: ['all projects', 'my projects', 'list projects', 'list my projects', 'busiest project', 'which project', 'biggest project', 'project overview', 'how many projects', 'projects i have', 'folders'],
+  fn: (c) => {
+    const rows = [...c.projectNames].map(p => {
+      const act = c.todo.filter(t => (t.project || 'Inbox') === p).length;
+      const dn = c.done.filter(t => (t.project || 'Inbox') === p).length;
+      const mins = c.logs.filter(l => (l.project || 'Inbox') === p).reduce((a, l) => a + l.dur, 0);
+      return { p, act, dn, mins };
+    }).filter(r => r.act + r.dn + r.mins > 0).sort((a, b) => b.act - a.act || b.mins - a.mins);
+    if (!rows.length) return R(P(`You don't have any projects with tasks yet.`), 'No projects.', F('task_overview'));
+    return R(P(`You have <strong>${plural(rows.length, 'project')}</strong> in use. The busiest is <strong>${esc(rows[0].p)}</strong> with <strong>${plural(rows[0].act, 'active task')}</strong>.`) +
+      renderRank(rows.map(r => ({ label: r.p, value: r.act + 0.01, text: `${r.act} active · ${r.dn} done · ${fmtMin(r.mins)}` }))),
+      `${rows.length} projects; busiest ${rows[0].p}.`, F('project_breakdown', 'neglected_projects'));
+  } },
+
+{ id: 'project_tasks', cat: 'projects', text: 'List active tasks grouped by project', desc: 'Overview of pending work inside each project',
+  kw: ['grouped by project', 'tasks by project', 'tasks per project', 'pending work', 'work per project', 'active tasks by project', 'group by project'],
+  fn: (c) => {
+    const grouped = {};
+    c.todo.forEach(t => { const p = t.project || 'Inbox'; (grouped[p] = grouped[p] || []).push(t); });
+    const entries = Object.entries(grouped).sort((a, b) => b[1].length - a[1].length);
+    if (!entries.length) return R(P(`You have no active tasks across your projects right now.`), 'No active tasks.', F('completed_tasks'));
+    const blocks = entries.map(([proj, list]) => `
+        <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl p-3.5 my-2">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-white flex items-center gap-2"><i class="ph ph-folder text-coral-soft"></i> ${esc(proj)}</span>
+                <span class="text-xs text-gem-muted">${list.length} active</span>
+            </div>
+            <ul class="space-y-1 text-xs text-gem-text/90">
+                ${list.slice(0, 5).map(t => `<li class="truncate">• ${esc(t.title)}</li>`).join('')}
+                ${list.length > 5 ? `<li class="text-gem-faint">+ ${list.length - 5} more</li>` : ''}
+            </ul>
+        </div>`).join('');
+    return R(P(`Here is your active workload across <strong>${entries.length}</strong> project(s):`) + blocks, `Active tasks across ${entries.length} projects.`, F('project_breakdown', 'high_priority'));
+  } },
+
+{ id: 'neglected_projects', cat: 'projects', text: 'Which projects have I neglected lately?', desc: 'Projects with open tasks but no focus in the last 7 days',
+  kw: ['neglected project', 'ignored project', 'havent worked on', 'not touched', 'untouched', 'inactive project', 'stalled', 'abandoned', 'no progress', 'dormant', 'neglected'],
+  fn: (c) => {
+    const rows = [];
+    const projects = new Set(c.todo.map(t => t.project || 'Inbox'));
+    projects.forEach(p => {
+      const last = c.logs.filter(l => (l.project || 'Inbox') === p).map(l => l.day).sort().pop();
+      const gap = last ? daysBetween(last, c.today) : null;
+      if (gap === null || gap >= 7) rows.push({ p, gap, act: c.todo.filter(t => (t.project || 'Inbox') === p).length });
+    });
+    rows.sort((a, b) => (b.gap === null ? 9999 : b.gap) - (a.gap === null ? 9999 : a.gap));
+    return R(P(rows.length ? `<strong>${plural(rows.length, 'project')}</strong> ${rows.length === 1 ? 'has' : 'have'} open tasks but no focus in the last 7 days.` : `Every project with open tasks has had focus in the last 7 days. Nicely balanced!`) +
+      renderRows(rows.map(r => ({ title: r.p, sub: `${plural(r.act, 'active task')}`, right: r.gap === null ? 'Never focused' : `${r.gap}d ago`, rightCls: 'text-amber-400' }))),
+      `${rows.length} neglected projects.`, F('project_breakdown', 'project_tasks'));
+  } },
+
+{ id: 'top_tags', cat: 'projects', text: 'What are my most used task tags?', desc: 'Top tags across your active and completed tasks',
+  kw: ['top tags', 'most used', 'tags', 'tag usage', 'popular tags', 'my tags', 'common tags', 'labels'],
+  fn: (c) => {
+    const tagCounts = {};
+    c.tasks.forEach(t => { if (Array.isArray(t.tags)) t.tags.forEach(tag => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; }); });
+    const sorted = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    if (!sorted.length) return R(P(`None of your tasks have tags yet. Adding tags in TimeTrekker lets you slice analytics by context.`), 'No tags found.', F('project_breakdown', 'priority_breakdown'));
+    const pills = sorted.map(([tag, count]) => `<span class="px-3 py-1.5 rounded-full bg-gem-surface border border-gem-border text-xs text-gem-text inline-flex items-center gap-2"><span>#${esc(tag)}</span><span class="text-coral-soft font-semibold">${count}</span></span>`).join('');
+    return R(P(`Here are your most frequently used tags:`) + `<div class="flex flex-wrap gap-2 my-3">${pills}</div>`, `Top tags: ${sorted.map(x => `${x[0]} (${x[1]})`).join(', ')}.`, F('focus_by_tag', 'untagged'));
+  } },
+
+{ id: 'focus_by_tag', cat: 'projects', text: 'How much focus time went to each tag?', desc: 'Focus minutes grouped by task tag',
+  kw: ['focus by tag', 'time by tag', 'time per tag', 'tag focus', 'hours per tag', 'focus time by tag', 'tag breakdown', 'tag distribution'],
+  fn: (c) => {
+    const m = {};
+    c.logs.forEach(l => { const t = c.taskMap.get(l.taskId); if (t && Array.isArray(t.tags)) t.tags.forEach(g => { m[g] = (m[g] || 0) + l.dur; }); });
+    const sorted = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    if (!sorted.length) return R(P(`I couldn't find focus sessions linked to tagged tasks yet.`), 'No tag focus data.', F('top_tags', 'untagged'));
+    return R(P(`Most of your tagged focus time went to <strong>#${esc(sorted[0][0])}</strong> (<strong>${fmtMin(sorted[0][1])}</strong>).`) + renderRank(sorted.map(([g, v]) => ({ label: '#' + g, value: v, text: fmtMin(v) }))),
+      `Top tag by focus: ${sorted[0][0]}.`, F('top_tags', 'project_breakdown'));
+  } },
+
+{ id: 'untagged', cat: 'projects', text: 'Which active tasks have no tags?', desc: 'Active tasks missing tags',
+  kw: ['untagged', 'no tags', 'without tags', 'without tag', 'missing tags', 'no tag'],
+  fn: (c) => {
+    const list = c.todo.filter(t => !Array.isArray(t.tags) || !t.tags.length);
+    return R(P(`<strong>${plural(list.length, 'active task')}</strong> ${list.length === 1 ? 'has' : 'have'} no tags.`) + renderTaskList(list, 'Every active task is tagged.'), `${list.length} untagged tasks.`, F('top_tags', 'focus_by_tag'));
+  } },
+
+// ---------- COACHING ----------
+{ id: 'workload_burnout', cat: 'coaching', text: 'Check my workload & burnout risk', desc: 'Assess today’s estimated hours, overdue backlog and recent intensity',
+  kw: ['burnout', 'workload', 'overwhelmed', 'too much', 'overloaded', 'too busy', 'stress', 'stressed', 'overwork', 'take a break', 'need a break'],
+  fn: (c) => {
+    const avg7 = c.rangeMins(addDays(c.today, -6), c.today) / 7;
+    let risk = 'Low', color = 'text-emerald-400', advice = 'Your schedule looks sustainable. Keep steady breaks between Pomodoros.';
+    const lateShare = pct(c.lateNightMins, c.totalFocusMins);
+    if (c.todayEstMins > 300 || c.overdueTasks.length >= 5 || avg7 > 360) {
+      risk = 'High'; color = 'text-red-400'; advice = 'Your load is heavy. Consider deferring low-priority tasks and focusing on just your top 2 priorities.';
+    } else if (c.todayEstMins > 180 || c.overdueTasks.length >= 2 || avg7 > 240) {
+      risk = 'Moderate'; color = 'text-amber-400'; advice = 'You have a full plate. Protect your peak focus hours and avoid adding new tasks today.';
+    }
+    return R(P(`Your current burnout risk is <strong class="${color}">${risk}</strong>. ${advice}`) +
+      renderKpiGrid([{ label: 'Burnout Risk', value: risk, color }, { label: 'Today Est.', value: fmtMin(c.todayEstMins) }, { label: 'Overdue Backlog', value: c.overdueTasks.length }, { label: '7-Day Avg / Day', value: fmtMin(avg7) }]) +
+      (lateShare >= 25 ? note(`Heads up: about ${lateShare}% of your focus happens between 10 PM and 5 AM — protecting sleep helps sustain performance.`) : ''),
+      `Burnout risk ${risk}. Today ${fmtMin(c.todayEstMins)}, overdue ${c.overdueTasks.length}.`, F('what_to_defer', 'overdue_tasks', 'focus_tips'));
+  } },
+
+{ id: 'focus_tips', cat: 'coaching', text: 'Give me personalized productivity recommendations', desc: 'Tailored advice based on your real TimeTrekker patterns',
+  kw: ['recommend', 'tip', 'advice', 'coach', 'improve', 'suggestion', 'how can i be more productive', 'how to be productive', 'get better', 'boost', 'increase my focus', 'focus better', 'productivity tips', 'insight'],
+  fn: (c) => {
+    const tips = [];
+    const maxHr = Math.max(...c.hours);
+    if (maxHr > 0) tips.push(`Schedule your hardest tasks around <strong>${fmtHr(c.hours.indexOf(maxHr))}</strong>—historically your sharpest hour.`);
+    if (c.overdueTasks.length) tips.push(`Clear or reschedule your <strong>${plural(c.overdueTasks.length, 'overdue task')}</strong> first so they stop creating background stress.`);
+    if (c.highPriorityTasks.length) tips.push(`Tackle <strong>${esc(c.highPriorityTasks[0].title)}</strong> before checking messages or low-priority items.`);
+    if (c.streak > 0 && !c.minsByDay[c.today]) tips.push(`Your <strong>${c.streak}-day streak</strong> is at risk — even one 25-minute session today keeps it going.`);
+    const audited = c.done.filter(t => c.sessions(t) > 0);
+    if (audited.length >= 3) {
+      const ratio = pct(audited.reduce((a, t) => a + c.sessions(t), 0), audited.reduce((a, t) => a + c.eP(t), 0));
+      if (ratio > 115) tips.push(`You usually need <strong>${ratio - 100}% more Pomodoros</strong> than planned — pad your estimates.`);
+      else if (ratio < 85) tips.push(`You finish tasks faster than estimated — try tighter estimates to fit more into your day.`);
+    }
+    const nonZero = c.weekdays.map((v, i) => ({ v, i })).filter(x => x.v > 0);
+    if (nonZero.length > 2) { const w = [...nonZero].sort((a, b) => a.v - b.v)[0]; tips.push(`<strong>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][w.i]}</strong> is your lightest focus day — protect a block there or plan lighter tasks.`); }
+    const untagged = c.todo.filter(t => !Array.isArray(t.tags) || !t.tags.length).length;
+    if (c.todo.length >= 5 && untagged / c.todo.length > 0.6) tips.push(`Most of your active tasks have no tags — adding a few unlocks better analytics.`);
+    if (!tips.length) tips.push('Batch similar tasks by project and stick to 25-minute Pomodoro blocks with 5-minute breaks to build a consistent streak.');
+    return R(P(`Here are personalized recommendations based on your TimeTrekker data:`) + `<ul class="space-y-2.5 my-3 list-disc pl-5 text-sm text-gem-text/95">${tips.slice(0, 6).map(t => `<li>${t}</li>`).join('')}</ul>`,
+      tips.map(t => t.replace(/<[^>]+>/g, '')).join(' '), F('daily_brief', 'productivity_score', 'peak_hours'));
+  } },
+
+{ id: 'productivity_score', cat: 'coaching', text: 'Give me my productivity score', desc: 'A 0–100 score built from streak, focus, completion, backlog and consistency',
+  kw: ['productivity score', 'my score', 'overall score', 'rate my productivity', 'how productive am i', 'productivity rating', 'performance score', 'rate my'],
+  fn: (c) => {
+    const last7 = c.rangeMins(addDays(c.today, -6), c.today);
+    const parts = [
+      { label: 'Streak', max: 20, v: Math.min(c.streak, 7) / 7 * 20 },
+      { label: 'Weekly focus (10h goal)', max: 30, v: Math.min(last7, 600) / 600 * 30 },
+      { label: 'Task completion', max: 20, v: c.completionRate / 100 * 20 },
+      { label: 'Overdue backlog', max: 15, v: Math.max(0, 15 - c.overdueTasks.length * 3) },
+      { label: 'Consistency (14 days)', max: 15, v: c.activeDaysIn(addDays(c.today, -13), c.today) / 14 * 15 }
+    ];
+    const score = Math.round(parts.reduce((a, p) => a + p.v, 0));
+    const band = score >= 80 ? 'Excellent' : score >= 60 ? 'Good' : score >= 40 ? 'Building momentum' : 'Getting started';
+    const color = score >= 80 ? 'text-emerald-400' : score >= 60 ? 'text-coral-soft' : score >= 40 ? 'text-amber-400' : 'text-gem-muted';
+    return R(P(`Your productivity score is <strong class="${color}">${score}/100</strong> — <strong>${band}</strong>.`) +
+      renderKpiGrid([{ label: 'Score', value: `${score}/100`, color }]) +
+      renderRank(parts.map(p => ({ label: p.label, value: pct(p.v, p.max), text: `${p.v.toFixed(0)} / ${p.max}` }))) +
+      note('This score is a simple heuristic computed from your TimeTrekker data — use it as a guide, not a judgement.'),
+      `Productivity score ${score}/100 (${band}).`, F('focus_tips', 'weekly_review'));
+  } },
+
+{ id: 'plan_tomorrow', cat: 'coaching', text: 'Help me plan tomorrow', desc: 'Tomorrow’s tasks plus overdue items worth carrying over',
+  kw: ['plan tomorrow', 'plan for tomorrow', 'tomorrow plan', 'prepare for tomorrow', 'tomorrow schedule', 'set up tomorrow', 'tomorrows plan', 'organise tomorrow', 'organize tomorrow', 'what should i do tomorrow'],
+  fn: (c) => {
+    const tmMins = c.tomorrowTasks.reduce((a, t) => a + c.remMin(t), 0);
+    const carry = [...c.todayTasks.filter(t => c.sessions(t) < c.eP(t)), ...c.overdueTasks].sort((a, b) => (b.priority === 'high') - (a.priority === 'high')).slice(0, 4);
+    const load = tmMins > 300 ? 'a heavy day — consider moving something' : tmMins > 150 ? 'a solid, balanced day' : 'a light day with room for more';
+    return R(P(`Tomorrow (${esc(fmtDay(c.tomorrow))}) has <strong>${plural(c.tomorrowTasks.length, 'task')}</strong> and about <strong>${fmtMin(tmMins)}</strong> of focus work — ${load}.`) +
+      renderTaskList(c.tomorrowTasks, 'Nothing is scheduled for tomorrow yet.') +
+      (carry.length ? secLabel('Worth carrying into tomorrow', 'text-amber-400') + renderTaskList(carry) : ''),
+      `Tomorrow: ${c.tomorrowTasks.length} tasks, ${fmtMin(tmMins)}.`, F('tomorrow_tasks', 'what_to_defer'));
+  } },
+
+{ id: 'what_to_defer', cat: 'coaching', text: 'What can I postpone or reschedule?', desc: 'Lower-priority tasks to move when your day is overloaded',
+  kw: ['defer', 'postpone', 'reschedule', 'push back', 'move to tomorrow', 'drop task', 'what can wait', 'can wait', 'deprioritize', 'lighten'],
+  fn: (c) => {
+    const rank = { none: 0, low: 1, med: 2, high: 3 };
+    const cand = c.todayTasks.filter(t => t.priority !== 'high').sort((a, b) => (rank[a.priority] || 0) - (rank[b.priority] || 0) || c.remMin(b) - c.remMin(a));
+    const overloaded = c.todayEstMins > 240;
+    return R(P(overloaded ? `Today is <strong>heavy (${fmtMin(c.todayEstMins)})</strong>. These lower-priority tasks are the best candidates to move:` : c.todayTasks.length ? `Today looks manageable (${fmtMin(c.todayEstMins)}), but if you need room, these are the lowest-priority tasks:` : `Nothing is scheduled today, so there's nothing to defer.`) + renderTaskList(cand.slice(0, 5), 'No lower-priority tasks to defer.'),
+      `${cand.length} deferral candidates.`, F('plan_tomorrow', 'workload_burnout'));
+  } },
+
+{ id: 'weekly_review', cat: 'coaching', text: 'Review my week', desc: 'Wins, focus trend, best day and gaps for this week',
+  kw: ['weekly review', 'review my week', 'week review', 'reflect on my week', 'retrospective', 'how was my week'],
+  fn: (c) => {
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const doneWeek = c.done.filter(t => { const d = c.doneDay(t); return d && d >= c.weekStart && d <= c.today; });
+    let best = null;
+    for (let i = 0; i < 7; i++) { const d = addDays(c.weekStart, i); if (d <= c.today && (!best || c.dayMins(d) > best.m)) best = { d, m: c.dayMins(d) }; }
+    const prev = c.rangeMins(c.lastWeekStart, addDays(c.lastWeekStart, c.dow - 1));
+    const wins = [`Focused for <strong>${fmtMin(c.weekFocusMins)}</strong>${prev ? ` (${c.weekFocusMins >= prev ? 'up' : 'down'} ${Math.abs(pct(c.weekFocusMins - prev, prev))}% vs same days last week)` : ''}`, `Completed <strong>${plural(doneWeek.length, 'task')}</strong>`];
+    if (best && best.m > 0) wins.push(`Best day: <strong>${names[(strToDate(best.d).getDay() + 6) % 7]}</strong> (${fmtMin(best.m)})`);
+    const gaps = [];
+    if (c.overdueTasks.length) gaps.push(`<strong>${plural(c.overdueTasks.length, 'overdue task')}</strong> still open`);
+    const idle = c.todayTasks.filter(t => c.sessions(t) === 0).length;
+    if (idle) gaps.push(`<strong>${plural(idle, 'task')}</strong> due today ${idle === 1 ? 'has' : 'have'} no Pomodoros yet`);
+    if (!c.minsByDay[c.today] && c.streak) gaps.push(`today has no focus logged yet`);
+    return R(P(`Here's a quick review of your week so far:`) + secLabel('Wins', 'text-emerald-400') + `<ul class="list-disc pl-5 space-y-1.5 text-sm my-2">${wins.map(w => `<li>${w}</li>`).join('')}</ul>` +
+      (gaps.length ? secLabel('Gaps', 'text-amber-400') + `<ul class="list-disc pl-5 space-y-1.5 text-sm my-2">${gaps.map(w => `<li>${w}</li>`).join('')}</ul>` : ''),
+      `Weekly review: ${fmtMin(c.weekFocusMins)} focus, ${doneWeek.length} tasks done.`, F('weekly_scorecard', 'plan_tomorrow'));
+  } },
+
+{ id: 'motivation', cat: 'coaching', text: 'I’m struggling to focus — help me get started', desc: 'A data-driven nudge with one concrete next step',
+  kw: ['motivate', 'motivation', 'encourage', 'cheer', 'inspire', 'pep talk', 'feeling down', 'lazy', 'procrastinat', 'unmotivated', 'struggling', 'stuck', 'cant focus', 'distracted', 'get started'],
+  fn: (c) => {
+    const doneWeek = c.done.filter(t => { const d = c.doneDay(t); return d && d >= c.weekStart; }).length;
+    const easy = [...c.todo].filter(t => c.remMin(t) > 0).sort((a, b) => c.remMin(a) - c.remMin(b))[0];
+    const proof = [];
+    if (c.totalFocusMins) proof.push(`<strong>${fmtMin(c.totalFocusMins)}</strong> of focus logged all-time`);
+    if (c.longestStreak > 1) proof.push(`a best streak of <strong>${c.longestStreak} days</strong>`);
+    if (doneWeek) proof.push(`<strong>${plural(doneWeek, 'task')}</strong> finished this week`);
+    return R(P(`Starting is the hardest part, and you've done it before — you have ${proof.length ? proof.join(', ') : 'a fresh start ahead of you'}. Try just one 25‑minute Pomodoro.`) +
+      (easy ? secLabel('A gentle first step') + renderTaskList([easy]) : ''), 'Start with one Pomodoro.', F('quick_wins', 'next_task'));
+  } },
+
+// ---------- ABOUT / META ----------
+{ id: 'data_status', cat: 'about', text: 'What data do you have about me?', desc: 'What I can see: tasks, sessions, projects and how fresh it is',
+  kw: ['what data', 'data do you have', 'what do you know about me', 'data source', 'where does your data', 'how fresh', 'up to date', 'last updated', 'data freshness', 'cached', 'sync'],
+  fn: (c) => {
+    const tags = new Set(); c.tasks.forEach(t => (t.tags || []).forEach(g => tags.add(g)));
+    const first = c.activeDays[0], last = c.activeDays[c.activeDays.length - 1];
+    const age = state.cacheTimestamp ? Math.max(0, Math.round((Date.now() - state.cacheTimestamp) / 60000)) : null;
+    return R(P(`I only read your TimeTrekker workspace data — nothing else. Here's what I can see right now:`) +
+      renderKpiGrid([{ label: 'Tasks', value: c.tasks.length }, { label: 'Focus Sessions', value: c.logs.length }, { label: 'Projects', value: c.projectNames.size }, { label: 'Tags', value: tags.size }]) +
+      note(`${first ? `Session history: ${esc(fmtShortDay(first))} → ${esc(fmtShortDay(last))}. ` : ''}Snapshot taken ${age === null ? 'just now' : age < 1 ? 'less than a minute ago' : age + ' min ago'}; it refreshes automatically when it gets stale.`),
+      `${c.tasks.length} tasks, ${c.logs.length} sessions, ${c.projectNames.size} projects.`, F('task_overview', 'focus_totals'));
+  } },
+
+{ id: 'help', cat: 'about', text: 'What can you help me with?', desc: 'See everything TimeTrekker Intelligence can answer',
+  kw: ['help', 'what can you do', 'what can i ask', 'capabilities', 'how do you work', 'what do you know', 'what questions', 'commands', 'features', 'how to use', 'guide me', 'examples', 'what else'],
+  fn: () => helpResponse() },
+
+{ id: 'about', cat: 'about', text: 'Who are you?', desc: 'What TimeTrekker Intelligence is — and is not',
+  kw: ['who are you', 'what are you', 'your name', 'are you ai', 'are you a bot', 'are you chatgpt', 'are you gemini', 'are you an llm', 'about you', 'who made you', 'who built you', 'what is timetrekker intelligence', 'are you real'],
+  fn: () => R(P(`I'm <strong>TimeTrekker Intelligence</strong> — a built‑in assistant that answers questions about <strong>your TimeTrekker data</strong>: tasks, focus sessions, projects, tags and productivity patterns.`) +
+      P(`I'm not a general AI chatbot or large language model. I work from a fixed knowledge base of TimeTrekker questions, so I can't discuss topics outside your workspace.`),
+    'I answer questions about your TimeTrekker data only.', F('help', 'daily_brief')) }
+];
+
+// Intents that don't belong to the Prompt Library (dynamic / special)
+const SPECIAL = {
+    date_query: (c, p) => dateResponse(c, p),
+    specific_project: (c, p) => projectResponse(c, p),
+    specific_tag: (c, p) => tagResponse(c, p),
+    search_fallback: (c, p) => searchResponse(c, p),
+    greeting: () => {
+        const first = (state.profile.displayName || '').split(' ')[0];
+        return R(P(`Hello${first ? ', ' + esc(first) : ''}! I can answer questions about your tasks, focus sessions, projects and productivity. Try one of these:`), 'Hello!', F('daily_brief', 'next_task', 'focus_trend_7d', 'help'));
+    },
+    thanks: () => R(P(`You're welcome! Ask me anything else about your TimeTrekker data.`), 'You are welcome.', F('daily_brief', 'weekly_review')),
+    empty: () => R(P(`Type a question about your TimeTrekker data, or open the Prompt Library to browse everything I can answer.`), 'Empty question.', F('daily_brief', 'help'))
+};
+
+const QUESTION_CATEGORIES = [
+    { id: 'all', label: 'All' },
+    { id: 'brief', label: 'Daily Brief' },
+    { id: 'focus', label: 'Focus Analytics' },
+    { id: 'tasks', label: 'Task Audit' },
+    { id: 'projects', label: 'Projects & Tags' },
+    { id: 'coaching', label: 'Coaching' },
+    { id: 'about', label: 'About' }
+];
+
+const PREDEFINED_QUESTIONS = INTENTS.filter(i => i.text);
+
+// follow-up helper: ids -> question texts
+function F(...ids) { return ids.map(id => (INTENTS.find(i => i.id === id) || {}).text).filter(Boolean); }
+
+function helpResponse() {
+    const groups = QUESTION_CATEGORIES.filter(g => g.id !== 'all' && g.id !== 'about').map(g => {
+        const items = PREDEFINED_QUESTIONS.filter(q => q.cat === g.id);
+        return `
+            <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl p-3.5 my-2">
+                <div class="text-xs font-semibold uppercase tracking-wider text-gem-muted mb-2">${esc(g.label)} <span class="text-gem-faint normal-case font-normal">· ${items.length} questions</span></div>
+                <div class="flex flex-wrap gap-2">
+                    ${items.slice(0, 4).map(q => `<button type="button" data-prompt="${escAttr(q.text)}" class="px-3 py-1.5 rounded-full bg-gem-bg hover:bg-gem-hover border border-gem-border/60 text-xs text-gem-text transition-colors text-left">${esc(q.text)}</button>`).join('')}
+                </div>
+            </div>`;
+    }).join('');
+    return R(P(`I can answer <strong>${PREDEFINED_QUESTIONS.length}+ kinds of questions</strong> using your TimeTrekker data. You can also ask about a specific <strong>project</strong>, <strong>#tag</strong>, or <strong>date</strong> (e.g. “tasks on Friday” or “focus on Dec 3”).`) + groups +
+        `<button type="button" onclick="app.openQuestionsModal()" class="mt-2 text-xs text-coral-soft hover:text-coral font-medium inline-flex items-center gap-1">Browse the full Prompt Library <i class="ph ph-arrow-right"></i></button>`,
+        'I can answer questions about your tasks, focus sessions, projects and productivity.', []);
+}
+
+function outOfScope(raw) {
+    const q = String(raw || '').trim();
+    const short = q.length > 80 ? q.slice(0, 77) + '…' : q;
+    const html = `
+        <div class="rounded-2xl border border-gem-border/60 bg-gem-surface/70 p-4">
+            <div class="flex items-center gap-2 text-sm font-semibold text-white"><i class="ph ph-compass text-coral-soft text-lg"></i> That's outside my knowledge base</div>
+            <p class="text-sm text-gem-text/90 mt-2">I couldn't match “<strong>${esc(short)}</strong>” to anything in your TimeTrekker data.</p>
+            <p class="text-sm text-gem-muted mt-2">TimeTrekker Intelligence only answers questions about <strong class="text-gem-text">your TimeTrekker workspace</strong> — tasks, focus sessions, projects, tags and productivity. It isn't a general AI chatbot like other LLM assistants, so it can't help with unrelated topics.</p>
+        </div>
+        <p class="text-xs text-gem-muted mt-3">Try one of these instead:</p>`;
+    return R(html, 'Out of knowledge base. TimeTrekker Intelligence only answers questions about your TimeTrekker data.', F('daily_brief', 'next_task', 'focus_trend_7d', 'help'));
+}
+
+// ==================== INTENT MATCHING ====================
+const normalize = (s) => (s || '').toLowerCase().replace(/[’']/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9#%\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+INTENTS.forEach(i => {
+    i._rx = (i.kw || []).map(k => { const nk = normalize(k); return { len: nk.length, rx: new RegExp('\\b' + escRe(nk)) }; });
+});
+
+const MON_ABBR = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+function parseDateQuery(ql) {
+    const now = getISTNow();
+    const today = ymd(now);
+    let m = ql.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+    if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    const mon = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+    let mi = -1, day = 0;
+    m = ql.match(new RegExp(`\\b${mon}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`));
+    if (m) { mi = MON_ABBR.indexOf(m[1].slice(0, 3)); day = +m[2]; }
+    else {
+        m = ql.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${mon}\\b`));
+        if (m) { day = +m[1]; mi = MON_ABBR.indexOf(m[2].slice(0, 3)); }
+    }
+    if (mi >= 0 && day >= 1 && day <= 31) {
+        let s = `${now.getFullYear()}-${pad(mi + 1)}-${pad(day)}`;
+        if (daysBetween(today, s) < -180) s = `${now.getFullYear() + 1}-${pad(mi + 1)}-${pad(day)}`;
+        return s;
+    }
+    m = ql.match(/\b(on|for|due|this|next|by)\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+    if (m) {
+        const target = WEEKDAYS.indexOf(m[2]);
+        let diff = (target - now.getDay() + 7) % 7;
+        if (m[1] === 'next' && diff === 0) diff = 7;
+        return addDays(today, diff);
+    }
+    return null;
+}
+
+function matchIntent(raw) {
+    const ql = (raw || '').trim().toLowerCase();
+    const exact = INTENTS.find(i => i.text && i.text.toLowerCase() === ql);
     if (exact) return { id: exact.id };
 
-    // Dynamic project query (e.g. "project Work" or "tasks in Study")
+    const n = normalize(raw);
+    if (!n) return { id: 'empty' };
+
+    if (/^(hi+|hello+|hey+|yo|sup|howdy|greetings|good (morning|afternoon|evening|night))( there| timetrekker| intelligence)?$/.test(n)) return { id: 'greeting' };
+    if (/^(thanks|thank you|thx|ty|cheers|great thanks|awesome|cool|nice|ok thanks|got it)( a lot| so much)?$/.test(n)) return { id: 'thanks' };
+
+    const ds = parseDateQuery(ql);
+    if (ds) return { id: 'date_query', param: ds };
+
     for (const proj of state.projects) {
-        const pl = proj.toLowerCase();
-        if (q.includes(`project ${pl}`) || q.includes(`in ${pl}`) || q === pl) {
+        const pl = escRe(proj.toLowerCase());
+        if (n === proj.toLowerCase() ||
+            new RegExp(`\\b(project|folder|in|under|within|inside|for|from)\\s+${pl}\\b`).test(n) ||
+            new RegExp(`\\b${pl}\\s+(project|folder|tasks?)\\b`).test(n)) {
             return { id: 'specific_project', param: proj };
         }
     }
 
-    // Keyword routing
-    const routes = [
-        { id: 'daily_brief', kw: ['daily brief', 'brief', 'summary', 'my day', 'overview'] },
-        { id: 'overdue_tasks', kw: ['overdue', 'past due', 'missed', 'late', 'leftover'] },
-        { id: 'today_tasks', kw: ['tasks for today', 'due today', 'today task', 'scheduled for today', 'today\'s task'] },
-        { id: 'upcoming_tasks', kw: ['upcoming', 'tomorrow', 'next week', 'future'] },
-        { id: 'high_priority', kw: ['high priority', 'high-priority', 'urgent', 'important'] },
-        { id: 'next_task', kw: ['work on next', 'what next', 'start next', 'recommend a task'] },
-        { id: 'focus_trend_7d', kw: ['7-day', '7 day', 'focus trend', 'trend chart', 'past week focus'] },
-        { id: 'focus_today', kw: ['focused today', 'focus today', 'how much have i focused'] },
-        { id: 'peak_hours', kw: ['peak', 'hourly', 'prime time', 'best hour', 'what time'] },
-        { id: 'weekday_perf', kw: ['day of the week', 'weekday', 'best day', 'weekly performance'] },
-        { id: 'morning_vs_night', kw: ['early bird', 'night owl', 'morning', 'night'] },
-        { id: 'streak_status', kw: ['streak', 'consecutive'] },
-        { id: 'recent_sessions', kw: ['recent focus', 'recent session', 'session log', 'history'] },
-        { id: 'weekly_scorecard', kw: ['scorecard', 'weekly report', 'this week'] },
-        { id: 'project_breakdown', kw: ['by project', 'project distribution', 'project breakdown', 'project chart'] },
-        { id: 'project_tasks', kw: ['grouped by project', 'projects list', 'all projects'] },
-        { id: 'top_tags', kw: ['top tags', 'most used', 'tags'] },
-        { id: 'completion_rate', kw: ['completion rate', 'efficiency', 'completion %'] },
-        { id: 'priority_breakdown', kw: ['priority breakdown', 'priority chart', 'priorities'] },
-        { id: 'est_accuracy', kw: ['estimation accuracy', 'accuracy', 'estimated vs', 'audit my pomodoro'] },
-        { id: 'completed_tasks', kw: ['completed task', 'finished task', 'done task', 'wins'] },
-        { id: 'workload_burnout', kw: ['burnout', 'workload', 'overwhelmed', 'too much'] },
-        { id: 'focus_tips', kw: ['recommend', 'tip', 'advice', 'coach', 'improve'] }
-    ];
-
-    for (const r of routes) {
-        if (r.kw.some(k => q.includes(k))) return { id: r.id };
+    const tagSet = new Set();
+    state.tasks.forEach(t => { if (Array.isArray(t.tags)) t.tags.forEach(g => tagSet.add(String(g))); });
+    for (const tag of tagSet) {
+        const tl = escRe(normalize(tag));
+        if (!tl) continue;
+        if (new RegExp(`(#|\\btag(?:ged)?(?: with)?\\s+|\\blabel(?:led)?\\s+)${tl}\\b`).test(n)) return { id: 'specific_tag', param: tag };
     }
 
-    // Fallback: search tasks by keyword
-    return { id: 'search_fallback', param: rawText.trim() };
+    let best = null, bestScore = 0;
+    for (const i of INTENTS) {
+        let score = 0;
+        for (const k of i._rx) if (k.rx.test(n)) score += k.len;
+        if (score > bestScore) { bestScore = score; best = i; }
+    }
+    if (best && bestScore >= 5) return { id: best.id };
+
+    const m = n.match(/^(?:please )?(?:can you |could you )?(?:find|search(?: for)?|look(?:up| for)|any task(?:s)?(?: about| named| called| with)?)\s+(?:my |the |all )?(?:tasks? |todos? )?(?:about |named |called |with |containing |for |on |related to )?(.+)$/);
+    if (m && m[1].length >= 2) return { id: 'search_fallback', param: m[1] };
+
+    return { id: 'out_of_scope', param: raw };
 }
 
 function generateResponse(rawText) {
     const intent = matchIntent(rawText);
-    const s = computeWorkspaceStats();
-
-    switch (intent.id) {
-        case 'daily_brief': {
-            let tone = 'light and manageable';
-            if (s.todayEstMins > 240) tone = 'demanding';
-            else if (s.todayEstMins > 120) tone = 'steady and balanced';
-
-            const leadTask = s.todayTasks.find(t => t.priority === 'high') || s.todayTasks[0] || s.overdueTasks[0];
-            const leadNote = leadTask
-                ? `Start with <strong>${esc(leadTask.title)}</strong> (${esc(leadTask.project || 'Inbox')}) to build early momentum.`
-                : `Your schedule is clear right now—great time to plan ahead or review your backlog.`;
-
-            return {
-                html: `
-                    <p>You have a <strong>${tone}</strong> day ahead. ${leadNote}</p>
-                    ${renderKpiGrid([
-                        { label: 'Due Today', value: s.todayTasks.length, sub: fmtMin(s.todayEstMins) + ' est.' },
-                        { label: 'Overdue', value: s.overdueTasks.length, color: s.overdueTasks.length ? 'text-red-400' : 'text-emerald-400' },
-                        { label: 'Focused Today', value: fmtMin(s.todayFocusMins), color: 'text-coral-soft' },
-                        { label: 'Streak', value: `${s.streak}d`, color: 'text-amber-400' }
-                    ])}
-                    ${s.todayTasks.length ? `<div class="text-xs font-semibold uppercase tracking-wider text-gem-muted mt-4 mb-1">Today's Tasks</div>${renderInteractiveTaskList(s.todayTasks)}` : ''}
-                    ${s.overdueTasks.length ? `<div class="text-xs font-semibold uppercase tracking-wider text-red-400 mt-4 mb-1">Needs Attention</div>${renderInteractiveTaskList(s.overdueTasks)}` : ''}
-                `,
-                plainText: `Daily Brief: ${s.todayTasks.length} tasks due today (${fmtMin(s.todayEstMins)} est.), ${s.overdueTasks.length} overdue, ${fmtMin(s.todayFocusMins)} focused today, ${s.streak}-day streak.`,
-                followUps: ['Show my 7-day focus trend chart', 'What should I work on next?', 'Check my workload & burnout risk']
-            };
-        }
-
-        case 'today_tasks':
-            return {
-                html: `
-                    <p>You have <strong>${s.todayTasks.length}</strong> active task(s) scheduled for today, totaling roughly <strong>${fmtMin(s.todayEstMins)}</strong> of focus time.</p>
-                    ${renderInteractiveTaskList(s.todayTasks, 'Nothing scheduled for today.')}
-                `,
-                plainText: `You have ${s.todayTasks.length} active tasks due today (${fmtMin(s.todayEstMins)} estimated).`,
-                followUps: ['What should I work on next?', 'Which overdue tasks need my attention?']
-            };
-
-        case 'overdue_tasks':
-            return {
-                html: s.overdueTasks.length > 0
-                    ? `<p>You have <strong>${s.overdueTasks.length}</strong> overdue task(s) from earlier dates. Clearing or rescheduling these will reduce mental clutter:</p>${renderInteractiveTaskList(s.overdueTasks)}`
-                    : `<p>You're completely caught up—there are <strong>no overdue tasks</strong> in your workspace.</p>`,
-                plainText: s.overdueTasks.length > 0 ? `You have ${s.overdueTasks.length} overdue tasks.` : 'No overdue tasks found.',
-                followUps: ['Give me my complete Daily Brief', 'Show my upcoming tasks for tomorrow & beyond']
-            };
-
-        case 'upcoming_tasks':
-            return {
-                html: `
-                    <p>You have <strong>${s.tomorrowTasks.length}</strong> task(s) due tomorrow and <strong>${s.upcomingTasks.length}</strong> total upcoming task(s) on the horizon.</p>
-                    ${renderInteractiveTaskList(s.upcomingTasks, 'No upcoming tasks scheduled.')}
-                `,
-                plainText: `Upcoming schedule: ${s.tomorrowTasks.length} due tomorrow, ${s.upcomingTasks.length} total upcoming tasks.`,
-                followUps: ['Show all high-priority & urgent tasks', 'List active tasks grouped by project']
-            };
-
-        case 'high_priority':
-            return {
-                html: `
-                    <p>You currently have <strong>${s.highPriorityTasks.length}</strong> active high-priority task(s).</p>
-                    ${renderInteractiveTaskList(s.highPriorityTasks, 'No active high-priority tasks right now.')}
-                `,
-                plainText: `You have ${s.highPriorityTasks.length} active high-priority tasks.`,
-                followUps: ['Show my task priority breakdown chart', 'What should I work on next?']
-            };
-
-        case 'next_task': {
-            const prioRank = { high: 3, med: 2, low: 1, none: 0 };
-            const scored = [...s.todoTasks].sort((a, b) => {
-                const aOver = a.dueDate && a.dueDate < s.todayStr ? 2 : (a.dueDate === s.todayStr ? 1 : 0);
-                const bOver = b.dueDate && b.dueDate < s.todayStr ? 2 : (b.dueDate === s.todayStr ? 1 : 0);
-                if (bOver !== aOver) return bOver - aOver;
-                return (prioRank[b.priority] || 0) - (prioRank[a.priority] || 0);
-            });
-            const top = scored[0];
-            if (!top) {
-                return {
-                    html: `<p>All your tasks are completed! Take a breather or add a new goal in TimeTrekker.</p>`,
-                    plainText: 'All tasks are completed.',
-                    followUps: ['Show my recently completed tasks', 'Give me my Weekly Productivity Scorecard']
-                };
-            }
-            const reason = top.dueDate && top.dueDate < s.todayStr
-                ? 'it is overdue and needs clearing'
-                : top.priority === 'high'
-                    ? 'it is marked High priority'
-                    : 'it is next in line for today';
-            return {
-                html: `
-                    <p>I recommend starting with <strong>${esc(top.title)}</strong> because ${reason}.</p>
-                    ${renderInteractiveTaskList([top])}
-                    ${scored.length > 1 ? `<p class="text-xs text-gem-muted mt-2">Up next after that: <strong>${esc(scored[1].title)}</strong>.</p>` : ''}
-                `,
-                plainText: `Recommended next task: ${top.title} (${reason}).`,
-                followUps: ['Give me my complete Daily Brief', 'How much have I focused today?']
-            };
-        }
-
-        case 'focus_trend_7d': {
-            const labels = [];
-            const data = [];
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date(s.now);
-                d.setDate(s.now.getDate() - i);
-                const ds = getDayStr(d);
-                labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
-                const mins = s.logsWeek.length >= 0
-                    ? state.logs.filter(l => { const ld = parseDate(l.completedAt); return ld && getDayStr(ld) === ds; })
-                        .reduce((acc, l) => acc + (Number(l.duration) || 25), 0)
-                    : 0;
-                data.push(Number((mins / 60).toFixed(2)));
-            }
-            const total7dHrs = data.reduce((a, b) => a + b, 0).toFixed(1);
-            return {
-                html: `<p>Over the last 7 days, you logged <strong>${total7dHrs} hours</strong> of deep focus.</p>`,
-                plainText: `7-day focus total: ${total7dHrs} hours.`,
-                chart: {
-                    type: 'bar',
-                    title: '7-Day Focus Trend (Hours)',
-                    data: {
-                        labels,
-                        datasets: [{
-                            label: 'Focus Hours',
-                            data,
-                            backgroundColor: '#ff5757',
-                            borderRadius: 6
-                        }]
-                    }
-                },
-                followUps: ['What are my peak productivity hours?', 'Break down my focus time by project']
-            };
-        }
-
-        case 'focus_today':
-            return {
-                html: `
-                    <p>Today you have logged <strong>${fmtMin(s.todayFocusMins)}</strong> across <strong>${s.logsToday.length}</strong> focus session(s).</p>
-                    ${renderKpiGrid([
-                        { label: 'Focused Today', value: fmtMin(s.todayFocusMins), color: 'text-coral-soft' },
-                        { label: 'Sessions', value: s.logsToday.length },
-                        { label: 'Remaining Est.', value: fmtMin(s.todayEstMins) }
-                    ])}
-                `,
-                plainText: `Today's focus: ${fmtMin(s.todayFocusMins)} across ${s.logsToday.length} sessions.`,
-                followUps: ['Show my recent focus sessions log', 'What is my current focus streak?']
-            };
-
-        case 'peak_hours': {
-            const maxVal = Math.max(...s.hours);
-            const peakHr = s.hours.indexOf(maxVal);
-            const fmtHr = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
-            return {
-                html: maxVal > 0
-                    ? `<p>Your biological prime time is around <strong>${fmtHr(peakHr)}</strong>, where you've logged <strong>${fmtMin(maxVal)}</strong> of total focus.</p>`
-                    : `<p>You don't have enough logged focus sessions yet to determine your peak productivity hour.</p>`,
-                plainText: maxVal > 0 ? `Peak productivity hour: ${fmtHr(peakHr)} (${fmtMin(maxVal)} total).` : 'Not enough focus data yet.',
-                chart: {
-                    type: 'bar',
-                    title: 'Focus Minutes by Hour of Day',
-                    data: {
-                        labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
-                        datasets: [{
-                            label: 'Minutes',
-                            data: s.hours,
-                            backgroundColor: s.hours.map((v, i) => i === peakHr && v > 0 ? '#ff5757' : '#3b82f6'),
-                            borderRadius: 4
-                        }]
-                    }
-                },
-                followUps: ['Am I an Early Bird or a Night Owl?', 'Which day of the week am I most productive?']
-            };
-        }
-
-        case 'weekday_perf': {
-            const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-            const maxVal = Math.max(...s.weekdays);
-            const bestIdx = s.weekdays.indexOf(maxVal);
-            return {
-                html: maxVal > 0
-                    ? `<p>Historically, <strong>${dayNames[bestIdx]}</strong> is your strongest day of the week with <strong>${fmtMin(maxVal)}</strong> logged.</p>`
-                    : `<p>No weekday focus data has been logged yet.</p>`,
-                plainText: maxVal > 0 ? `Most productive weekday: ${dayNames[bestIdx]} (${fmtMin(maxVal)}).` : 'No weekday data yet.',
-                chart: {
-                    type: 'bar',
-                    title: 'Focus Minutes by Weekday',
-                    data: {
-                        labels: dayNames,
-                        datasets: [{
-                            label: 'Minutes',
-                            data: s.weekdays,
-                            backgroundColor: s.weekdays.map((v, i) => i === bestIdx && v > 0 ? '#f59e0b' : '#52525b'),
-                            borderRadius: 6
-                        }]
-                    }
-                },
-                followUps: ['Show my 7-day focus trend chart', 'Give me my Weekly Productivity Scorecard']
-            };
-        }
-
-        case 'morning_vs_night': {
-            let verdict = 'Balanced Schedule';
-            if (s.morningMins > s.nightMins * 1.2) verdict = 'Early Bird';
-            else if (s.nightMins > s.morningMins * 1.2) verdict = 'Night Owl';
-            return {
-                html: `
-                    <p>Based on your focus history, you lean toward being a <strong>${verdict}</strong>.</p>
-                    ${renderKpiGrid([
-                        { label: 'Morning (< 12 PM)', value: fmtMin(s.morningMins), color: 'text-amber-400' },
-                        { label: 'Night (>= 8 PM)', value: fmtMin(s.nightMins), color: 'text-indigo-400' },
-                        { label: 'All-Time Focus', value: fmtMin(s.totalFocusMins) }
-                    ])}
-                `,
-                plainText: `Focus rhythm: ${verdict}. Morning: ${fmtMin(s.morningMins)}, Night: ${fmtMin(s.nightMins)}.`,
-                followUps: ['What are my peak productivity hours?', 'Give me personalized productivity recommendations']
-            };
-        }
-
-        case 'streak_status':
-            return {
-                html: `
-                    <p>Your current consecutive focus streak is <strong>${s.streak} day(s)</strong>.</p>
-                    ${renderKpiGrid([
-                        { label: 'Current Streak', value: `${s.streak} Days`, color: 'text-coral-soft' },
-                        { label: 'Total Sessions', value: state.logs.length },
-                        { label: 'Total Focus', value: fmtMin(s.totalFocusMins) }
-                    ])}
-                `,
-                plainText: `Current focus streak: ${s.streak} days (${state.logs.length} total sessions).`,
-                followUps: ['How much have I focused today?', 'Show my 7-day focus trend chart']
-            };
-
-        case 'recent_sessions': {
-            const recent = state.logs.slice(0, 10);
-            if (recent.length === 0) {
-                return {
-                    html: `<p>No completed Pomodoro sessions found in your recent logs.</p>`,
-                    plainText: 'No recent focus sessions found.',
-                    followUps: ['What should I work on next?', 'Give me my complete Daily Brief']
-                };
-            }
-            const rows = recent.map(l => {
-                const d = parseDate(l.completedAt);
-                const when = d ? `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : '';
-                return `
-                    <div class="flex items-center justify-between gap-3 py-2.5 border-b border-gem-border/40 last:border-0 text-sm">
-                        <div class="min-w-0">
-                            <div class="text-gem-text font-medium truncate">${esc(l.taskTitle || 'Focus Session')}</div>
-                            <div class="text-xs text-gem-muted">${esc(l.project || 'Inbox')} · ${esc(when)}</div>
-                        </div>
-                        <span class="text-xs font-semibold text-coral-soft shrink-0">${Number(l.duration) || 25}m</span>
-                    </div>
-                `;
-            }).join('');
-            return {
-                html: `<p>Here are your <strong>${recent.length}</strong> most recent focus sessions:</p><div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl px-4 py-1 my-3">${rows}</div>`,
-                plainText: `Showing ${recent.length} recent focus sessions.`,
-                followUps: ['Break down my focus time by project', 'Show my 7-day focus trend chart']
-            };
-        }
-
-        case 'weekly_scorecard': {
-            const avgMin = state.logs.length ? Math.round(s.totalFocusMins / state.logs.length) : 0;
-            return {
-                html: `
-                    <p>Here is your <strong>Weekly Productivity Scorecard</strong> for the current week (starting Monday):</p>
-                    ${renderKpiGrid([
-                        { label: 'Focus This Week', value: fmtMin(s.weekFocusMins), color: 'text-coral-soft' },
-                        { label: 'Sessions This Week', value: s.logsWeek.length },
-                        { label: 'Tasks Completed', value: s.tasksDoneWeek.length, color: 'text-emerald-400' },
-                        { label: 'Avg Session', value: `${avgMin}m` }
-                    ])}
-                `,
-                plainText: `Weekly Scorecard: ${fmtMin(s.weekFocusMins)} focus, ${s.logsWeek.length} sessions, ${s.tasksDoneWeek.length} tasks completed.`,
-                followUps: ['Show my 7-day focus trend chart', 'What is my task completion rate & efficiency?']
-            };
-        }
-
-        case 'completion_rate':
-            return {
-                html: `
-                    <p>Your overall task completion rate is <strong>${s.completionRate}%</strong>.</p>
-                    ${renderKpiGrid([
-                        { label: 'Completion Rate', value: `${s.completionRate}%`, color: 'text-emerald-400' },
-                        { label: 'Completed', value: s.doneTasks.length },
-                        { label: 'Active Tasks', value: s.todoTasks.length, color: 'text-coral-soft' }
-                    ])}
-                `,
-                plainText: `Task completion rate: ${s.completionRate}% (${s.doneTasks.length} done, ${s.todoTasks.length} active).`,
-                followUps: ['Show my task priority breakdown chart', 'Audit my Pomodoro estimation accuracy']
-            };
-
-        case 'priority_breakdown': {
-            const counts = { high: 0, med: 0, low: 0, none: 0 };
-            s.todoTasks.forEach(t => {
-                const p = t.priority || 'none';
-                counts[counts[p] !== undefined ? p : 'none']++;
-            });
-            return {
-                html: `<p>Here is the priority distribution across your <strong>${s.todoTasks.length}</strong> active task(s):</p>`,
-                plainText: `Active task priorities — High: ${counts.high}, Medium: ${counts.med}, Low: ${counts.low}, None: ${counts.none}.`,
-                chart: {
-                    type: 'doughnut',
-                    title: 'Active Task Priority Breakdown',
-                    data: {
-                        labels: ['High', 'Medium', 'Low', 'None'],
-                        datasets: [{
-                            data: [counts.high, counts.med, counts.low, counts.none],
-                            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#52525b'],
-                            borderWidth: 0
-                        }]
-                    }
-                },
-                followUps: ['Show all high-priority & urgent tasks', 'What should I work on next?']
-            };
-        }
-
-        case 'est_accuracy': {
-            const audited = s.doneTasks.filter(t => (parseInt(t.estimatedPomos) || 0) > 0 && Array.isArray(t.completedSessionIds) && t.completedSessionIds.length > 0);
-            if (audited.length === 0) {
-                return {
-                    html: `<p>Not enough completed tasks with logged Pomodoros yet to audit estimation accuracy.</p>`,
-                    plainText: 'Not enough completed tasks with logged Pomodoros to audit estimation accuracy.',
-                    followUps: ['What is my task completion rate & efficiency?', 'Show my recently completed tasks']
-                };
-            }
-            const totalEst = audited.reduce((a, t) => a + (parseInt(t.estimatedPomos) || 1), 0);
-            const totalAct = audited.reduce((a, t) => a + t.completedSessionIds.length, 0);
-            const ratio = Math.round((totalAct / totalEst) * 100);
-            let verdict = 'spot-on';
-            if (ratio > 115) verdict = 'underestimating task duration';
-            else if (ratio < 85) verdict = 'overestimating task duration';
-            return {
-                html: `
-                    <p>Across <strong>${audited.length}</strong> completed tasks with Pomodoro logs, you are generally <strong>${verdict}</strong>.</p>
-                    ${renderKpiGrid([
-                        { label: 'Est. Pomos', value: totalEst },
-                        { label: 'Actual Pomos', value: totalAct, color: 'text-coral-soft' },
-                        { label: 'Actual / Est.', value: `${ratio}%` }
-                    ])}
-                `,
-                plainText: `Estimation audit across ${audited.length} tasks: ${totalAct} actual vs ${totalEst} estimated Pomodoros (${ratio}%).`,
-                followUps: ['Give me personalized productivity recommendations', 'Show my recently completed tasks']
-            };
-        }
-
-        case 'completed_tasks': {
-            const recentDone = [...s.doneTasks].sort((a, b) => (parseDate(b.completedAt)?.getTime() || 0) - (parseDate(a.completedAt)?.getTime() || 0));
-            return {
-                html: `
-                    <p>You have completed <strong>${s.doneTasks.length}</strong> task(s) in total. Here are your most recent wins:</p>
-                    ${renderInteractiveTaskList(recentDone.slice(0, 10), 'No completed tasks yet.')}
-                `,
-                plainText: `You have ${s.doneTasks.length} completed tasks.`,
-                followUps: ['What is my task completion rate & efficiency?', 'Give me my Weekly Productivity Scorecard']
-            };
-        }
-
-        case 'project_breakdown': {
-            const projMap = {};
-            state.logs.forEach(l => {
-                const p = l.project || 'Inbox';
-                projMap[p] = (projMap[p] || 0) + (Number(l.duration) || 25);
-            });
-            const sorted = Object.entries(projMap).sort((a, b) => b[1] - a[1]);
-            if (sorted.length === 0) {
-                return {
-                    html: `<p>No focus sessions logged across projects yet.</p>`,
-                    plainText: 'No project focus time logged yet.',
-                    followUps: ['List active tasks grouped by project', 'Give me my complete Daily Brief']
-                };
-            }
-            return {
-                html: `<p>Your top focus project is <strong>${esc(sorted[0][0])}</strong> with <strong>${fmtMin(sorted[0][1])}</strong> logged.</p>`,
-                plainText: `Top project: ${sorted[0][0]} (${fmtMin(sorted[0][1])}).`,
-                chart: {
-                    type: 'doughnut',
-                    title: 'Focus Minutes by Project',
-                    data: {
-                        labels: sorted.slice(0, 6).map(x => x[0]),
-                        datasets: [{
-                            data: sorted.slice(0, 6).map(x => Math.round(x[1])),
-                            backgroundColor: ['#ff5757', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
-                            borderWidth: 0
-                        }]
-                    }
-                },
-                followUps: ['List active tasks grouped by project', 'What are my most used task tags?']
-            };
-        }
-
-        case 'project_tasks': {
-            const grouped = {};
-            s.todoTasks.forEach(t => {
-                const p = t.project || 'Inbox';
-                if (!grouped[p]) grouped[p] = [];
-                grouped[p].push(t);
-            });
-            const entries = Object.entries(grouped).sort((a, b) => b[1].length - a[1].length);
-            if (entries.length === 0) {
-                return {
-                    html: `<p>You have no active tasks across your projects right now.</p>`,
-                    plainText: 'No active tasks across projects.',
-                    followUps: ['Show my recently completed tasks']
-                };
-            }
-            const blocks = entries.map(([proj, list]) => `
-                <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl p-3.5 my-2">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-sm font-semibold text-white flex items-center gap-2"><i class="ph ph-folder text-coral-soft"></i> ${esc(proj)}</span>
-                        <span class="text-xs text-gem-muted">${list.length} active</span>
-                    </div>
-                    <ul class="space-y-1 text-xs text-gem-text/90">
-                        ${list.slice(0, 5).map(t => `<li class="truncate">• ${esc(t.title)}</li>`).join('')}
-                        ${list.length > 5 ? `<li class="text-gem-faint">+ ${list.length - 5} more</li>` : ''}
-                    </ul>
-                </div>
-            `).join('');
-            return {
-                html: `<p>Here is your active workload across <strong>${entries.length}</strong> project(s):</p>${blocks}`,
-                plainText: `Active tasks across ${entries.length} projects.`,
-                followUps: ['Break down my focus time by project', 'Show all high-priority & urgent tasks']
-            };
-        }
-
-        case 'specific_project': {
-            const p = intent.param;
-            const pTasks = s.todoTasks.filter(t => (t.project || 'Inbox').toLowerCase() === p.toLowerCase());
-            const pMins = state.logs.filter(l => (l.project || 'Inbox').toLowerCase() === p.toLowerCase())
-                .reduce((a, b) => a + (Number(b.duration) || 25), 0);
-            return {
-                html: `
-                    <p>Project <strong>${esc(p)}</strong> has <strong>${pTasks.length}</strong> active task(s) and <strong>${fmtMin(pMins)}</strong> of logged focus time.</p>
-                    ${renderInteractiveTaskList(pTasks, `No active tasks in ${p}.`)}
-                `,
-                plainText: `Project ${p}: ${pTasks.length} active tasks, ${fmtMin(pMins)} logged.`,
-                followUps: ['Break down my focus time by project', 'List active tasks grouped by project']
-            };
-        }
-
-        case 'top_tags': {
-            const tagCounts = {};
-            state.tasks.forEach(t => {
-                if (Array.isArray(t.tags)) {
-                    t.tags.forEach(tag => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; });
-                }
-            });
-            const sorted = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-            if (sorted.length === 0) {
-                return {
-                    html: `<p>None of your tasks have tags yet. Adding tags in TimeTrekker lets you slice analytics by context.</p>`,
-                    plainText: 'No tags found.',
-                    followUps: ['Break down my focus time by project', 'Show my task priority breakdown chart']
-                };
-            }
-            const pills = sorted.map(([tag, count]) => `
-                <span class="px-3 py-1.5 rounded-full bg-gem-surface border border-gem-border text-xs text-gem-text inline-flex items-center gap-2">
-                    <span>#${esc(tag)}</span>
-                    <span class="text-coral-soft font-semibold">${count}</span>
-                </span>
-            `).join('');
-            return {
-                html: `<p>Here are your most frequently used tags:</p><div class="flex flex-wrap gap-2 my-3">${pills}</div>`,
-                plainText: `Top tags: ${sorted.map(x => `${x[0]} (${x[1]})`).join(', ')}.`,
-                followUps: ['List active tasks grouped by project', 'Show my task priority breakdown chart']
-            };
-        }
-
-        case 'workload_burnout': {
-            let risk = 'Low';
-            let color = 'text-emerald-400';
-            let advice = 'Your schedule looks sustainable. Keep steady breaks between Pomodoros.';
-            if (s.todayEstMins > 300 || s.overdueTasks.length >= 5) {
-                risk = 'High';
-                color = 'text-red-400';
-                advice = 'Your backlog is heavy today. Consider deferring low-priority tasks to tomorrow and focusing on just your top 2 priorities.';
-            } else if (s.todayEstMins > 180 || s.overdueTasks.length >= 2) {
-                risk = 'Moderate';
-                color = 'text-amber-400';
-                advice = 'You have a full plate. Protect your peak focus hours and avoid adding new tasks today.';
-            }
-            return {
-                html: `
-                    <p>Your current burnout risk is <strong class="${color}">${risk}</strong>. ${advice}</p>
-                    ${renderKpiGrid([
-                        { label: 'Burnout Risk', value: risk, color },
-                        { label: 'Today Est.', value: fmtMin(s.todayEstMins) },
-                        { label: 'Overdue Backlog', value: s.overdueTasks.length }
-                    ])}
-                `,
-                plainText: `Burnout risk: ${risk}. Today estimated: ${fmtMin(s.todayEstMins)}, Overdue: ${s.overdueTasks.length}.`,
-                followUps: ['Which overdue tasks need my attention?', 'What should I work on next?']
-            };
-        }
-
-        case 'focus_tips': {
-            const tips = [];
-            const maxHrVal = Math.max(...s.hours);
-            if (maxHrVal > 0) {
-                const peak = s.hours.indexOf(maxHrVal);
-                tips.push(`Schedule your hardest tasks around <strong>${peak % 12 || 12} ${peak < 12 ? 'AM' : 'PM'}</strong>—that is historically your sharpest hour.`);
-            }
-            if (s.overdueTasks.length > 0) {
-                tips.push(`Clear or reschedule your <strong>${s.overdueTasks.length} overdue task(s)</strong> first so they stop creating background stress.`);
-            }
-            if (s.highPriorityTasks.length > 0) {
-                tips.push(`Tackle <strong>${esc(s.highPriorityTasks[0].title)}</strong> before checking messages or low-priority items.`);
-            }
-            if (tips.length === 0) {
-                tips.push('Batch similar tasks by project and stick to 25-minute Pomodoro blocks with 5-minute breaks to build a consistent streak.');
-            }
-            return {
-                html: `
-                    <p>Here are personalized recommendations based on your TimeTrekker data:</p>
-                    <ul class="space-y-2.5 my-3 list-disc pl-5 text-sm text-gem-text/95">
-                        ${tips.map(t => `<li>${t}</li>`).join('')}
-                    </ul>
-                `,
-                plainText: tips.map(t => t.replace(/<[^>]+>/g, '')).join(' '),
-                followUps: ['Give me my complete Daily Brief', 'What are my peak productivity hours?']
-            };
-        }
-
-        default: {
-            // Search tasks by query text
-            const term = (intent.param || '').toLowerCase();
-            const matches = state.tasks.filter(t =>
-                (t.title && t.title.toLowerCase().includes(term)) ||
-                (t.project && t.project.toLowerCase().includes(term)) ||
-                (t.note && t.note.toLowerCase().includes(term)) ||
-                (Array.isArray(t.tags) && t.tags.some(g => g.toLowerCase().includes(term)))
-            );
-            if (matches.length > 0) {
-                return {
-                    html: `<p>I found <strong>${matches.length}</strong> task(s) matching "<strong>${esc(intent.param)}</strong>":</p>${renderInteractiveTaskList(matches)}`,
-                    plainText: `Found ${matches.length} tasks matching "${intent.param}".`,
-                    followUps: ['Give me my complete Daily Brief', 'Show my 7-day focus trend chart']
-                };
-            }
-            return {
-                html: `
-                    <p>I didn't find a direct match for "<strong>${esc(intent.param)}</strong>" in your workspace. You can open the <strong>Prompt Library</strong> or try one of the suggestions below.</p>
-                `,
-                plainText: `No direct match for "${intent.param}". Try selecting a question from the Prompt Library.`,
-                followUps: ['Give me my complete Daily Brief', 'Show my 7-day focus trend chart', 'What should I work on next?']
-            };
-        }
-    }
+    if (intent.id === 'out_of_scope') return outOfScope(intent.param);
+    const c = buildCtx();
+    if (SPECIAL[intent.id]) return SPECIAL[intent.id](c, intent.param);
+    const def = INTENTS.find(i => i.id === intent.id);
+    return def ? def.fn(c, intent.param) : outOfScope(rawText);
 }
 
 // ==================== CHAT STREAM & THINKING ANIMATION ====================
@@ -1487,22 +1728,15 @@ function getSparkleAvatarSvg(isThinking = false) {
 
 function getThinkingPhases(promptText) {
     const ql = (promptText || '').toLowerCase();
-    if (/focus|chart|trend|hour|weekday|streak|session|project|scorecard|morning|night|timeline/.test(ql)) {
-        return ['Reviewing your focus logs...', 'Synthesizing insights...'];
-    }
-    if (/task|overdue|brief|upcoming|tomorrow|priority|due|completed|next|workload|burnout|search|find/.test(ql)) {
-        return ['Scanning your schedule...', 'Organizing priorities...'];
-    }
+    if (/focus|chart|trend|hour|weekday|streak|session|project|scorecard|morning|night|timeline|score/.test(ql)) return ['Reviewing your focus logs...', 'Synthesizing insights...'];
+    if (/task|overdue|brief|upcoming|tomorrow|priority|due|completed|next|workload|burnout|search|find/.test(ql)) return ['Scanning your schedule...', 'Organizing priorities...'];
     return ['Analyzing your workspace...', 'Drafting response...'];
 }
 
 function cancelPendingGeneration() {
     state.pendingTimeouts.forEach(t => clearTimeout(t));
     state.pendingTimeouts = [];
-    if (state.thinkingRowEl) {
-        state.thinkingRowEl.remove();
-        state.thinkingRowEl = null;
-    }
+    if (state.thinkingRowEl) { state.thinkingRowEl.remove(); state.thinkingRowEl = null; }
     state.isGenerating = false;
     updateSendButtonState();
 }
@@ -1511,11 +1745,7 @@ function appendUserBubble(text) {
     const stream = document.getElementById('chat-messages');
     const row = document.createElement('div');
     row.className = 'flex justify-end animate-fade-up';
-    row.innerHTML = `
-        <div class="max-w-[85%] sm:max-w-[75%] bg-gem-surface text-gem-text px-4 py-2.5 rounded-3xl rounded-tr-md text-[15px] leading-relaxed">
-            ${esc(text)}
-        </div>
-    `;
+    row.innerHTML = `<div class="max-w-[85%] sm:max-w-[75%] bg-gem-surface text-gem-text px-4 py-2.5 rounded-3xl rounded-tr-md text-[15px] leading-relaxed">${esc(text)}</div>`;
     stream.appendChild(row);
     scrollToBottom();
 }
@@ -1530,19 +1760,12 @@ function appendAiBubble(res) {
         <div class="my-4 p-4 rounded-2xl bg-gem-surface/80 border border-gem-border/60">
             <div class="text-xs font-medium text-gem-muted mb-3">${esc(res.chart.title)}</div>
             <div class="h-56 w-full relative"><canvas id="${chartId}"></canvas></div>
-        </div>
-    ` : '';
+        </div>` : '';
 
     const followUpsBlock = res.followUps && res.followUps.length ? `
         <div class="flex flex-wrap gap-2 mt-4">
-            ${res.followUps.map(q => `
-                <button type="button" onclick="app.submitPrompt('${esc(q).replace(/'/g, "\\'")}')"
-                    class="px-3.5 py-1.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-xs text-gem-muted hover:text-gem-text transition-colors">
-                    ${esc(q)}
-                </button>
-            `).join('')}
-        </div>
-    ` : '';
+            ${res.followUps.map(q => `<button type="button" data-prompt="${escAttr(q)}" class="px-3.5 py-1.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-xs text-gem-muted hover:text-gem-text transition-colors text-left">${esc(q)}</button>`).join('')}
+        </div>` : '';
 
     row.innerHTML = `
         ${getSparkleAvatarSvg(false)}
@@ -1555,13 +1778,10 @@ function appendAiBubble(res) {
                 </button>
             </div>
             ${followUpsBlock}
-        </div>
-    `;
+        </div>`;
 
     const copyBtn = row.querySelector('.copy-btn');
-    if (copyBtn) {
-        copyBtn.addEventListener('click', () => copyTextFallback(res.plainText || ''));
-    }
+    if (copyBtn) copyBtn.addEventListener('click', () => copyTextFallback(res.plainText || ''));
 
     stream.appendChild(row);
 
@@ -1569,6 +1789,7 @@ function appendAiBubble(res) {
         const canvas = document.getElementById(chartId);
         if (canvas) {
             const isDoughnut = res.chart.type === 'doughnut';
+            const multi = (res.chart.data.datasets || []).length > 1;
             const chartInstance = new Chart(canvas.getContext('2d'), {
                 type: res.chart.type,
                 data: res.chart.data,
@@ -1576,15 +1797,9 @@ function appendAiBubble(res) {
                     responsive: true,
                     maintainAspectRatio: false,
                     cutout: isDoughnut ? '68%' : undefined,
-                    plugins: {
-                        legend: {
-                            display: isDoughnut,
-                            position: 'bottom',
-                            labels: { color: '#9aa0a6', boxWidth: 10, padding: 14 }
-                        }
-                    },
+                    plugins: { legend: { display: isDoughnut || multi, position: 'bottom', labels: { color: '#9aa0a6', boxWidth: 10, padding: 14 } } },
                     scales: isDoughnut ? {} : {
-                        x: { grid: { display: false }, ticks: { color: '#9aa0a6' } },
+                        x: { grid: { display: false }, ticks: { color: '#9aa0a6', maxTicksLimit: 12 } },
                         y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9aa0a6' } }
                     }
                 }
@@ -1592,7 +1807,6 @@ function appendAiBubble(res) {
             state.activeCharts.push(chartInstance);
         }
     }
-
     scrollToBottom();
 }
 
@@ -1603,12 +1817,8 @@ function copyTextFallback(text) {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try {
-        document.execCommand('copy');
-        showToast('Copied to clipboard', 'success');
-    } catch (e) {
-        showToast('Could not copy text', 'error');
-    }
+    try { document.execCommand('copy'); showToast('Copied to clipboard', 'success'); }
+    catch (e) { showToast('Could not copy text', 'error'); }
     document.body.removeChild(ta);
 }
 
@@ -1616,7 +1826,7 @@ function showToast(msg, type = 'info') {
     const c = document.getElementById('toast-container');
     if (!c) return;
     const el = document.createElement('div');
-    const bg = type === 'error' ? 'bg-red-500/95' : type === 'success' ? 'bg-gem-surface border border-gem-border' : 'bg-gem-surface border border-gem-border';
+    const bg = type === 'error' ? 'bg-red-500/95' : 'bg-gem-surface border border-gem-border';
     el.className = `${bg} text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl animate-fade-up`;
     el.textContent = msg;
     c.appendChild(el);
@@ -1631,51 +1841,28 @@ function showToast(msg, type = 'info') {
 function renderRecentChats() {
     const list = document.getElementById('recent-chats-list');
     if (!list) return;
-    if (!state.chats.length) {
-        list.innerHTML = `<div class="text-xs text-gem-faint px-3 py-3">No recent chats</div>`;
-        return;
-    }
+    if (!state.chats.length) { list.innerHTML = `<div class="text-xs text-gem-faint px-3 py-3">No recent chats</div>`; return; }
     list.innerHTML = state.chats.map(c => {
         const active = c.id === state.currentChatId;
         return `
             <div class="group flex items-center gap-1 rounded-full ${active ? 'bg-gem-hover text-white' : 'text-gem-muted hover:bg-gem-hover/60 hover:text-gem-text'} transition-colors">
-                <button onclick="app.loadChat('${esc(c.id)}')" class="flex-1 min-w-0 text-left px-3.5 py-2 text-xs font-medium truncate">
-                    ${esc(c.title)}
-                </button>
+                <button onclick="app.loadChat('${esc(c.id)}')" class="flex-1 min-w-0 text-left px-3.5 py-2 text-xs font-medium truncate">${esc(c.title)}</button>
                 <button onclick="app.deleteChat('${esc(c.id)}', event)" aria-label="Delete chat" class="opacity-0 group-hover:opacity-100 w-7 h-7 rounded-full hover:bg-gem-border/60 flex items-center justify-center mr-1 shrink-0 transition-opacity">
                     <i class="ph ph-trash text-xs"></i>
                 </button>
-            </div>
-        `;
+            </div>`;
     }).join('');
 }
 
 // ==================== PUBLIC APP CONTROLLER ====================
 const app = {
-    toggleDesktopSidebar() {
-        document.getElementById('sidebar').classList.toggle('is-collapsed');
-    },
+    toggleDesktopSidebar() { document.getElementById('sidebar').classList.toggle('is-collapsed'); },
 
     toggleMobileSidebar(show) {
         const sb = document.getElementById('sidebar');
         const ov = document.getElementById('sidebar-overlay');
-        if (show) {
-            sb.classList.remove('-translate-x-full');
-            ov.classList.remove('hidden');
-        } else {
-            sb.classList.add('-translate-x-full');
-            ov.classList.add('hidden');
-        }
-    },
-
-    toggleAccountPopover() {
-        document.getElementById('account-popover').classList.toggle('hidden');
-    },
-
-    async refreshWorkspaceData(isManual = false) {
-        if (!state.effectiveUid) return;
-        document.getElementById('account-popover').classList.add('hidden');
-        await fetchWorkspaceFromFirebase(state.effectiveUid, isManual);
+        if (show) { sb.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); }
+        else { sb.classList.add('-translate-x-full'); ov.classList.add('hidden'); }
     },
 
     async toggleTaskFromChat(taskId, btnEl) {
@@ -1686,7 +1873,6 @@ const app = {
         const nextStatus = task.status === 'done' ? 'todo' : 'done';
         const nextCompletedAt = nextStatus === 'done' ? new Date().toISOString() : null;
 
-        // Optimistic UI update
         task.status = nextStatus;
         task.completedAt = nextCompletedAt;
         saveWorkspaceCache(state.effectiveUid);
@@ -1703,10 +1889,7 @@ const app = {
         }
 
         try {
-            await updateDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid, 'tasks', taskId), {
-                status: nextStatus,
-                completedAt: nextCompletedAt
-            });
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid, 'tasks', taskId), { status: nextStatus, completedAt: nextCompletedAt });
             showToast(nextStatus === 'done' ? 'Task marked done' : 'Task reopened', 'success');
         } catch (err) {
             console.error('Task update failed:', err);
@@ -1740,10 +1923,7 @@ const app = {
         stream.innerHTML = '';
         stream.classList.remove('hidden');
 
-        chat.turns.forEach(prompt => {
-            appendUserBubble(prompt);
-            appendAiBubble(generateResponse(prompt));
-        });
+        chat.turns.forEach(prompt => { appendUserBubble(prompt); appendAiBubble(generateResponse(prompt)); });
 
         renderRecentChats();
         this.toggleMobileSidebar(false);
@@ -1796,6 +1976,7 @@ const app = {
     closeQuestionsModal() {
         const modal = document.getElementById('questions-modal');
         const panel = document.getElementById('questions-panel');
+        if (modal.classList.contains('hidden')) return;
         modal.classList.add('opacity-0');
         panel.classList.add('translate-y-full', 'md:scale-95');
         panel.classList.remove('translate-y-0', 'md:scale-100');
@@ -1812,12 +1993,7 @@ const app = {
         const container = document.getElementById('question-category-tabs');
         container.innerHTML = QUESTION_CATEGORIES.map(c => {
             const active = state.selectedCategory === c.id;
-            return `
-                <button type="button" onclick="app.selectCategory('${c.id}')"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-coral text-white' : 'bg-gem-bg text-gem-muted hover:text-gem-text'}">
-                    ${esc(c.label)}
-                </button>
-            `;
+            return `<button type="button" onclick="app.selectCategory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-coral text-white' : 'bg-gem-bg text-gem-muted hover:text-gem-text'}">${esc(c.label)}</button>`;
         }).join('');
     },
 
@@ -1825,39 +2001,33 @@ const app = {
         const q = (document.getElementById('question-search').value || '').trim().toLowerCase();
         const container = document.getElementById('questions-list-container');
         const filtered = PREDEFINED_QUESTIONS.filter(item => {
-            const catOk = state.selectedCategory === 'all' || item.category === state.selectedCategory;
+            const catOk = state.selectedCategory === 'all' || item.cat === state.selectedCategory;
             const textOk = !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
             return catOk && textOk;
         });
 
-        if (filtered.length === 0) {
+        const counter = document.getElementById('questions-count');
+        if (counter) counter.textContent = `${filtered.length} of ${PREDEFINED_QUESTIONS.length} questions · select one to analyze your workspace`;
+
+        if (!filtered.length) {
             container.innerHTML = `<div class="text-center text-sm text-gem-muted py-10">No matching questions found.</div>`;
             return;
         }
-
         container.innerHTML = filtered.map(item => `
-            <button type="button" onclick="app.pickQuestion('${esc(item.text).replace(/'/g, "\\'")}')"
-                class="w-full text-left p-3.5 rounded-2xl hover:bg-gem-surface border border-transparent hover:border-gem-border/60 transition-colors flex items-start justify-between gap-3">
+            <button type="button" data-pick="${escAttr(item.text)}" class="w-full text-left p-3.5 rounded-2xl hover:bg-gem-surface border border-transparent hover:border-gem-border/60 transition-colors flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <div class="text-sm font-medium text-gem-text">${esc(item.text)}</div>
                     <div class="text-xs text-gem-muted mt-0.5">${esc(item.desc)}</div>
                 </div>
                 <i class="ph ph-arrow-up-right text-gem-faint text-base shrink-0 mt-0.5"></i>
-            </button>
-        `).join('');
+            </button>`).join('');
     },
 
-    pickQuestion(text) {
-        this.closeQuestionsModal();
-        this.submitPrompt(text);
-    },
+    pickQuestion(text) { this.closeQuestionsModal(); this.submitPrompt(text); },
 
     handleFormSubmit(e) {
         e.preventDefault();
-        if (state.isGenerating) {
-            cancelPendingGeneration();
-            return;
-        }
+        if (state.isGenerating) { cancelPendingGeneration(); return; }
         const input = document.getElementById('chat-input');
         const text = input.value.trim();
         if (!text) return;
@@ -1879,7 +2049,9 @@ const app = {
 
         appendUserBubble(text);
 
-        // Gemini-style animated sparkle + context-aware status + 3 tapered shimmer bars
+        // Silently refresh data in parallel when the snapshot is stale
+        const refreshP = (isStale() && state.effectiveUid) ? fetchWorkspaceFromFirebase(state.effectiveUid) : Promise.resolve();
+
         const [phase1, phase2] = getThinkingPhases(text);
         const thinking = document.createElement('div');
         thinking.className = 'flex items-start gap-3.5 animate-fade-up';
@@ -1892,13 +2064,11 @@ const app = {
                     <div class="h-2.5 rounded-full thinking-bar w-[68%]"></div>
                     <div class="h-2.5 rounded-full thinking-bar w-[42%]"></div>
                 </div>
-            </div>
-        `;
+            </div>`;
         state.thinkingRowEl = thinking;
         stream.appendChild(thinking);
         scrollToBottom();
 
-        // Natural randomized delay between 1100ms and 1750ms
         const totalDelay = 1100 + Math.floor(Math.random() * 651);
         const midDelay = Math.floor(totalDelay * 0.5);
 
@@ -1906,24 +2076,27 @@ const app = {
             const statusEl = thinking.querySelector('.thinking-status');
             if (statusEl) {
                 statusEl.style.opacity = '0';
-                const swapTimer = setTimeout(() => {
-                    statusEl.textContent = phase2;
-                    statusEl.style.opacity = '1';
-                }, 140);
+                const swapTimer = setTimeout(() => { statusEl.textContent = phase2; statusEl.style.opacity = '1'; }, 140);
                 state.pendingTimeouts.push(swapTimer);
             }
         }, midDelay);
 
-        const doneTimer = setTimeout(() => {
-            if (state.thinkingRowEl) {
-                state.thinkingRowEl.remove();
-                state.thinkingRowEl = null;
-            }
+        const doneTimer = setTimeout(async () => {
+            await refreshP;
+            if (state.thinkingRowEl !== thinking) return; // cancelled meanwhile
+            state.thinkingRowEl.remove();
+            state.thinkingRowEl = null;
             state.pendingTimeouts = [];
             state.isGenerating = false;
             updateSendButtonState();
 
-            appendAiBubble(generateResponse(text));
+            let res;
+            try { res = generateResponse(text); }
+            catch (err) {
+                console.error('Response error:', err);
+                res = R(P(`Something went wrong while reading your data. Please try again in a moment.`), 'Error.', F('daily_brief'));
+            }
+            appendAiBubble(res);
             this.persistTurn(text);
         }, totalDelay);
 
@@ -1944,9 +2117,7 @@ const app = {
     },
 
     signOutUser() {
-        signOut(auth).then(() => {
-            window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
-        });
+        signOut(auth).then(() => { window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop'; });
     }
 };
 
@@ -1965,55 +2136,36 @@ function updateSendButtonState() {
         sendBtnIcon.className = 'ph-fill ph-stop text-base';
         return;
     }
-
     sendBtn.setAttribute('aria-label', 'Send message');
     sendBtnIcon.className = 'ph-fill ph-paper-plane-right text-lg';
-    const hasText = chatInput.value.trim().length > 0;
-    if (hasText) {
-        sendBtn.className = 'w-11 h-11 rounded-full bg-coral hover:bg-coral-hover text-white flex items-center justify-center shrink-0 transition-all active:scale-95';
-    } else {
-        sendBtn.className = 'w-11 h-11 rounded-full bg-gem-hover text-gem-faint flex items-center justify-center shrink-0 transition-all';
-    }
+    sendBtn.className = chatInput.value.trim().length > 0
+        ? 'w-11 h-11 rounded-full bg-coral hover:bg-coral-hover text-white flex items-center justify-center shrink-0 transition-all active:scale-95'
+        : 'w-11 h-11 rounded-full bg-gem-hover text-gem-faint flex items-center justify-center shrink-0 transition-all';
+}
+
+function pickSlash(picked) {
+    if (!picked) return;
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+    hintsEl.classList.add('hidden');
+    updateSendButtonState();
+    app.submitPrompt(picked.text);
 }
 
 function renderSlashHints() {
     const val = chatInput.value;
-    if (!val.startsWith('/')) {
-        hintsEl.classList.add('hidden');
-        state.slashMatches = [];
-        return;
-    }
+    if (!val.startsWith('/')) { hintsEl.classList.add('hidden'); state.slashMatches = []; return; }
     const q = val.slice(1).trim().toLowerCase();
-    state.slashMatches = PREDEFINED_QUESTIONS.filter(item =>
-        !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)
-    ).slice(0, 6);
-
-    if (state.slashMatches.length === 0) {
-        hintsEl.classList.add('hidden');
-        return;
-    }
+    state.slashMatches = PREDEFINED_QUESTIONS.filter(item => !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)).slice(0, 6);
+    if (!state.slashMatches.length) { hintsEl.classList.add('hidden'); return; }
 
     state.slashIndex = Math.min(state.slashIndex, state.slashMatches.length - 1);
     hintsEl.innerHTML = state.slashMatches.map((item, idx) => `
         <button type="button" data-idx="${idx}" class="w-full text-left px-3.5 py-2.5 rounded-xl flex flex-col transition-colors ${idx === state.slashIndex ? 'bg-gem-hover text-white' : 'text-gem-text hover:bg-gem-hover/60'}">
             <span class="text-xs font-medium">${esc(item.text)}</span>
             <span class="text-[11px] text-gem-muted">${esc(item.desc)}</span>
-        </button>
-    `).join('');
-
-    hintsEl.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const picked = state.slashMatches[Number(btn.dataset.idx)];
-            if (picked) {
-                chatInput.value = '';
-                chatInput.style.height = 'auto';
-                hintsEl.classList.add('hidden');
-                updateSendButtonState();
-                app.submitPrompt(picked.text);
-            }
-        });
-    });
-
+        </button>`).join('');
+    hintsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => pickSlash(state.slashMatches[Number(btn.dataset.idx)])));
     hintsEl.classList.remove('hidden');
 }
 
@@ -2026,49 +2178,22 @@ chatInput.addEventListener('input', () => {
 
 chatInput.addEventListener('keydown', (e) => {
     if (!hintsEl.classList.contains('hidden') && state.slashMatches.length > 0) {
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            state.slashIndex = (state.slashIndex + 1) % state.slashMatches.length;
-            renderSlashHints();
-            return;
-        }
-        if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            state.slashIndex = (state.slashIndex - 1 + state.slashMatches.length) % state.slashMatches.length;
-            renderSlashHints();
-            return;
-        }
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            const picked = state.slashMatches[state.slashIndex];
-            if (picked) {
-                chatInput.value = '';
-                chatInput.style.height = 'auto';
-                hintsEl.classList.add('hidden');
-                updateSendButtonState();
-                app.submitPrompt(picked.text);
-            }
-            return;
-        }
-        if (e.key === 'Escape') {
-            hintsEl.classList.add('hidden');
-            return;
-        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); state.slashIndex = (state.slashIndex + 1) % state.slashMatches.length; renderSlashHints(); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); state.slashIndex = (state.slashIndex - 1 + state.slashMatches.length) % state.slashMatches.length; renderSlashHints(); return; }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); pickSlash(state.slashMatches[state.slashIndex]); return; }
+        if (e.key === 'Escape') { hintsEl.classList.add('hidden'); return; }
     }
-
-    if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        app.handleFormSubmit(e);
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); app.handleFormSubmit(e); }
 });
 
-// Close popovers & modals on outside click / Escape
+// Delegated clicks: follow-up chips, library picks, task toggles
 document.addEventListener('click', (e) => {
-    const pop = document.getElementById('account-popover');
-    const btn = document.getElementById('account-menu-btn');
-    if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !btn.contains(e.target)) {
-        pop.classList.add('hidden');
-    }
+    const promptBtn = e.target.closest('[data-prompt]');
+    if (promptBtn) { app.submitPrompt(promptBtn.dataset.prompt); return; }
+    const pickBtn = e.target.closest('[data-pick]');
+    if (pickBtn) { app.pickQuestion(pickBtn.dataset.pick); return; }
+    const toggleBtn = e.target.closest('[data-toggle-task]');
+    if (toggleBtn) { app.toggleTaskFromChat(toggleBtn.dataset.toggleTask, toggleBtn); }
 });
 
 document.getElementById('questions-modal').addEventListener('click', (e) => {
@@ -2076,15 +2201,13 @@ document.getElementById('questions-modal').addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        app.closeQuestionsModal();
-        app.closeConfirmModal();
-        document.getElementById('account-popover').classList.add('hidden');
-    }
+    if (e.key === 'Escape') { app.closeQuestionsModal(); app.closeConfirmModal(); }
 });
 
-// Periodically update relative cache age text
-setInterval(updateCacheAgeUI, 60000);
+// Silently refresh stale data when the tab becomes visible again
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.effectiveUid && isStale()) fetchWorkspaceFromFirebase(state.effectiveUid);
+});
 
 // ==================== AUTH BOOTSTRAP ====================
 onAuthStateChanged(auth, async (u) => {
@@ -2098,19 +2221,24 @@ onAuthStateChanged(auth, async (u) => {
         state.effectiveUid = VIEW_AS_UID;
         const banner = document.getElementById('orion-banner');
         const bText = document.getElementById('orion-banner-text');
-        if (banner && bText) {
-            bText.textContent = `Orion : ${VIEW_AS_UID}`;
-            banner.classList.remove('hidden');
-        }
+        if (banner && bText) { bText.textContent = `Orion : ${VIEW_AS_UID}`; banner.classList.remove('hidden'); }
+        const link = document.getElementById('open-timetrekker-link');
+        if (link) link.href = `./application.html?uid=${encodeURIComponent(VIEW_AS_UID)}`;
     } else {
         state.effectiveUid = u.uid;
     }
 
+    // Show the signed-in identity immediately (refined once the profile doc loads)
+    state.profile = {
+        displayName: u.displayName || (u.email ? u.email.split('@')[0] : 'User'),
+        email: u.email || '',
+        photoURL: u.photoURL || null
+    };
+    renderUserIdentity();
+
     loadChatsFromLocal(state.effectiveUid);
 
     const cached = loadWorkspaceCache(state.effectiveUid);
-    const cacheIsFresh = cached && (Date.now() - cached.timestamp) < CACHE_TTL_MS;
-
     if (cached) {
         state.profile = cached.profile || state.profile;
         state.tasks = cached.tasks || [];
@@ -2118,13 +2246,9 @@ onAuthStateChanged(auth, async (u) => {
         state.cacheTimestamp = cached.timestamp;
         rebuildProjectsSet();
         renderUserIdentity();
-        updateCacheAgeUI();
     }
 
-    // Reveal UI immediately if cached, otherwise fetch first
-    if (!cacheIsFresh) {
-        await fetchWorkspaceFromFirebase(state.effectiveUid, false);
-    }
+    if (!cached || isStale()) await fetchWorkspaceFromFirebase(state.effectiveUid);
 
     document.getElementById('auth-loading-screen').classList.add('hidden');
     document.getElementById('app-shell').classList.remove('hidden');
