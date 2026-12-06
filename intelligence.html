@@ -146,24 +146,8 @@
 <!-- TOAST CONTAINER -->
 <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"></div>
 
-<!-- INITIAL AUTH LOADING -->
-<div id="auth-loading-screen" class="fixed inset-0 z-[130] bg-gem-bg flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-12 h-12 rounded-2xl bg-gem-surface border border-gem-border flex items-center justify-center mb-4">
-        <svg class="w-6 h-6 animate-pulse" viewBox="0 0 24 24" fill="none">
-            <defs>
-                <linearGradient id="loadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#ff5757"/>
-                    <stop offset="100%" stop-color="#ff8a65"/>
-                </linearGradient>
-            </defs>
-            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#loadGrad)"/>
-        </svg>
-    </div>
-    <p class="text-sm font-display font-medium text-gem-muted">TimeTrekker Intelligence</p>
-</div>
-
 <!-- MAIN APPLICATION SHELL -->
-<div id="app-shell" class="hidden flex-1 flex min-h-0 w-full relative overflow-hidden">
+<div id="app-shell" class="flex-1 flex min-h-0 w-full relative overflow-hidden">
 
     <div id="sidebar-overlay" onclick="app.toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
@@ -1575,6 +1559,257 @@ const INTENTS = [
       `${c.tasks.length} tasks, ${c.logs.length} sessions, ${c.projectNames.size} projects.`, F('task_overview', 'focus_totals'));
   } },
 
+// ---------- Additional questions ----------
+{ id: 'next_week_tasks', cat: 'brief', text: 'What is due next week?', desc: 'Active tasks scheduled for next Monday to Sunday',
+  kw: ['next week', 'due next week', 'tasks next week', 'following week', 'coming week'],
+  fn: (c) => {
+    const a = addDays(c.weekStart, 7), b = addDays(a, 6);
+    const list = c.todo.filter(t => t.dueDate && t.dueDate >= a && t.dueDate <= b).sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+    return R(P(`You have <strong>${plural(list.length, 'task')}</strong> due next week (${esc(fmtShortDay(a))} – ${esc(fmtShortDay(b))}).`) + renderTaskList(list, 'Nothing is scheduled for next week yet.'),
+      `${list.length} tasks next week.`, F('week_tasks', 'plan_tomorrow'));
+  } },
+
+{ id: 'weekend_tasks', cat: 'brief', text: 'What do I have this weekend?', desc: 'Active tasks due on Saturday or Sunday',
+  kw: ['this weekend', 'weekend tasks', 'on the weekend', 'saturday and sunday', 'weekend plan', 'tasks on saturday', 'tasks on sunday'],
+  fn: (c) => {
+    const sat = addDays(c.weekStart, 5), sun = addDays(c.weekStart, 6);
+    const list = c.todo.filter(t => t.dueDate === sat || t.dueDate === sun).sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+    return R(P(`You have <strong>${plural(list.length, 'task')}</strong> scheduled this weekend.`) + renderTaskList(list, 'Your weekend is clear.'),
+      `${list.length} weekend tasks.`, F('week_tasks', 'next_week_tasks'));
+  } },
+
+{ id: 'month_tasks', cat: 'brief', text: 'What is due this month?', desc: 'Active tasks with a due date in the current month',
+  kw: ['this month', 'due this month', 'tasks this month', 'rest of the month', 'month tasks', 'monthly tasks'],
+  fn: (c) => {
+    const list = c.todo.filter(t => t.dueDate && t.dueDate.startsWith(c.monthStr)).sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+    return R(P(`<strong>${plural(list.length, 'active task')}</strong> ${list.length === 1 ? 'is' : 'are'} due this month.`) + renderTaskList(list, 'No tasks are due this month.', 15),
+      `${list.length} tasks this month.`, F('upcoming_tasks', 'monthly_scorecard'));
+  } },
+
+{ id: 'pomos_remaining', cat: 'brief', text: 'How many Pomodoros are left today?', desc: 'Remaining sessions and time for today’s tasks',
+  kw: ['pomodoros left', 'pomos left', 'pomodoros remaining', 'pomos remaining', 'sessions left today', 'sessions remaining', 'how many pomodoros today', 'pomodoros to go'],
+  fn: (c) => {
+    const pomos = c.todayTasks.reduce((a, t) => a + Math.max(0, c.eP(t) - c.sessions(t)), 0);
+    return R(P(`You have <strong>${plural(pomos, 'Pomodoro')}</strong> left across ${plural(c.todayTasks.length, 'task')} today — about <strong>${fmtMin(c.todayRemMins)}</strong> of focus.`) +
+      renderKpiGrid([{ label: 'Pomodoros Left', value: pomos, color: 'text-coral-soft' }, { label: 'Time Needed', value: fmtMin(c.todayRemMins) }, { label: 'Done Today', value: plural(c.sessByDay[c.today] || 0, 'session') }]),
+      `${pomos} pomodoros left today.`, F('today_finish', 'day_progress'));
+  } },
+
+{ id: 'biggest_tasks', cat: 'brief', text: 'Which tasks need the most work?', desc: 'Active tasks with the most remaining focus time',
+  kw: ['biggest task', 'largest task', 'most work', 'heaviest task', 'longest task', 'most time remaining', 'big tasks', 'time consuming', 'most pomodoros'],
+  fn: (c) => {
+    const list = c.todo.filter(t => c.remMin(t) > 0).sort((a, b) => c.remMin(b) - c.remMin(a));
+    return R(P(`These are your <strong>heaviest active tasks</strong> by remaining focus time.`) +
+      (renderRows(list.slice(0, 6).map(t => ({ title: t.title, sub: `${t.project || 'Inbox'}${t.dueDate ? ' · due ' + fmtShortDay(t.dueDate) : ''}`, right: fmtMin(c.remMin(t)) }))) ||
+      emptyBox('No active tasks with remaining work.')), 'Heaviest tasks listed.', F('quick_wins', 'what_to_defer'));
+  } },
+
+{ id: 'sessions_today', cat: 'focus', text: 'List my focus sessions from today', desc: 'Every Pomodoro you logged today with times',
+  kw: ['sessions today', 'pomodoros today', 'pomos today', 'what did i do today', 'what did i work on today', 'todays sessions', 'sessions i did today', 'list sessions today'],
+  fn: (c) => {
+    const list = c.logs.filter(l => l.day === c.today).sort((a, b) => a.d - b.d);
+    if (!list.length) return R(P(`You haven't logged any focus sessions today yet.`) + note(`Start one from TimeTrekker and it will appear here.`), 'No sessions today.', F('next_task', 'focus_yesterday'));
+    return R(P(`You've completed <strong>${plural(list.length, 'session')}</strong> today — <strong>${fmtMin(c.todayFocusMins)}</strong> of focus.`) +
+      renderRows(list.map(l => ({ title: l.taskTitle || 'Focus Session', sub: `${fmtClock(l.d)} · ${l.project || 'Inbox'}`, right: `${l.dur}m` }))),
+      `${list.length} sessions today.`, F('day_progress', 'focus_yesterday'));
+  } },
+
+{ id: 'start_time', cat: 'focus', text: 'When did I start focusing today?', desc: 'Your first and latest session times today',
+  kw: ['when did i start', 'first session today', 'started today', 'start time', 'last session today', 'latest session', 'when did i last focus', 'when was my last session'],
+  fn: (c) => {
+    const list = c.logs.filter(l => l.day === c.today).sort((a, b) => a.d - b.d);
+    if (!list.length) {
+      const last = [...c.logs].sort((a, b) => b.d - a.d)[0];
+      return R(P(last ? `You haven't focused today yet. Your last session was on <strong>${esc(fmtDay(last.day))}</strong> at <strong>${esc(fmtClock(last.d))}</strong>.` : `No sessions logged yet.`), 'No session today.', F('next_task', 'streak_status'));
+    }
+    const f = list[0], l = list[list.length - 1];
+    return R(P(`Your first session today ended at <strong>${esc(fmtClock(f.d))}</strong> and your latest at <strong>${esc(fmtClock(l.d))}</strong>.`), `First ${fmtClock(f.d)}, last ${fmtClock(l.d)}.`, F('sessions_today', 'peak_hours'));
+  } },
+
+{ id: 'daily_goal', cat: 'focus', text: 'How close am I to 4 hours of focus today?', desc: 'Progress toward a 4-hour daily focus benchmark',
+  kw: ['daily goal', 'focus goal', '4 hours', 'four hours', 'hit my goal', 'daily target', 'focus target', 'how close am i', 'goal progress'],
+  fn: (c) => {
+    const goal = 240, p = pct(c.todayFocusMins, goal), left = Math.max(0, goal - c.todayFocusMins);
+    return R(P(left ? `You're at <strong>${fmtMin(c.todayFocusMins)}</strong> today — <strong>${fmtMin(left)}</strong> away from a 4-hour deep-work day.` : `You've passed the 4-hour mark today with <strong>${fmtMin(c.todayFocusMins)}</strong>. Excellent!`) +
+      renderProgress('Daily focus benchmark', Math.min(100, p), `${fmtMin(c.todayFocusMins)} / 4h`) + note('4 hours is a common deep-work benchmark, not a setting stored in TimeTrekker.'),
+      `${p}% of 4 hour benchmark.`, F('avg_daily', 'day_progress'));
+  } },
+
+{ id: 'avg_daily', cat: 'focus', text: 'What is my average daily focus time?', desc: 'Average minutes per day over the last 30 days',
+  kw: ['average daily', 'daily average', 'avg daily', 'per day', 'average per day', 'on average each day', 'typical day', 'average day'],
+  fn: (c) => {
+    const a = addDays(c.today, -29), tot = c.rangeMins(a, c.today), act = c.activeDaysIn(a, c.today);
+    return R(P(`Over the last 30 days you averaged <strong>${fmtMin(tot / 30)}</strong> per day, or <strong>${fmtMin(act ? tot / act : 0)}</strong> on the days you actually focused.`) +
+      renderKpiGrid([{ label: '30-Day Total', value: fmtMin(tot) }, { label: 'Active Days', value: `${act}/30` }, { label: 'Avg / Day', value: fmtMin(tot / 30), color: 'text-coral-soft' }, { label: 'Avg / Active Day', value: fmtMin(act ? tot / act : 0) }]),
+      `Average ${fmtMin(tot / 30)} per day.`, F('consistency', 'focus_trend_30d'));
+  } },
+
+{ id: 'month_compare', cat: 'focus', text: 'Compare this month with last month', desc: 'Focus time and sessions versus the previous month',
+  kw: ['last month', 'month compare', 'compare months', 'this month vs', 'versus last month', 'month over month', 'previous month'],
+  fn: (c) => {
+    const d = new Date(c.now.getFullYear(), c.now.getMonth() - 1, 1);
+    const prev = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    const sum = (m) => Object.keys(c.minsByDay).filter(k => k.startsWith(m)).reduce((a, k) => a + c.minsByDay[k], 0);
+    const cur = sum(c.monthStr), pr = sum(prev);
+    const diff = pr ? Math.round(((cur - pr) / pr) * 100) : null;
+    return R(P(diff === null ? `You logged <strong>${fmtMin(cur)}</strong> this month and nothing last month to compare with.` : `This month you've logged <strong>${fmtMin(cur)}</strong> versus <strong>${fmtMin(pr)}</strong> last month — ${diff >= 0 ? `up <strong>${diff}%</strong>` : `down <strong>${Math.abs(diff)}%</strong>`}.`) +
+      renderRank([{ label: 'This month', value: cur, text: fmtMin(cur) }, { label: 'Last month', value: pr, text: fmtMin(pr) }]),
+      `This month ${fmtMin(cur)}, last month ${fmtMin(pr)}.`, F('monthly_scorecard', 'focus_week_compare'));
+  } },
+
+{ id: 'worst_day', cat: 'focus', text: 'Which weekday is my weakest?', desc: 'The day of the week where you focus the least',
+  kw: ['weakest day', 'worst day', 'least productive', 'lowest focus day', 'slowest day', 'weakest weekday', 'least focused'],
+  fn: (c) => {
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    if (!c.totalFocusMins) return R(P(`No focus data yet.`), 'No data.', F('next_task'));
+    const i = c.weekdays.indexOf(Math.min(...c.weekdays));
+    return R(P(`<strong>${names[i]}</strong> is your weakest day, with only <strong>${fmtMin(c.weekdays[i])}</strong> logged in total.`) + note(`Consider scheduling lighter or admin work on ${names[i]}s and saving deep work for your strongest days.`),
+      `Weakest day ${names[i]}.`, F('weekday_perf', 'weekday_weekend'));
+  } },
+
+{ id: 'session_lengths', cat: 'focus', text: 'What session lengths do I use most?', desc: 'Breakdown of your Pomodoro durations',
+  kw: ['session lengths', 'pomodoro length', 'pomodoro durations', 'durations', 'what length', 'timer length', 'how long are my sessions', 'session duration'],
+  fn: (c) => {
+    const m = {}; c.logs.forEach(l => { m[l.dur] = (m[l.dur] || 0) + 1; });
+    const rows = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    if (!rows.length) return R(P(`No sessions logged yet.`), 'No sessions.', F('next_task'));
+    return R(P(`Your most common session length is <strong>${rows[0][0]} minutes</strong> (${plural(rows[0][1], 'session')}).`) +
+      renderRank(rows.map(([d, n]) => ({ label: `${d} minutes`, value: n, text: `${plural(n, 'session')} · ${pct(n, c.logs.length)}%` }))),
+      `Most common length ${rows[0][0]} minutes.`, F('longest_session', 'focus_totals'));
+  } },
+
+{ id: 'days_since', cat: 'focus', text: 'How many days since my last focus session?', desc: 'Gap since you last logged focus time',
+  kw: ['days since', 'how long since', 'gap since', 'last focused', 'time since last', 'since i last'],
+  fn: (c) => {
+    const last = c.activeDays[c.activeDays.length - 1];
+    if (!last) return R(P(`No sessions logged yet.`), 'No sessions.', F('next_task'));
+    const g = daysBetween(last, c.today);
+    return R(P(g === 0 ? `You focused <strong>today</strong> — keep the momentum going.` : `Your last focus session was <strong>${plural(g, 'day')} ago</strong> (${esc(fmtDay(last))}).`),
+      `${g} days since last session.`, F('streak_status', 'next_task'));
+  } },
+
+{ id: 'completed_month', cat: 'tasks', text: 'How many tasks did I complete this month?', desc: 'Tasks finished in the current month',
+  kw: ['completed this month', 'finished this month', 'done this month', 'tasks completed this month', 'monthly completed'],
+  fn: (c) => {
+    const list = c.done.filter(t => (c.doneDay(t) || '').startsWith(c.monthStr)).sort((a, b) => (c.doneDay(b) || '').localeCompare(c.doneDay(a) || ''));
+    return R(P(`You've completed <strong>${plural(list.length, 'task')}</strong> this month.`) + renderTaskList(list, 'Nothing completed yet this month.', 10),
+      `${list.length} tasks done this month.`, F('completed_week', 'monthly_scorecard'));
+  } },
+
+{ id: 'oldest_tasks', cat: 'tasks', text: 'Which are my oldest open tasks?', desc: 'Active tasks that have been waiting the longest',
+  kw: ['oldest task', 'oldest open', 'been waiting', 'longest waiting', 'sitting the longest', 'created first', 'oldest todo'],
+  fn: (c) => {
+    const list = c.todo.filter(t => t.createdAt).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    return R(P(`These are the active tasks that have been on your list the longest.`) +
+      (renderRows(list.slice(0, 6).map(t => { const d = parseDate(t.createdAt); return { title: t.title, sub: t.project || 'Inbox', right: d ? `${Math.max(0, daysBetween(ymd(d), c.today))}d old` : '' }; })) || emptyBox('No open tasks with a creation date.')),
+      'Oldest open tasks listed.', F('stale_tasks', 'what_to_defer'));
+  } },
+
+{ id: 'recent_tasks', cat: 'tasks', text: 'Which tasks did I add recently?', desc: 'Your most recently created tasks',
+  kw: ['recently added', 'newly added', 'new tasks', 'latest tasks', 'recent tasks', 'added recently', 'just added', 'newest task'],
+  fn: (c) => {
+    const list = [...c.tasks].filter(t => t.createdAt).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return R(P(`Here are the <strong>tasks you added most recently</strong>.`) + renderTaskList(list, 'No tasks found.', 8), 'Recent tasks listed.', F('task_overview', 'today_tasks'));
+  } },
+
+{ id: 'no_priority', cat: 'tasks', text: 'Which tasks have no priority set?', desc: 'Active tasks missing a priority level',
+  kw: ['no priority', 'without priority', 'unprioritized', 'priority not set', 'missing priority', 'no priority set', 'unranked'],
+  fn: (c) => {
+    const list = c.todo.filter(t => !t.priority || t.priority === 'none');
+    return R(P(`<strong>${plural(list.length, 'active task')}</strong> ${list.length === 1 ? 'has' : 'have'} no priority set.`) + renderTaskList(list, 'Every active task has a priority.'),
+      `${list.length} tasks without priority.`, F('priority_breakdown', 'high_priority'));
+  } },
+
+{ id: 'with_notes', cat: 'tasks', text: 'Which tasks have notes attached?', desc: 'Active tasks that include a written note',
+  kw: ['with notes', 'has notes', 'tasks with note', 'notes attached', 'task notes', 'tasks that have notes', 'show notes'],
+  fn: (c) => {
+    const list = c.todo.filter(t => t.note && String(t.note).trim());
+    return R(P(`<strong>${plural(list.length, 'active task')}</strong> ${list.length === 1 ? 'has' : 'have'} a note attached.`) +
+      (list.length ? renderRows(list.slice(0, 8).map(t => ({ title: t.title, sub: String(t.note).trim().slice(0, 90) }))) : emptyBox('No active tasks have notes.')),
+      `${list.length} tasks with notes.`, F('subtasks', 'task_overview'));
+  } },
+
+{ id: 'done_by_weekday', cat: 'tasks', text: 'On which weekdays do I complete the most tasks?', desc: 'Completed tasks grouped by day of the week',
+  kw: ['complete the most tasks', 'tasks by weekday', 'tasks per weekday', 'most tasks done', 'completion by day', 'which day do i finish'],
+  fn: (c) => {
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const arr = Array(7).fill(0);
+    c.done.forEach(t => { const d = parseDate(t.completedAt); if (d) arr[d.getDay() === 0 ? 6 : d.getDay() - 1]++; });
+    if (!arr.some(Boolean)) return R(P(`No completed tasks with dates yet.`), 'No data.', F('task_overview'));
+    const best = arr.indexOf(Math.max(...arr));
+    return R(P(`You finish the most tasks on <strong>${names[best]}</strong> (${plural(arr[best], 'task')}).`),
+      `Most tasks done on ${names[best]}.`, F('weekday_perf', 'completed_tasks'),
+      barChart('Tasks Completed by Weekday', names.map(n => n.slice(0, 3)), arr, 'Tasks', arr.map((v, i) => (i === best ? '#10b981' : '#52525b'))));
+  } },
+
+{ id: 'busiest_project', cat: 'projects', text: 'Which project has the most open tasks?', desc: 'Projects ranked by active task count',
+  kw: ['busiest project', 'most open tasks', 'project with most', 'biggest project', 'largest project', 'most tasks project'],
+  fn: (c) => {
+    const m = {}; c.todo.forEach(t => { const p = t.project || 'Inbox'; m[p] = (m[p] || 0) + 1; });
+    const rows = Object.entries(m).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return R(P(`You have no open tasks in any project.`), 'No open tasks.', F('project_list'));
+    return R(P(`<strong>${esc(rows[0][0])}</strong> is your busiest project with <strong>${plural(rows[0][1], 'open task')}</strong>.`) +
+      renderRank(rows.slice(0, 6).map(([p, n]) => ({ label: p, value: n, text: plural(n, 'task') }))), `Busiest project ${rows[0][0]}.`, F('project_breakdown', 'neglected_projects'));
+  } },
+
+{ id: 'project_completion', cat: 'projects', text: 'What is my completion rate per project?', desc: 'Done versus total tasks for every project',
+  kw: ['completion per project', 'project completion', 'project progress', 'project completion rate', 'progress by project', 'how far along'],
+  fn: (c) => {
+    const m = {}; c.tasks.forEach(t => { const p = t.project || 'Inbox'; m[p] = m[p] || { d: 0, t: 0 }; m[p].t++; if (t.status === 'done') m[p].d++; });
+    const rows = Object.entries(m).sort((a, b) => b[1].t - a[1].t);
+    if (!rows.length) return R(P(`No tasks yet.`), 'No tasks.', F('project_list'));
+    return R(P(`Here's how far along each project is.`) + rows.slice(0, 8).map(([p, v]) => renderProgress(p, pct(v.d, v.t), `${v.d}/${v.t} done · ${pct(v.d, v.t)}%`)).join(''),
+      'Project completion listed.', F('busiest_project', 'project_breakdown'));
+  } },
+
+{ id: 'project_focus_week', cat: 'projects', text: 'Which project got my focus this week?', desc: 'Focus minutes by project since Monday',
+  kw: ['project this week', 'focus this week by project', 'projects this week', 'weekly project focus', 'where did my time go this week', 'time by project this week'],
+  fn: (c) => {
+    const m = {}; c.logs.filter(l => l.day >= c.weekStart).forEach(l => { const p = l.project || 'Inbox'; m[p] = (m[p] || 0) + l.dur; });
+    const rows = Object.entries(m).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return R(P(`No focus logged this week yet.`), 'No focus this week.', F('project_breakdown'));
+    return R(P(`<strong>${esc(rows[0][0])}</strong> has taken most of your focus this week (${fmtMin(rows[0][1])}).`) + renderRank(rows.slice(0, 6).map(([p, v]) => ({ label: p, value: v, text: fmtMin(v) }))),
+      `Top project this week ${rows[0][0]}.`, F('project_breakdown', 'weekly_scorecard'));
+  } },
+
+{ id: 'empty_projects', cat: 'projects', text: 'Which projects have no open tasks?', desc: 'Projects that are fully completed or empty',
+  kw: ['empty project', 'no open tasks', 'finished projects', 'completed projects', 'projects with no', 'projects without'],
+  fn: (c) => {
+    const open = new Set(c.todo.map(t => t.project || 'Inbox'));
+    const list = [...c.projectNames].filter(p => !open.has(p));
+    return R(P(list.length ? `<strong>${plural(list.length, 'project')}</strong> ${list.length === 1 ? 'has' : 'have'} no open tasks.` : `Every project has at least one open task.`) +
+      (list.length ? renderRows(list.map(p => ({ title: p, sub: 'No open tasks' }))) : ''), `${list.length} empty projects.`, F('busiest_project', 'neglected_projects'));
+  } },
+
+{ id: 'best_schedule', cat: 'coaching', text: 'When should I schedule deep work?', desc: 'Your strongest two-hour window based on past sessions',
+  kw: ['schedule deep work', 'best time to work', 'when should i work', 'when should i focus', 'best time to focus', 'deep work window', 'ideal time', 'when to schedule'],
+  fn: (c) => {
+    if (!c.totalFocusMins) return R(P(`Log a few sessions first and I'll find your strongest window.`), 'No data.', F('next_task'));
+    let best = 0, bi = 0;
+    for (let h = 0; h < 23; h++) { const v = c.hours[h] + c.hours[h + 1]; if (v > best) { best = v; bi = h; } }
+    return R(P(`Your strongest window is <strong>${fmtHr(bi)} – ${fmtHr((bi + 2) % 24)}</strong>, where you've logged <strong>${fmtMin(best)}</strong> in total.`) +
+      note(`Block this slot for your hardest task and keep meetings and admin outside it.`), `Best window ${fmtHr(bi)}.`, F('peak_hours', 'plan_tomorrow'));
+  } },
+
+{ id: 'daily_target', cat: 'coaching', text: 'What daily focus target should I aim for?', desc: 'A realistic target based on your recent average',
+  kw: ['target should i', 'realistic goal', 'what should i aim', 'suggest a goal', 'set a goal', 'how much should i focus', 'recommended focus', 'goal suggestion'],
+  fn: (c) => {
+    const a = addDays(c.today, -29), act = c.activeDaysIn(a, c.today), avg = act ? c.rangeMins(a, c.today) / act : 0;
+    const t = avg ? Math.max(25, Math.round((avg * 1.15) / 25) * 25) : 100;
+    return R(P(avg ? `On days you focus you average <strong>${fmtMin(avg)}</strong>. A stretch target of <strong>${fmtMin(t)}</strong> per day (about 15% higher) is realistic.` : `Start with <strong>${fmtMin(t)}</strong> per day — about four Pomodoros — and build from there.`) +
+      note(`Targets work best when they're slightly above your average, not far beyond it.`), `Suggested target ${fmtMin(t)}.`, F('daily_goal', 'consistency'));
+  } },
+
+{ id: 'clear_overdue', cat: 'coaching', text: 'How can I clear my overdue tasks?', desc: 'A step-by-step catch-up plan for overdue work',
+  kw: ['clear overdue', 'catch up', 'clear my backlog', 'backlog', 'get back on track', 'behind on tasks', 'overdue plan', 'recover'],
+  fn: (c) => {
+    const list = [...c.overdueTasks].sort((a, b) => c.remMin(a) - c.remMin(b));
+    if (!list.length) return R(P(`You have no overdue tasks — nothing to catch up on.`), 'No overdue.', F('daily_brief', 'plan_tomorrow'));
+    const total = list.reduce((a, t) => a + c.remMin(t), 0);
+    return R(P(`You have <strong>${plural(list.length, 'overdue task')}</strong> needing about <strong>${fmtMin(total)}</strong>. Tackle the shortest first for momentum:`) +
+      renderTaskList(list, '', 6) + note(`Reschedule anything that no longer matters instead of letting it pile up.`), `${list.length} overdue tasks.`, F('overdue_tasks', 'what_to_defer'));
+  } },
+
 { id: 'help', cat: 'about', text: 'What can you help me with?', desc: 'See everything TimeTrekker Intelligence can answer',
   kw: ['help', 'what can you do', 'what can i ask', 'capabilities', 'how do you work', 'what do you know', 'what questions', 'commands', 'features', 'how to use', 'guide me', 'examples', 'what else'],
   fn: () => helpResponse() },
@@ -2663,8 +2898,6 @@ onAuthStateChanged(auth, async (u) => {
 
     if (!cached || isStale()) await fetchWorkspaceFromFirebase(state.effectiveUid);
 
-    document.getElementById('auth-loading-screen').classList.add('hidden');
-    document.getElementById('app-shell').classList.remove('hidden');
 });
 </script>
 </body>
