@@ -2268,7 +2268,7 @@ function renderInsights() {
     // recent sessions
     const recent = [...c.logs].sort((a, b) => b.d - a.d).slice(0, 20);
 
-    const sec = (id, inner) => `<div data-ins-section="${id}" class="${ins.section === id ? '' : 'hidden'} space-y-6">${inner}</div>`;
+    const sec = (id, inner) => `<div data-ins-section="${id}" class="space-y-6 mb-6">${inner}</div>`;
     const tabs = [['overview', 'Overview', 'ph-squares-four'], ['focus', 'Focus', 'ph-timer'], ['tasks', 'Tasks', 'ph-check-circle'], ['projects', 'Projects', 'ph-folders'], ['activity', 'Activity', 'ph-pulse']];
 
     root.innerHTML = `
@@ -2280,9 +2280,6 @@ function renderInsights() {
                     <p class="text-sm text-gem-muted mt-2">Trend charts show your ${rangeLabel}. Totals and records cover all your data.</p>
                 </div>
                 ${insSeg('range', [['week', 'Week'], ['month', 'Month'], ['year', 'Year']], r, 'app.setInsightRange(this.dataset.seg.split(\':\')[1])')}
-            </div>
-            <div class="flex items-center gap-1 sm:gap-2 mt-7 border-b border-gem-border/60 overflow-x-auto" style="scrollbar-width:none">
-                ${tabs.map(t => `<button type="button" data-ins-tab="${t[0]}" onclick="app.setInsightSection('${t[0]}')" class="ins-tab ${ins.section === t[0] ? 'is-active' : ''} shrink-0 flex items-center gap-2 px-3.5 sm:px-5 py-3 text-sm font-medium"><i class="ph ${t[2]} text-base"></i><span>${t[1]}</span></button>`).join('')}
             </div>
         </div>
 
