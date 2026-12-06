@@ -123,6 +123,14 @@
 
     .sheet-handle { width: 36px; height: 4px; background-color: #4a4d50; border-radius: 9999px; margin: 10px auto 4px; }
 
+    .view-tab { color: #9aa0a6; transition: background-color .15s, color .15s; }
+    .view-tab:hover { color: #e3e3e3; }
+    .view-tab.is-active { background: #282a2c; color: #ffffff; }
+    .seg-btn { color: #9aa0a6; }
+    .seg-btn.is-active { background: #333537; color: #ffffff; }
+    #chat-disclaimer { display: none; }
+    @media (max-width: 767px) { #chat-messages:not(.hidden) + #chat-disclaimer { display: block; } }
+    .ins-card { background: #1e1f20; border: 1px solid rgba(51,53,55,.55); border-radius: 24px; }
     .rank-bar { height: 6px; border-radius: 9999px; background: #282a2c; overflow: hidden; }
     .rank-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #ff5757, #ff8a65); }
 </style>
@@ -171,6 +179,11 @@
                     <i class="ph ph-x text-xl"></i>
                 </button>
             </div>
+
+            <button type="button" data-view-btn="insights" onclick="app.setView('insights')" title="Insights" class="view-tab sidebar-icon-btn h-10 px-3.5 rounded-full flex items-center gap-3">
+                <i class="ph ph-chart-line-up text-lg shrink-0 text-blue-400"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">Insights</span>
+            </button>
 
             <button onclick="app.startNewChat()" title="New chat" class="sidebar-icon-btn h-11 px-3.5 rounded-full bg-gem-hover/70 hover:bg-gem-hover text-gem-text flex items-center gap-3 transition-colors">
                 <i class="ph ph-plus text-lg shrink-0 text-gem-muted"></i>
@@ -227,12 +240,21 @@
                     </button>
                     <button onclick="app.startNewChat()" class="flex items-center gap-2 font-display text-lg font-medium tracking-tight text-gem-text hover:opacity-85 transition-opacity min-w-0 px-1">
                         <span class="truncate">TimeTrekker <span class="text-gem-muted font-normal">Intelligence</span></span>
-                        <span class="px-1.5 py-0.5 rounded-md border border-gem-border/80 bg-gem-surface text-[10px] font-sans font-semibold tracking-wider uppercase text-gem-muted shrink-0">BETA</span>
                     </button>
                 </div>
                 <button onclick="app.startNewChat()" aria-label="New chat" title="New chat" class="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors shrink-0">
                     <i class="ph ph-note-pencil text-xl"></i>
                 </button>
+            </div>
+            <div class="px-3 sm:px-6 pb-2.5">
+                <div class="inline-flex items-center gap-1 p-1 rounded-full bg-gem-surface/80 border border-gem-border/50">
+                    <button type="button" data-view-btn="chat" onclick="app.setView('chat')" class="view-tab is-active h-9 px-4 rounded-full text-sm font-medium flex items-center gap-2">
+                        <i class="ph ph-sparkle text-base"></i><span>Assistant</span>
+                    </button>
+                    <button type="button" data-view-btn="insights" onclick="app.setView('insights')" class="view-tab h-9 px-4 rounded-full text-sm font-medium flex items-center gap-2">
+                        <i class="ph ph-chart-line-up text-base"></i><span>Insights</span>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -279,11 +301,19 @@
                 </div>
 
                 <div id="chat-messages" class="hidden space-y-8 pt-4 pb-6"></div>
+                <p id="chat-disclaimer" class="text-[11px] leading-snug text-gem-faint text-center pb-4 px-2 select-none">
+                    TimeTrekker Intelligence only answers questions about your TimeTrekker data and can make mistakes — please verify important schedules.
+                </p>
             </div>
         </div>
 
+        <!-- INSIGHTS VIEW -->
+        <div id="insights-view" class="hidden flex-1 overflow-y-auto px-4 sm:px-6 pb-16" style="-webkit-overflow-scrolling: touch;">
+            <div id="insights-root" class="max-w-[1080px] mx-auto w-full pt-2"></div>
+        </div>
+
         <!-- COMPOSER -->
-        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gem-bg via-gem-bg/95 to-transparent pt-6 px-3 sm:px-6 pb-safe-composer z-20">
+        <div id="composer-wrap" class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gem-bg via-gem-bg/95 to-transparent pt-6 px-3 sm:px-6 pb-safe-composer z-20">
             <div class="max-w-[780px] mx-auto">
                 <div id="composer-hints" class="hidden mb-2.5 bg-gem-surface border border-gem-border rounded-2xl p-1.5 shadow-2xl max-h-60 overflow-y-auto"></div>
 
@@ -300,8 +330,8 @@
                     </button>
                 </form>
 
-                <p class="text-[11px] leading-snug text-gem-faint text-center mt-2.5 px-2 select-none">
-                    TimeTrekker Intelligence only answers questions about your TimeTrekker data. It is a Beta and can make mistakes — please verify important schedules.
+                <p class="hidden md:block text-[11px] leading-snug text-gem-faint text-center mt-2.5 px-2 select-none">
+                    TimeTrekker Intelligence only answers questions about your TimeTrekker data and can make mistakes — please verify important schedules.
                 </p>
             </div>
         </div>
@@ -548,6 +578,7 @@ async function fetchWorkspaceFromFirebase(uid) {
         rebuildProjectsSet();
         saveWorkspaceCache(uid);
         renderUserIdentity();
+        if (ins.view === 'insights') renderInsights();
     } catch (err) {
         console.error('Firestore fetch failed:', err);
     } finally {
@@ -1565,7 +1596,7 @@ const SPECIAL = {
         const first = (state.profile.displayName || '').split(' ')[0];
         return R(P(`Hello${first ? ', ' + esc(first) : ''}! I can answer questions about your tasks, focus sessions, projects and productivity. Try one of these:`), 'Hello!', F('daily_brief', 'next_task', 'focus_trend_7d', 'help'));
     },
-    thanks: () => R(P(`You're welcome! Ask me anything else about your TimeTrekker data.`), 'You are welcome.', F('daily_brief', 'weekly_review')),
+    thanks: () => R(P(`You're welcome${firstNameOf() ? ', ' + esc(firstNameOf()) : ''}! Ask me anything else about your TimeTrekker data.`), 'You are welcome.', F('daily_brief', 'weekly_review')),
     empty: () => R(P(`Type a question about your TimeTrekker data, or open the Prompt Library to browse everything I can answer.`), 'Empty question.', F('daily_brief', 'help'))
 };
 
@@ -1605,7 +1636,7 @@ function outOfScope(raw) {
     const short = q.length > 80 ? q.slice(0, 77) + '…' : q;
     const html = `
         <div class="rounded-2xl border border-gem-border/60 bg-gem-surface/70 p-4">
-            <div class="flex items-center gap-2 text-sm font-semibold text-white"><i class="ph ph-compass text-coral-soft text-lg"></i> That's outside my knowledge base</div>
+            <div class="flex items-center gap-2 text-sm font-semibold text-white"><i class="ph ph-compass text-coral-soft text-lg"></i> ${firstNameOf() ? esc(firstNameOf()) + ', that' : 'That'}'s outside my knowledge base</div>
             <p class="text-sm text-gem-text/90 mt-2">I couldn't match “<strong>${esc(short)}</strong>” to anything in your TimeTrekker data.</p>
             <p class="text-sm text-gem-muted mt-2">TimeTrekker Intelligence only answers questions about <strong class="text-gem-text">your TimeTrekker workspace</strong> — tasks, focus sessions, projects, tags and productivity. It isn't a general AI chatbot like other LLM assistants, so it can't help with unrelated topics.</p>
         </div>
@@ -1700,9 +1731,13 @@ function generateResponse(rawText) {
     const intent = matchIntent(rawText);
     if (intent.id === 'out_of_scope') return outOfScope(intent.param);
     const c = buildCtx();
-    if (SPECIAL[intent.id]) return SPECIAL[intent.id](c, intent.param);
+    if (SPECIAL[intent.id]) {
+        const res = SPECIAL[intent.id](c, intent.param);
+        const catMap = { date_query: 'tasks', specific_project: 'projects', specific_tag: 'projects' };
+        return catMap[intent.id] ? personalize(res, catMap[intent.id], intent.id, c) : res;
+    }
     const def = INTENTS.find(i => i.id === intent.id);
-    return def ? def.fn(c, intent.param) : outOfScope(rawText);
+    return def ? personalize(def.fn(c, intent.param), def.cat, def.id, c) : outOfScope(rawText);
 }
 
 // ==================== CHAT STREAM & THINKING ANIMATION ====================
@@ -1854,6 +1889,366 @@ function renderRecentChats() {
     }).join('');
 }
 
+// ==================== PERSONALIZATION ====================
+const firstNameOf = () => (state.profile.displayName || '').split(' ')[0] || '';
+
+const LEAD_INS = {
+    brief: (n) => [`Here's your rundown, ${n}.`, `Let's look at what's on your plate, ${n}.`, `${n}, here's where things stand.`],
+    focus: (n) => [`Here's what your focus data says, ${n}.`, `${n}, I went through your focus logs.`, `Your focus history, ${n}:`],
+    tasks: (n) => [`Here's your task picture, ${n}.`, `${n}, I checked your task list.`, `Going through your tasks, ${n}:`],
+    projects: (n) => [`Here's how your projects look, ${n}.`, `${n}, this is how your work is organized.`, `Your projects, ${n}:`],
+    coaching: (n) => [`Here's my take, ${n}.`, `${n}, based on your own numbers:`, `Some guidance for you, ${n}.`]
+};
+
+function personalize(res, cat, seedKey, c) {
+    const n = firstNameOf();
+    if (!n || !res || !LEAD_INS[cat]) return res;
+    const opts = LEAD_INS[cat](n);
+    let seed = 0;
+    const key = `${seedKey}${c.today}`;
+    for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+    const lead = opts[seed % opts.length];
+    let tail = '';
+    if ((cat === 'brief' || cat === 'coaching') && c.overdueTasks.length) {
+        tail = `<p class="text-xs text-gem-muted mt-3">${esc(n)}, you have ${plural(c.overdueTasks.length, 'overdue task')} — clearing those first will lighten everything else.</p>`;
+    } else if (cat === 'focus' && c.todayFocusMins === 0 && c.logs.length) {
+        tail = `<p class="text-xs text-gem-muted mt-3">You haven't logged any focus time today yet, ${esc(n)} — even one session keeps your streak moving.</p>`;
+    }
+    return { ...res, html: `<p class="text-sm font-medium text-coral-soft mb-2">${esc(lead)}</p>` + res.html + tail, plainText: `${lead} ${res.plainText || ''}` };
+}
+
+// ==================== INSIGHTS VIEW ====================
+const INS_COLORS = ['#ff5757', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#14b8a6'];
+const ins = { view: 'chat', range: 'week', types: { focus: 'bar', task: 'bar', hourly: 'bar', weekday: 'bar' }, charts: [] };
+
+function destroyInsightCharts() { ins.charts.forEach(ch => ch.destroy()); ins.charts = []; }
+
+function insSeg(key, opts, current, handler) {
+    return `<div class="inline-flex p-0.5 rounded-full bg-gem-bg/70 border border-gem-border/50">${opts.map(([v, l]) =>
+        `<button type="button" onclick="${handler}" data-seg="${key}:${v}" class="seg-btn ${current === v ? 'is-active' : ''} px-3 h-7 rounded-full text-[11px] font-medium transition-colors">${l}</button>`).join('')}</div>`;
+}
+
+function insChartCard(key, title, desc, canvasId, h = 'h-60') {
+    const t = ins.types[key];
+    return `
+        <div class="ins-card p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="min-w-0">
+                    <h3 class="font-display text-base font-medium text-white">${title}</h3>
+                    <p class="text-xs text-gem-muted mt-1 leading-relaxed">${desc}</p>
+                </div>
+                <div class="inline-flex p-0.5 rounded-full bg-gem-bg/70 border border-gem-border/50 shrink-0">${[['line', 'Line'], ['bar', 'Bar']].map(([v, l]) => `<button type="button" onclick="app.setInsightChartType('${key}','${v}')" class="seg-btn ${t === v ? 'is-active' : ''} px-3 h-7 rounded-full text-[11px] font-medium transition-colors">${l}</button>`).join('')}</div>
+            </div>
+            <div class="${h} w-full relative"><canvas id="${canvasId}"></canvas></div>
+        </div>`;
+}
+
+function insKpi(label, value, sub, color = 'text-white', icon = '') {
+    return `
+        <div class="bg-gem-bg/60 border border-gem-border/50 rounded-2xl p-4">
+            <div class="flex items-center gap-1.5 text-[11px] font-medium text-gem-muted uppercase tracking-wider">${icon ? `<i class="ph ${icon} text-sm"></i>` : ''}<span>${esc(label)}</span></div>
+            <div class="text-2xl font-display font-semibold mt-1.5 ${color}">${esc(value)}</div>
+            <div class="text-[11px] text-gem-faint mt-0.5 leading-snug">${esc(sub)}</div>
+        </div>`;
+}
+
+function insRing(pctVal) {
+    const r = 26, circ = 2 * Math.PI * r, off = circ * (1 - Math.min(100, pctVal) / 100);
+    return `<svg width="64" height="64" viewBox="0 0 64 64" class="shrink-0">
+        <circle cx="32" cy="32" r="${r}" fill="none" stroke="#333537" stroke-width="6"/>
+        <circle cx="32" cy="32" r="${r}" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/>
+        <text x="32" y="36" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="Outfit, Inter, sans-serif">${pctVal}%</text></svg>`;
+}
+
+function buildInsightHighlights(c, n) {
+    const out = [];
+    if (c.logs.length <= 5) {
+        out.push({ icon: 'ph-lightbulb', color: 'text-amber-400', title: 'Getting started', text: `Not enough data to spot patterns yet, ${n}. Complete a few more focus sessions and personalized insights will appear here.` });
+        return out;
+    }
+    const peak = c.hours.indexOf(Math.max(...c.hours));
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const bestDay = c.weekdays.indexOf(Math.max(...c.weekdays));
+    out.push({ icon: 'ph-clock', color: 'text-amber-400', title: 'Peak focus hour', text: `You do your best work around ${fmtHr(peak)}, ${n}. Protect that slot for deep work.` });
+    out.push({ icon: 'ph-calendar-check', color: 'text-blue-400', title: 'Strongest day', text: `${names[bestDay]} is your most productive day with ${fmtMin(c.weekdays[bestDay])} logged overall.` });
+    const lastWeek = c.rangeMins(c.lastWeekStart, addDays(c.weekStart, -1));
+    if (lastWeek > 0) {
+        const diff = Math.round(((c.weekFocusMins - lastWeek) / lastWeek) * 100);
+        out.push({ icon: diff >= 0 ? 'ph-trend-up' : 'ph-trend-down', color: diff >= 0 ? 'text-emerald-400' : 'text-red-400', title: 'Week over week', text: diff >= 0 ? `Nice, ${n} — you're up ${diff}% on last week's focus time.` : `You're ${Math.abs(diff)}% below last week so far, ${n}. There's still time to catch up.` });
+    } else {
+        out.push({ icon: 'ph-flame', color: 'text-orange-400', title: 'Current streak', text: `${plural(c.streak, 'day')} in a row. Your longest run is ${plural(c.longestStreak, 'day')}.` });
+    }
+    const type = c.morningMins >= c.nightMins ? ['Early bird', 'ph-sun-horizon', `You log more focus before noon (${fmtMin(c.morningMins)}) than after 8 PM (${fmtMin(c.nightMins)}).`] : ['Night owl', 'ph-moon-stars', `You log more focus after 8 PM (${fmtMin(c.nightMins)}) than before noon (${fmtMin(c.morningMins)}).`];
+    out.push({ icon: type[1], color: 'text-indigo-400', title: type[0], text: type[2] });
+    return out;
+}
+
+function renderInsights() {
+    const root = document.getElementById('insights-root');
+    if (!root) return;
+    destroyInsightCharts();
+    const c = buildCtx();
+    const n = firstNameOf() || 'there';
+    const r = ins.range;
+
+    const done = c.done;
+    const doneIn = (a, b) => done.filter(t => { const d = c.doneDay(t); return d && d >= a && d <= b; }).length;
+    const tasksWeek = doneIn(c.weekStart, c.today);
+    const tasksToday = doneIn(c.today, c.today);
+    const avgSess = c.logs.length ? Math.round(c.totalFocusMins / c.logs.length) : 0;
+
+    const rangeLabel = r === 'week' ? 'last 7 days' : r === 'month' ? 'last 30 days' : 'last 12 months';
+    const highlights = buildInsightHighlights(c, n);
+
+    // recent sessions
+    const recent = [...c.logs].sort((a, b) => b.d - a.d).slice(0, 20);
+
+    root.innerHTML = `
+        <div class="ins-card p-5 sm:p-7 mb-5 relative overflow-hidden" style="background-image: radial-gradient(120% 140% at 0% 0%, rgba(255,87,87,.10), transparent 55%);">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <div class="text-xs font-medium text-gem-muted uppercase tracking-wider">Insights</div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-medium text-white mt-1 tracking-tight">${esc(n)}, here's your productivity picture</h2>
+                    <p class="text-sm text-gem-muted mt-1.5">Charts below show your ${rangeLabel}. Totals and records cover all your data.</p>
+                </div>
+                ${insSeg('range', [['week', 'Week'], ['month', 'Month'], ['year', 'Year']], r, 'app.setInsightRange(this.dataset.seg.split(\':\')[1])')}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-${Math.min(highlights.length, 4)} gap-3 mb-6">
+            ${highlights.map(h => `
+                <div class="ins-card p-4 flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gem-bg/70 flex items-center justify-center shrink-0"><i class="ph ${h.icon} text-xl ${h.color}"></i></div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">${esc(h.title)}</div>
+                        <div class="text-xs text-gem-muted mt-1 leading-relaxed">${esc(h.text)}</div>
+                    </div>
+                </div>`).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
+            <div class="ins-card p-5 lg:col-span-3">
+                <div class="flex items-center gap-2 mb-3"><i class="ph ph-timer text-coral-soft text-lg"></i><h3 class="font-display text-base font-medium text-white">Focus</h3></div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    ${insKpi('Total focus', fmtMin(c.totalFocusMins), 'All time', 'text-coral-soft')}
+                    ${insKpi('This week', fmtMin(c.weekFocusMins), 'Since Monday', 'text-coral-soft')}
+                    ${insKpi('Today', fmtMin(c.todayFocusMins), 'Logged so far', 'text-coral-soft')}
+                    ${insKpi('Avg session', `${avgSess}m`, 'Per completed pomo')}
+                    ${insKpi('Morning focus', fmtMin(c.morningMins), 'Before 12 PM', 'text-amber-400')}
+                    ${insKpi('Night focus', fmtMin(c.nightMins), 'After 8 PM', 'text-indigo-400')}
+                </div>
+            </div>
+            <div class="ins-card p-5 lg:col-span-2">
+                <div class="flex items-center gap-2 mb-3"><i class="ph ph-check-circle text-emerald-400 text-lg"></i><h3 class="font-display text-base font-medium text-white">Tasks</h3></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    ${insKpi('Completed', String(done.length), 'All time', 'text-blue-400')}
+                    ${insKpi('This week', String(tasksWeek), 'Done since Monday', 'text-blue-400')}
+                    ${insKpi('Today', String(tasksToday), 'Done today', 'text-blue-400')}
+                    <div class="bg-gem-bg/60 border border-gem-border/50 rounded-2xl p-4 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[11px] font-medium text-gem-muted uppercase tracking-wider">Completion</div>
+                            <div class="text-[11px] text-gem-faint mt-1 leading-snug">Done vs all</div>
+                        </div>
+                        ${insRing(c.completionRate)}
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+                    ${insKpi('Streak', plural(c.streak, 'day'), `Longest: ${c.longestStreak}`, 'text-purple-400', 'ph-flame')}
+                    ${insKpi('Projects', String(c.projectNames.size), 'Active workflows', 'text-white', 'ph-folder')}
+                </div>
+            </div>
+        </div>
+
+        <div class="ins-card p-5 sm:p-6 mb-4">
+            <h3 class="font-display text-base font-medium text-white">Today's timeline</h3>
+            <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Focus minutes per hour today — see when your flow state kicks in.</p>
+            <div class="h-48 w-full relative"><canvas id="ins-today"></canvas></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            ${insChartCard('focus', 'Focus trend', 'Total focus hours across the selected range. Spot consistency and long-term habits.', 'ins-focus')}
+            ${insChartCard('task', 'Task completion', 'Tasks marked done. Compare with focus time to gauge execution efficiency.', 'ins-task')}
+            ${insChartCard('hourly', 'Hourly productivity', 'Focus minutes by hour of day — your biological prime time for deep work.', 'ins-hourly')}
+            ${insChartCard('weekday', 'Weekly performance', 'Focus distribution across weekdays — which days you are strongest.', 'ins-weekday')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+            <div class="ins-card p-5 sm:p-6 flex flex-col">
+                <h3 class="font-display text-base font-medium text-white">Project distribution</h3>
+                <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Where your focus time is being invested.</p>
+                <div class="h-44 w-full relative"><canvas id="ins-project"></canvas></div>
+                <div id="ins-project-list" class="mt-4 space-y-2 max-h-40 overflow-y-auto"></div>
+            </div>
+            <div class="ins-card p-5 sm:p-6 flex flex-col">
+                <h3 class="font-display text-base font-medium text-white">Task priorities</h3>
+                <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Completed tasks by urgency — are you focused on high-impact work?</p>
+                <div class="h-44 w-full relative"><canvas id="ins-priority"></canvas></div>
+                <div id="ins-priority-list" class="mt-4 space-y-2"></div>
+            </div>
+            <div class="ins-card p-5 sm:p-6 flex flex-col">
+                <h3 class="font-display text-base font-medium text-white">Top tags</h3>
+                <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">The contexts and categories demanding most of your attention.</p>
+                <div id="ins-tag-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div class="ins-card p-5 sm:p-6 mb-4">
+            <h3 class="font-display text-base font-medium text-white">Pomodoro records</h3>
+            <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Each bar is a completed session across the last 14 days. Hover or long-press a bar for details.</p>
+            <div class="overflow-x-auto pb-2">
+                <div class="min-w-[560px] w-full">
+                    <div class="flex text-[10px] text-gem-faint font-mono mb-2 pl-24">${['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'].map(t => `<span class="flex-1 border-l border-gem-border/60 pl-1">${t}</span>`).join('')}</div>
+                    <div id="ins-pomo-grid" class="space-y-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ins-card overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-gem-border/50 flex items-center justify-between">
+                <h3 class="font-display text-base font-medium text-white">Recent sessions</h3>
+                <span class="text-xs text-gem-faint">Last ${recent.length}</span>
+            </div>
+            <div id="ins-sessions" class="divide-y divide-gem-border/40"></div>
+        </div>
+    `;
+
+    // ---- fill lists ----
+    const pomoGrid = document.getElementById('ins-pomo-grid');
+    for (let i = 0; i < 14; i++) {
+        const ds = addDays(c.today, -i);
+        const rowLogs = c.logs.filter(l => l.day === ds);
+        const row = document.createElement('div');
+        row.className = 'flex items-center h-8 rounded-lg hover:bg-gem-hover/50 transition-colors';
+        const lbl = document.createElement('div');
+        lbl.className = 'w-24 text-[10px] text-gem-muted font-semibold uppercase tracking-wider pl-2 shrink-0';
+        lbl.textContent = i === 0 ? 'Today' : i === 1 ? 'Yesterday' : fmtShortDay(ds);
+        const bars = document.createElement('div');
+        bars.className = 'flex-1 h-full relative bg-gem-bg/70 rounded-lg mx-2 overflow-hidden border border-gem-border/50';
+        for (let j = 1; j < 6; j++) {
+            const g = document.createElement('div');
+            g.className = 'absolute top-0 bottom-0 border-l border-gem-border/60 opacity-40';
+            g.style.left = `${(j * 4 / 24) * 100}%`;
+            bars.appendChild(g);
+        }
+        rowLogs.forEach(l => {
+            const endMin = l.d.getHours() * 60 + l.d.getMinutes();
+            const startMin = Math.max(0, endMin - l.dur);
+            const b = document.createElement('div');
+            b.className = 'absolute top-1.5 bottom-1.5 rounded-sm bg-coral/85 hover:bg-white transition-colors cursor-pointer z-10';
+            b.style.left = `${(startMin / 1440) * 100}%`;
+            b.style.width = `${Math.max((l.dur / 1440) * 100, 0.6)}%`;
+            b.title = `${l.taskTitle || 'Focus session'} · ${fmtClock(l.d)} · ${l.dur}m`;
+            bars.appendChild(b);
+        });
+        row.appendChild(lbl); row.appendChild(bars); pomoGrid.appendChild(row);
+    }
+
+    const sessEl = document.getElementById('ins-sessions');
+    sessEl.innerHTML = recent.length ? recent.map(l => `
+        <div class="px-5 sm:px-6 py-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gem-bg/70 flex items-center justify-center shrink-0"><i class="ph ph-timer text-coral-soft"></i></div>
+            <div class="min-w-0 flex-1">
+                <div class="text-sm font-medium text-white truncate">${esc(l.taskTitle || 'Focus session')}</div>
+                <div class="text-[11px] text-gem-muted mt-0.5">${esc(fmtShortDay(l.day))} · ${esc(fmtClock(l.d))} · <span class="px-1.5 py-0.5 rounded-full bg-gem-bg/70 border border-gem-border/50">${esc(l.project || 'Inbox')}</span></div>
+            </div>
+            <div class="text-sm font-mono text-coral-soft shrink-0">${l.dur}m</div>
+        </div>`).join('') : `<div class="px-6 py-8 text-sm text-gem-muted italic text-center">No sessions logged yet.</div>`;
+
+    // project distribution
+    const pm = {};
+    c.logs.forEach(l => { const p = l.project || 'Inbox'; pm[p] = (pm[p] || 0) + l.dur; });
+    const sp = Object.entries(pm).sort((a, b) => b[1] - a[1]);
+    const spTotal = sp.reduce((a, x) => a + x[1], 0);
+    document.getElementById('ins-project-list').innerHTML = sp.length ? sp.map((x, i) => `
+        <div class="flex items-center justify-between gap-3 text-xs">
+            <span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${INS_COLORS[i % INS_COLORS.length]}"></span><span class="text-gem-text truncate">${esc(x[0])}</span></span>
+            <span class="text-gem-muted shrink-0">${fmtMin(x[1])} · ${pct(x[1], spTotal)}%</span>
+        </div>`).join('') : `<p class="text-xs text-gem-muted italic">No focus data yet.</p>`;
+
+    // priorities
+    const pri = { high: 0, med: 0, low: 0, none: 0 };
+    done.forEach(t => { const k = t.priority in pri ? t.priority : 'none'; pri[k]++; });
+    const priData = [['High', pri.high, '#ef4444'], ['Medium', pri.med, '#eab308'], ['Low', pri.low, '#3b82f6'], ['None', pri.none, '#6b7280']];
+    document.getElementById('ins-priority-list').innerHTML = priData.map(p => `
+        <div class="flex items-center justify-between text-xs">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${p[2]}"></span><span class="text-gem-text">${p[0]}</span></span>
+            <span class="text-gem-muted">${plural(p[1], 'task')}</span>
+        </div>`).join('');
+
+    // tags
+    const tc = {};
+    done.forEach(t => (t.tags || []).forEach(g => { tc[g] = (tc[g] || 0) + 1; }));
+    const st = Object.entries(tc).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const tagMax = st.length ? st[0][1] : 1;
+    document.getElementById('ins-tag-list').innerHTML = st.length ? st.map((x, i) => `
+        <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="flex items-center gap-2"><span class="text-gem-faint w-3">${i + 1}</span><span class="px-2 py-0.5 rounded-full bg-gem-bg/70 border border-gem-border/50 text-gem-text">${esc(x[0])}</span></span>
+                <span class="text-gem-muted">${plural(x[1], 'task')}</span>
+            </div>
+            <div class="rank-bar"><span style="width:${Math.max(6, Math.round(x[1] / tagMax * 100))}%"></span></div>
+        </div>`).join('') : `<p class="text-xs text-gem-muted italic">No tag data available yet.</p>`;
+
+    if (typeof Chart === 'undefined') return;
+
+    // ---- series for selected range ----
+    let labels = [], dpFocus = [], dpTask = [];
+    if (r === 'year') {
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(c.now.getFullYear(), c.now.getMonth() - i, 1);
+            const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+            labels.push(d.toLocaleString('en-US', { month: 'short' }));
+            let m = 0; Object.keys(c.minsByDay).forEach(k => { if (k.startsWith(key)) m += c.minsByDay[k]; });
+            dpFocus.push(hrs(m));
+            dpTask.push(done.filter(t => (c.doneDay(t) || '').startsWith(key)).length);
+        }
+    } else {
+        const len = r === 'week' ? 7 : 30;
+        for (let i = len - 1; i >= 0; i--) {
+            const ds = addDays(c.today, -i);
+            labels.push(strToDate(ds).toLocaleDateString('en-US', { weekday: 'short', day: r === 'month' ? 'numeric' : undefined }));
+            dpFocus.push(hrs(c.dayMins(ds)));
+            dpTask.push(done.filter(t => c.doneDay(t) === ds).length);
+        }
+    }
+
+    const axis = { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9aa0a6', font: { size: 11 } }, beginAtZero: true, border: { display: false } };
+    const mk = (id, type, lbls, data, color, unit, name) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isLine = type === 'line';
+        const ctx = el.getContext('2d');
+        let bg = color;
+        if (isLine) { bg = ctx.createLinearGradient(0, 0, 0, 240); bg.addColorStop(0, color + '55'); bg.addColorStop(1, color + '00'); }
+        ins.charts.push(new Chart(ctx, {
+            type,
+            data: { labels: lbls, datasets: [{ label: name, data, backgroundColor: bg, borderColor: color, borderWidth: isLine ? 2 : 0, borderRadius: 6, fill: isLine, tension: 0.4, pointRadius: 0, pointHoverRadius: 5 }] },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => ` ${x.raw} ${unit}` } } },
+                scales: { y: axis, x: { grid: { display: false }, border: { display: false }, ticks: { color: '#9aa0a6', font: { size: 11 }, maxTicksLimit: r === 'month' ? 10 : 24 } } }
+            }
+        }));
+    };
+
+    const todayHours = Array(24).fill(0);
+    c.logs.filter(l => l.day === c.today).forEach(l => { todayHours[l.hour] += l.dur; });
+
+    mk('ins-today', 'line', Array.from({ length: 24 }, (_, i) => `${i}h`), todayHours, '#8b5cf6', 'min', 'Minutes');
+    mk('ins-focus', ins.types.focus, labels, dpFocus, '#ff5757', 'hours', 'Focus hours');
+    mk('ins-task', ins.types.task, labels, dpTask, '#3b82f6', 'tasks', 'Tasks done');
+    mk('ins-hourly', ins.types.hourly, Array.from({ length: 24 }, (_, i) => `${i}`), c.hours, '#10b981', 'min', 'Minutes');
+    mk('ins-weekday', ins.types.weekday, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], c.weekdays, '#f59e0b', 'min', 'Minutes');
+
+    const dOpts = (unit) => ({ responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => { const tot = x.dataset.data.reduce((a, b) => a + b, 0); return ` ${x.label}: ${Math.round(x.raw)}${unit} (${pct(x.raw, tot)}%)`; } } } } });
+    const pj = document.getElementById('ins-project');
+    if (pj) ins.charts.push(new Chart(pj.getContext('2d'), { type: 'doughnut', data: { labels: sp.length ? sp.map(x => x[0]) : ['No data'], datasets: [{ data: sp.length ? sp.map(x => x[1]) : [1], backgroundColor: sp.length ? sp.map((x, i) => INS_COLORS[i % INS_COLORS.length]) : ['#333537'], borderColor: '#1e1f20', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts('m') }));
+    const pr = document.getElementById('ins-priority');
+    const priTotal = priData.reduce((a, p) => a + p[1], 0);
+    if (pr) ins.charts.push(new Chart(pr.getContext('2d'), { type: 'doughnut', data: { labels: priTotal ? priData.map(p => p[0]) : ['No data'], datasets: [{ data: priTotal ? priData.map(p => p[1]) : [1], backgroundColor: priTotal ? priData.map(p => p[2]) : ['#333537'], borderColor: '#1e1f20', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts(' tasks') }));
+}
+
 // ==================== PUBLIC APP CONTROLLER ====================
 const app = {
     toggleDesktopSidebar() { document.getElementById('sidebar').classList.toggle('is-collapsed'); },
@@ -1897,7 +2292,23 @@ const app = {
         }
     },
 
+    setView(v) {
+        ins.view = v;
+        const isIns = v === 'insights';
+        document.getElementById('chat-scroll-area').classList.toggle('hidden', isIns);
+        document.getElementById('composer-wrap').classList.toggle('hidden', isIns);
+        document.getElementById('insights-view').classList.toggle('hidden', !isIns);
+        document.querySelectorAll('[data-view-btn]').forEach(b => b.classList.toggle('is-active', b.dataset.viewBtn === v));
+        if (isIns) { renderInsights(); const sc = document.getElementById('insights-view'); if (sc) sc.scrollTop = 0; }
+        else destroyInsightCharts();
+        this.toggleMobileSidebar(false);
+    },
+
+    setInsightRange(r) { ins.range = r; renderInsights(); },
+    setInsightChartType(key, t) { ins.types[key] = t; renderInsights(); },
+
     startNewChat() {
+        this.setView('chat');
         cancelPendingGeneration();
         state.currentChatId = null;
         state.activeCharts.forEach(c => c.destroy());
@@ -1913,6 +2324,7 @@ const app = {
     loadChat(chatId) {
         const chat = state.chats.find(c => c.id === chatId);
         if (!chat) return;
+        this.setView('chat');
         cancelPendingGeneration();
         state.currentChatId = chat.id;
         state.activeCharts.forEach(c => c.destroy());
@@ -2040,6 +2452,7 @@ const app = {
 
     submitPrompt(text) {
         if (state.isGenerating) return;
+        if (ins.view === 'insights') this.setView('chat');
         state.isGenerating = true;
         updateSendButtonState();
 
