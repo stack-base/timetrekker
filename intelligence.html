@@ -124,11 +124,11 @@
     .sheet-handle { width: 36px; height: 4px; background-color: #4a4d50; border-radius: 9999px; margin: 10px auto 4px; }
 
     /* Seamless header: solid at the very top (matches the Android status bar), fading into the content with a progressive blur */
-    #app-header { background: linear-gradient(to bottom, #131314 0%, rgba(19,19,20,.94) 38%, rgba(19,19,20,.6) 68%, rgba(19,19,20,0) 100%); height: calc(env(safe-area-inset-top, 0px) + 5rem); }
+    #app-header { background: linear-gradient(to bottom, #131314 0%, rgba(19,19,20,.9) 30%, rgba(19,19,20,.45) 62%, rgba(19,19,20,0) 100%); height: calc(env(safe-area-inset-top, 0px) + 4rem); }
     #app-header::before { content: ''; position: absolute; inset: 0; z-index: -1; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); }
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%); }
     #app-header button, #app-header a { pointer-events: auto; }
-    .header-space { padding-top: calc(env(safe-area-inset-top, 0px) + 4.25rem); }
+    .header-space { padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); }
     .view-tab { color: #9aa0a6; transition: background-color .15s, color .15s; }
     .view-tab:hover { color: #e3e3e3; }
     .view-tab.is-active { background: #282a2c; color: #ffffff; }
@@ -294,7 +294,7 @@
 
         <!-- INSIGHTS VIEW -->
         <div id="insights-view" class="header-space hidden flex-1 overflow-y-auto px-4 sm:px-6 pb-16" style="-webkit-overflow-scrolling: touch;">
-            <div id="insights-root" class="max-w-[1080px] mx-auto w-full pt-2"></div>
+            <div id="insights-root" class="max-w-[1920px] mx-auto w-full pt-2"></div>
         </div>
 
         <!-- COMPOSER -->
@@ -594,9 +594,7 @@ function renderUserIdentity() {
 
     const greetingEl = document.getElementById('welcome-greeting');
     if (greetingEl) {
-        const hr = getISTNow().getHours();
-        const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-        greetingEl.textContent = `${greet}, ${firstName}`;
+        greetingEl.textContent = firstName ? `Hello, ${firstName}` : 'Hello';
     }
 }
 
@@ -2314,18 +2312,18 @@ function buildInsightNarrative(c, n) {
 function renderNarrativeCard(c, n) {
     const secs = buildInsightNarrative(c, n);
     return `
-        <div class="ins-card p-5 sm:p-7 mb-6">
-            <div class="flex items-center gap-2.5 mb-1">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="insGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff5757"/><stop offset="100%" stop-color="#ff8a65"/></linearGradient></defs><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#insGrad)"/></svg>
-                <h3 class="font-display text-lg font-medium text-white">Your productivity summary</h3>
+        <div class="ins-card p-4 sm:p-5 mb-5">
+            <div class="flex items-center gap-2 mb-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="insGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff5757"/><stop offset="100%" stop-color="#ff8a65"/></linearGradient></defs><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#insGrad)"/></svg>
+                <h3 class="font-display text-base font-medium text-white">Your productivity summary</h3>
             </div>
-            <p class="text-xs text-gem-faint mb-5">Written from your own TimeTrekker data · updates automatically</p>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
+            <p class="text-[11px] text-gem-faint mb-3.5">Written from your own TimeTrekker data · updates automatically</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-x-7 gap-y-4">
                 ${secs.map(s => `
-                    <div class="${s.list || (s.paras && s.paras.join('').length > 520) ? 'lg:col-span-2' : ''}">
-                        <div class="flex items-center gap-2 mb-2"><i class="ph ${s.icon} text-coral-soft text-lg"></i><h4 class="text-sm font-semibold text-white">${esc(s.title)}</h4></div>
-                        ${s.paras ? s.paras.map(p => `<p class="text-sm text-gem-text/90 leading-relaxed mb-2.5">${p}</p>`).join('') : ''}
-                        ${s.list ? `<ul class="space-y-1.5">${s.list.map(l => `<li class="flex items-start gap-2 text-sm text-gem-text/90 leading-relaxed"><i class="ph ph-arrow-right text-coral-soft mt-1 shrink-0"></i><span>${esc(l)}</span></li>`).join('')}</ul>` : ''}
+                    <div class="${s.list ? 'lg:col-span-2 2xl:col-span-3' : ''}">
+                        <div class="flex items-center gap-1.5 mb-1.5"><i class="ph ${s.icon} text-coral-soft text-base"></i><h4 class="text-[13px] font-semibold text-white">${esc(s.title)}</h4></div>
+                        ${s.paras ? s.paras.map(p => `<p class="text-[13px] text-gem-text/85 leading-relaxed mb-2">${p}</p>`).join('') : ''}
+                        ${s.list ? `<ul class="space-y-1.5">${s.list.map(l => `<li class="flex items-start gap-2 text-[13px] text-gem-text/85 leading-relaxed"><i class="ph ph-arrow-right text-coral-soft mt-1 shrink-0"></i><span>${esc(l)}</span></li>`).join('')}</ul>` : ''}
                     </div>`).join('')}
             </div>
         </div>`;
@@ -2436,7 +2434,7 @@ function renderInsights() {
             <div class="h-48 w-full relative"><canvas id="ins-today"></canvas></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-4 mb-4">
             ${insChartCard('focus', 'Focus trend', 'Total focus hours across the selected range. Spot consistency and long-term habits.', 'ins-focus')}
             ${insChartCard('task', 'Task completion', 'Tasks marked done. Compare with focus time to gauge execution efficiency.', 'ins-task')}
             ${insChartCard('hourly', 'Hourly productivity', 'Focus minutes by hour of day — your biological prime time for deep work.', 'ins-hourly')}
