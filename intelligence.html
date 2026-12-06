@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="TimeTrekker Intelligence - Production AI-style Productivity Analytics & Chat Assistant synced with Firebase Firestore.">
-<meta name="theme-color" content="#121214">
+<meta name="description" content="TimeTrekker Intelligence — Minimalist AI-style productivity assistant powered by your cached TimeTrekker workspace.">
+<meta name="theme-color" content="#131314">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TimeTrekker Intelligence</title>
 <link rel="icon" href="https://stack-base.github.io/media/brand/timetrekker/timetrekker-icon.png" type="image/x-icon">
 <link rel="apple-touch-icon" href="https://stack-base.github.io/media/brand/timetrekker/timetrekker-icon.png">
 
-<!-- Google Fonts: Inter -->
+<!-- Google Fonts: Outfit (Display) & Inter (UI / Prose) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -23,18 +23,25 @@
         darkMode: 'class',
         theme: {
             extend: {
-                fontFamily: { sans: ['Inter', 'sans-serif'] },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                    display: ['Outfit', 'Inter', 'sans-serif']
+                },
                 colors: {
-                    brand: { DEFAULT: '#ff5757', hover: '#e04848', dim: '#4a1a1a' },
-                    dark: {
-                        bg: '#09090b',       /* Zinc 950 */
-                        sidebar: '#121214',  /* Sidebar surface */
-                        card: '#18181b',     /* Zinc 900 */
-                        border: '#27272a',   /* Zinc 800 */
-                        hover: '#27272a'     /* Hover state */
+                    gem: {
+                        bg: '#131314',
+                        surface: '#1e1f20',
+                        hover: '#282a2c',
+                        border: '#333537',
+                        text: '#e3e3e3',
+                        muted: '#9aa0a6',
+                        faint: '#757b82'
                     },
-                    text: { main: '#ffffff', muted: '#a1a1aa', faint: '#71717a' },
-                    priority: { high: '#ef4444', med: '#eab308', low: '#3b82f6', none: '#71717a' }
+                    coral: {
+                        DEFAULT: '#ff5757',
+                        soft: '#ff8a65',
+                        hover: '#e64949'
+                    }
                 }
             }
         }
@@ -46,15 +53,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-    /* Dynamic Viewport Height for iOS Safari & Android Chrome */
+    /* Full Dynamic Viewport Height for iOS Safari & Android Chrome */
     html, body {
         height: 100vh;
         height: 100dvh;
         width: 100%;
         margin: 0;
         padding: 0;
-        background-color: #09090b;
-        color: #ffffff;
+        background-color: #131314;
+        color: #e3e3e3;
         font-family: 'Inter', sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -62,413 +69,353 @@
         overscroll-behavior: none;
     }
 
-    /* Safe Area Utilities */
+    /* Safe Area Padding */
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .pb-safe-composer { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 
-    /* Custom Scrollbars */
+    /* Minimal Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    ::-webkit-scrollbar-thumb { background: #333537; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4d50; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Gemini-Style Brand Gradient Text */
-    .brand-gradient-text {
-        background: linear-gradient(135deg, #ffffff 0%, #ff9494 45%, #ff5757 100%);
+    /* Gemini-Style Coral Gradient Greeting */
+    .coral-gradient-text {
+        background: linear-gradient(90deg, #ff5757 0%, #ff8a65 55%, #ffb49a 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
 
-    /* Animations */
+    /* AI Prose Readability */
+    .ai-prose {
+        line-height: 1.65;
+        color: #e3e3e3;
+    }
+    .ai-prose strong {
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    /* Smooth Animations */
     @keyframes fadeSlideUp {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    @keyframes pulseGlow {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 87, 87, 0.35); }
-        50% { box-shadow: 0 0 18px 3px rgba(255, 87, 87, 0.18); }
-    }
-    .sparkle-glow { animation: pulseGlow 2.8s infinite ease-in-out; }
-
     @keyframes shimmer {
         0% { background-position: -200% 0; }
         100% { background-position: 200% 0; }
     }
-    .thinking-shimmer {
-        background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+    .thinking-bar {
+        background: linear-gradient(90deg, #1e1f20 20%, #303236 50%, #1e1f20 80%);
         background-size: 200% 100%;
-        animation: shimmer 1.4s infinite linear;
+        animation: shimmer 1.35s infinite linear;
+    }
+
+    @keyframes sparkleSpinPulse {
+        0% { transform: rotate(0deg) scale(0.92); filter: drop-shadow(0 0 2px rgba(255, 87, 87, 0.25)); }
+        50% { transform: rotate(180deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 138, 101, 0.55)); }
+        100% { transform: rotate(360deg) scale(0.92); filter: drop-shadow(0 0 2px rgba(255, 87, 87, 0.25)); }
+    }
+    .sparkle-thinking {
+        animation: sparkleSpinPulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* Collapsible Desktop Sidebar Rail */
+    @media (min-width: 1024px) {
+        #sidebar {
+            width: 280px;
+            transition: width 0.25s cubic-bezier(0.2, 0, 0, 1);
+        }
+        #sidebar.is-collapsed {
+            width: 68px;
+        }
+        #sidebar.is-collapsed .sidebar-label,
+        #sidebar.is-collapsed .sidebar-section-full {
+            display: none !important;
+        }
+        #sidebar.is-collapsed .sidebar-icon-btn {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
     }
 
     /* Mobile Bottom Sheet Handle */
     .sheet-handle {
         width: 36px;
         height: 4px;
-        background-color: #3f3f46;
+        background-color: #4a4d50;
         border-radius: 9999px;
         margin: 10px auto 4px;
     }
 </style>
 </head>
-<body class="bg-dark-bg text-text-main selection:bg-brand/30 selection:text-white flex flex-col">
+<body class="bg-gem-bg text-gem-text selection:bg-coral/25 selection:text-white flex flex-col">
 
 <!-- ==================== ORION ADMIN BANNER (Hidden unless ?uid= by ORION_ID) ==================== -->
-<div id="orion-banner" class="hidden h-6 bg-red-600 text-white text-[10px] font-bold uppercase tracking-widest flex items-center justify-center shrink-0 z-[160]">
+<div id="orion-banner" class="hidden h-6 bg-red-600/90 text-white text-[10px] font-semibold uppercase tracking-widest flex items-center justify-center shrink-0 z-[160]">
     <i class="ph-bold ph-eye mr-1.5"></i>
-    <span id="orion-banner-text">Orion Mode</span>
+    <span id="orion-banner-text">Orion View</span>
 </div>
 
 <!-- ==================== TOAST CONTAINER ==================== -->
 <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"></div>
 
-<!-- ==================== AUTH LOADING SCREEN ==================== -->
-<div id="auth-loading-screen" class="fixed inset-0 z-[130] bg-dark-bg flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-16 h-16 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mb-5 sparkle-glow">
-        <i class="ph-fill ph-sparkle text-3xl animate-pulse"></i>
+<!-- ==================== INITIAL AUTH LOADING ==================== -->
+<div id="auth-loading-screen" class="fixed inset-0 z-[130] bg-gem-bg flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-12 h-12 rounded-2xl bg-gem-surface border border-gem-border flex items-center justify-center mb-4">
+        <svg class="w-6 h-6 animate-pulse" viewBox="0 0 24 24" fill="none">
+            <defs>
+                <linearGradient id="loadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff5757"/>
+                    <stop offset="100%" stop-color="#ff8a65"/>
+                </linearGradient>
+            </defs>
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#loadGrad)"/>
+        </svg>
     </div>
-    <h1 class="text-lg font-bold text-white tracking-tight">TimeTrekker Intelligence</h1>
-    <p class="text-xs text-text-muted mt-1.5">Connecting to your Firebase workspace...</p>
-</div>
-
-<!-- ==================== AUTHENTICATION GATE (Signed Out) ==================== -->
-<div id="auth-gate-screen" class="fixed inset-0 z-[125] bg-dark-bg hidden flex-col items-center justify-center p-6 text-center">
-    <div class="w-full max-w-md bg-dark-card border border-dark-border rounded-2xl p-7 shadow-2xl animate-fade-up">
-        <div class="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mx-auto mb-5">
-            <i class="ph-fill ph-mountains text-3xl"></i>
-        </div>
-        <h2 class="text-xl font-bold text-white tracking-tight">Sign in to TimeTrekker Intelligence</h2>
-        <p class="text-sm text-text-muted mt-2 leading-relaxed">
-            Connect your StackBase account to analyze your live tasks, Pomodoro sessions, and productivity trends.
-        </p>
-
-        <div id="auto-redirect-notice" class="hidden mt-4 p-3 rounded-xl bg-brand/10 border border-brand/20 text-xs text-brand flex items-center justify-between gap-2">
-            <span>Redirecting to StackBase login in <strong id="redirect-countdown">2</strong>s...</span>
-            <button onclick="app.cancelAutoRedirect()" class="underline font-semibold hover:text-white">Cancel</button>
-        </div>
-
-        <a href="https://stack-base.github.io/account/login?app=timetrekker-desktop"
-           class="mt-6 w-full min-h-[44px] py-3 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98]">
-            <i class="ph-bold ph-sign-in text-lg"></i>
-            <span>Sign in with StackBase</span>
-        </a>
-        <a href="./application.html" class="mt-3 inline-flex items-center justify-center text-xs text-text-muted hover:text-white transition-colors py-2">
-            Back to TimeTrekker
-        </a>
-    </div>
+    <p class="text-sm font-display font-medium text-gem-muted">TimeTrekker Intelligence</p>
 </div>
 
 <!-- ==================== MAIN APPLICATION SHELL ==================== -->
 <div id="app-shell" class="hidden flex-1 flex min-h-0 w-full relative overflow-hidden">
 
     <!-- Mobile Sidebar Overlay -->
-    <div id="sidebar-overlay" onclick="app.toggleSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+    <div id="sidebar-overlay" onclick="app.toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
-    <!-- ==================== LEFT SIDEBAR ==================== -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-dark-sidebar border-r border-dark-border flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0 pt-safe pb-safe">
-        <!-- Brand & New Chat -->
-        <div class="p-4 flex flex-col gap-3 border-b border-dark-border shrink-0">
+    <!-- ==================== COLLAPSIBLE GEMINI SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[280px] max-w-[85vw] bg-gem-surface flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0 pt-safe pb-safe">
+        <!-- Top Controls: Hamburger + New Chat -->
+        <div class="p-3 flex flex-col gap-3 shrink-0">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="relative w-9 h-9 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand">
-                        <i class="ph-fill ph-mountains text-xl"></i>
-                        <i class="ph-fill ph-sparkle text-[10px] absolute -top-1 -right-1 text-brand bg-dark-sidebar rounded-full p-0.5"></i>
-                    </div>
-                    <div class="leading-tight">
-                        <div class="font-bold text-sm text-white tracking-tight">TimeTrekker</div>
-                        <div class="text-[11px] font-semibold text-brand tracking-wider uppercase">Intelligence</div>
-                    </div>
-                </div>
-                <button onclick="app.toggleSidebar(false)" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-text-muted hover:text-white rounded-xl hover:bg-dark-hover" aria-label="Close sidebar">
-                    <i class="ph-bold ph-x text-xl"></i>
+                <button onclick="app.toggleDesktopSidebar()" title="Collapse menu" class="hidden lg:flex w-11 h-11 rounded-full items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors">
+                    <i class="ph ph-list text-xl"></i>
+                </button>
+                <button onclick="app.toggleMobileSidebar(false)" aria-label="Close menu" class="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors">
+                    <i class="ph ph-x text-xl"></i>
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 gap-2 mt-1">
-                <button onclick="app.startNewChat()" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm transition-all shadow-sm active:scale-[0.98]">
-                    <i class="ph-bold ph-plus text-base"></i>
-                    <span>New Chat</span>
-                </button>
-                <button onclick="app.openQuestionsModal()" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-dark-card hover:bg-dark-hover text-white border border-dark-border font-medium text-xs transition-all">
-                    <i class="ph-fill ph-sparkle text-brand text-base"></i>
-                    <span>Browse All Questions</span>
-                </button>
+            <!-- New Chat Pill -->
+            <button onclick="app.startNewChat()" title="New chat" class="sidebar-icon-btn h-11 px-3.5 rounded-full bg-gem-hover/70 hover:bg-gem-hover text-gem-text flex items-center gap-3 transition-colors">
+                <i class="ph ph-plus text-lg shrink-0 text-gem-muted"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">New chat</span>
+            </button>
+
+            <!-- Prompt Library Button -->
+            <button onclick="app.openQuestionsModal()" title="Prompt Library" class="sidebar-icon-btn h-10 px-3.5 rounded-full hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
+                <i class="ph ph-sparkle text-lg shrink-0 text-coral-soft"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">Prompt Library</span>
+            </button>
+        </div>
+
+        <!-- Middle: Recent Chats -->
+        <div class="sidebar-section-full flex-1 overflow-y-auto px-3 py-2">
+            <div class="flex items-center justify-between px-3 mb-2">
+                <span class="text-xs font-medium text-gem-muted">Recent</span>
+                <button onclick="app.confirmClearChats()" class="text-[11px] text-gem-faint hover:text-gem-text transition-colors px-1.5 py-0.5 rounded">Clear</button>
+            </div>
+            <div id="recent-chats-list" class="space-y-0.5">
+                <div class="text-xs text-gem-faint px-3 py-3">No recent chats</div>
             </div>
         </div>
 
-        <!-- Middle Scrollable Area: Live Snapshot + Recent Chats -->
-        <div class="flex-1 overflow-y-auto p-3.5 space-y-5">
-            <!-- Live Workspace Snapshot -->
-            <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-text-muted">Live Snapshot</span>
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
-                        Synced
-                    </span>
+        <!-- Bottom Footer: Refresh Data + Open TimeTrekker -->
+        <div class="p-3 border-t border-gem-border/50 shrink-0 space-y-1">
+            <button onclick="app.refreshWorkspaceData(true)" title="Refresh workspace data" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors text-left">
+                <i id="sidebar-refresh-icon" class="ph ph-arrows-clockwise text-lg shrink-0"></i>
+                <div class="sidebar-label min-w-0 flex-1 leading-tight">
+                    <div class="text-xs font-medium text-gem-text">Refresh data</div>
+                    <div id="sidebar-cache-age" class="text-[11px] text-gem-faint truncate">Not cached yet</div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
-                        <div class="text-[10px] text-text-muted uppercase font-semibold">Today Tasks</div>
-                        <div id="snap-today-tasks" class="text-sm font-bold text-white mt-0.5">0</div>
-                    </div>
-                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
-                        <div class="text-[10px] text-text-muted uppercase font-semibold">Overdue</div>
-                        <div id="snap-overdue" class="text-sm font-bold text-red-400 mt-0.5">0</div>
-                    </div>
-                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
-                        <div class="text-[10px] text-text-muted uppercase font-semibold">Focus Today</div>
-                        <div id="snap-focus-today" class="text-sm font-bold text-brand mt-0.5">0m</div>
-                    </div>
-                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
-                        <div class="text-[10px] text-text-muted uppercase font-semibold">Streak</div>
-                        <div id="snap-streak" class="text-sm font-bold text-yellow-400 mt-0.5">0 Days</div>
-                    </div>
-                </div>
-            </div>
+            </button>
 
-            <!-- Recent Chats -->
-            <div>
-                <div class="flex items-center justify-between px-1 mb-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-text-faint">Recent Chats</span>
-                    <button onclick="app.confirmClearChats()" class="text-[11px] text-text-faint hover:text-red-400 transition-colors px-1.5 py-0.5">Clear</button>
-                </div>
-                <div id="recent-chats-list" class="space-y-1">
-                    <div class="text-xs text-text-faint px-2 py-3 text-center italic">No recent conversations yet.</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Footer: Back to App + User Profile + Sign Out -->
-        <div class="p-3.5 border-t border-dark-border shrink-0 space-y-2 bg-dark-sidebar">
-            <a href="./application.html" class="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white hover:bg-dark-hover transition-colors">
-                <i class="ph-bold ph-arrow-left text-sm"></i>
-                <span>Back to TimeTrekker</span>
+            <a href="./application.html" title="Open TimeTrekker" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
+                <i class="ph ph-arrow-square-out text-lg shrink-0"></i>
+                <span class="sidebar-label text-xs font-medium whitespace-nowrap">Open TimeTrekker</span>
             </a>
-
-            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-dark-card border border-dark-border/70">
-                <div id="user-avatar" class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand to-red-700 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">U</div>
-                <div class="min-w-0 flex-1">
-                    <div id="user-display-name" class="text-xs font-semibold text-white truncate">User</div>
-                    <div id="user-email-display" class="text-[11px] text-text-muted truncate">...</div>
-                </div>
-                <button onclick="app.signOutUser()" title="Sign Out" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors">
-                    <i class="ph-bold ph-sign-out text-base"></i>
-                </button>
-            </div>
         </div>
     </aside>
 
-    <!-- ==================== MAIN CHAT WORKSPACE ==================== -->
-    <main class="flex-1 flex flex-col relative min-w-0 bg-dark-bg h-full">
-        <!-- Top Header -->
-        <header class="pt-safe flex-shrink-0 border-b border-dark-border bg-dark-sidebar/85 backdrop-blur-md z-20">
-            <div class="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6 gap-2">
-                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <button onclick="app.toggleSidebar(true)" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-text-muted hover:text-white rounded-xl hover:bg-dark-hover" aria-label="Open menu">
-                        <i class="ph-bold ph-list text-xl"></i>
+    <!-- ==================== MAIN CANVAS ==================== -->
+    <main class="flex-1 flex flex-col relative min-w-0 bg-gem-bg h-full">
+
+        <!-- Ultra-Clean Gemini Top Bar -->
+        <header class="pt-safe flex-shrink-0 z-20 bg-gem-bg/90 backdrop-blur-md">
+            <div class="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button onclick="app.toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors">
+                        <i class="ph ph-list text-xl"></i>
                     </button>
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-sm sm:text-base font-semibold text-white truncate">TimeTrekker Intelligence</span>
-                        <span class="w-2 h-2 rounded-full bg-green-400 shrink-0" title="Live Firestore Sync Active"></span>
-                    </div>
+                    <button onclick="app.startNewChat()" class="flex items-center gap-2 font-display text-lg font-medium tracking-tight text-gem-text hover:opacity-85 transition-opacity min-w-0 px-1">
+                        <span class="truncate">TimeTrekker <span class="text-gem-muted font-normal">Intelligence</span></span>
+                        <span class="px-1.5 py-0.5 rounded-md border border-gem-border/80 bg-gem-surface text-[10px] font-sans font-semibold tracking-wider uppercase text-gem-muted shrink-0">BETA</span>
+                    </button>
                 </div>
 
-                <!-- Right Header Actions: Live Timer Pill + Prompts Button -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <!-- Live Ticking Pomodoro Pill (Shown when timer.status === 'running') -->
-                    <button id="live-timer-pill" onclick="app.submitPrompt('Check my active Pomodoro timer status')" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-brand/15 border border-brand/35 text-brand text-xs font-mono font-bold animate-pulse">
-                        <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
-                        <span id="live-timer-text">25:00</span>
+                <!-- Right: User Avatar Button + Popover -->
+                <div class="relative shrink-0">
+                    <button id="account-menu-btn" onclick="app.toggleAccountPopover()" aria-label="Account menu" class="w-10 h-10 rounded-full bg-gem-surface hover:ring-2 hover:ring-gem-border flex items-center justify-center text-xs font-semibold text-white overflow-hidden transition-all">
+                        <span id="header-avatar-content">U</span>
                     </button>
 
-                    <button onclick="app.openQuestionsModal()" class="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-card hover:bg-dark-hover text-white border border-dark-border text-xs font-medium transition-all">
-                        <i class="ph-fill ph-sparkle text-brand text-sm"></i>
-                        <span>Prompts</span>
-                    </button>
+                    <!-- Compact Account Popover -->
+                    <div id="account-popover" class="hidden absolute right-0 mt-2 w-72 bg-gem-surface border border-gem-border rounded-2xl shadow-2xl p-4 z-50 animate-fade-up">
+                        <div class="flex items-center gap-3 pb-3 border-b border-gem-border/70">
+                            <div id="popover-avatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-coral to-coral-soft flex items-center justify-center text-sm font-semibold text-white shrink-0 overflow-hidden">U</div>
+                            <div class="min-w-0 flex-1">
+                                <div id="popover-name" class="text-sm font-semibold text-white truncate">User</div>
+                                <div id="popover-email" class="text-xs text-gem-muted truncate">...</div>
+                            </div>
+                        </div>
+                        <div class="py-2.5 text-xs text-gem-muted flex items-center justify-between border-b border-gem-border/70">
+                            <span id="popover-cache-age">Cached just now</span>
+                            <button onclick="app.refreshWorkspaceData(true)" class="text-coral-soft hover:text-coral font-medium flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-gem-hover transition-colors">
+                                <i class="ph ph-arrows-clockwise"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="pt-2 space-y-1">
+                            <a href="./application.html" class="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-medium text-gem-text hover:bg-gem-hover flex items-center gap-2.5 transition-colors">
+                                <i class="ph ph-mountains text-base text-gem-muted"></i> Open TimeTrekker
+                            </a>
+                            <button onclick="app.signOutUser()" class="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 flex items-center gap-2.5 transition-colors">
+                                <i class="ph ph-sign-out text-base"></i> Sign out
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <!-- Chat Scrollable Area -->
-        <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-3 sm:px-6 pt-5 pb-36 scroll-smooth">
-            <div class="max-w-4xl mx-auto w-full">
+        <!-- Scrollable Chat & Welcome Container -->
+        <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-40 scroll-smooth" style="-webkit-overflow-scrolling: touch;">
+            <div class="max-w-[780px] mx-auto w-full min-h-full flex flex-col">
 
-                <!-- WELCOME STATE (Empty Chat) -->
-                <div id="welcome-state" class="py-4 sm:py-8 flex flex-col items-center text-center animate-fade-up">
-                    <div class="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mb-4 sparkle-glow">
-                        <i class="ph-fill ph-sparkle text-3xl"></i>
-                    </div>
-                    <h1 id="welcome-greeting" class="text-2xl sm:text-4xl font-bold tracking-tight brand-gradient-text mb-2 px-2">
-                        Good evening!
+                <!-- ==================== WELCOME SCREEN (NEW CHAT STATE) ==================== -->
+                <div id="welcome-state" class="my-auto py-8 sm:py-12 flex flex-col items-start animate-fade-up">
+                    <h1 id="welcome-greeting" class="font-display text-4xl sm:text-5xl font-medium tracking-tight coral-gradient-text leading-tight">
+                        Hello
                     </h1>
-                    <p class="text-xs sm:text-sm text-text-muted max-w-lg mb-6 px-2">
-                        Your real-time productivity assistant synced directly with TimeTrekker. Ask about your tasks, focus trends, or workload.
+                    <p class="font-display text-2xl sm:text-3xl font-normal text-gem-faint mt-1.5 tracking-tight">
+                        How can I help with your focus today?
                     </p>
 
-                    <!-- Live 4-Stat KPI Strip -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-2xl mb-6">
-                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                                <i class="ph-fill ph-sun text-brand"></i> Today's Tasks
-                            </div>
-                            <div id="kpi-today-tasks" class="text-lg sm:text-xl font-bold text-white">0</div>
-                        </div>
-                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                                <i class="ph-fill ph-warning-circle text-red-400"></i> Overdue
-                            </div>
-                            <div id="kpi-overdue" class="text-lg sm:text-xl font-bold text-white">0</div>
-                        </div>
-                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                                <i class="ph-fill ph-timer text-blue-400"></i> Focus Today
-                            </div>
-                            <div id="kpi-today-focus" class="text-lg sm:text-xl font-bold text-white">0m</div>
-                        </div>
-                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                                <i class="ph-fill ph-flame text-yellow-500"></i> Active Streak
-                            </div>
-                            <div id="kpi-streak" class="text-lg sm:text-xl font-bold text-white">0 Days</div>
-                        </div>
-                    </div>
-
-                    <!-- 4 Clickable Starter Prompt Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-2xl text-left mb-5">
-                        <button onclick="app.submitPrompt('Give me my complete Daily Brief')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0">
-                                <i class="ph-fill ph-sun text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="text-sm font-semibold text-white">Complete Daily Brief</div>
-                                <div class="text-xs text-text-muted mt-0.5">Today's tasks, overdue items & focus plan</div>
-                            </div>
+                    <!-- 4 Minimal Quick-Starter Chips -->
+                    <div class="flex flex-wrap gap-2.5 mt-8 w-full">
+                        <button onclick="app.submitPrompt('Give me my complete Daily Brief')" class="min-h-[44px] px-4 py-2.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-sm text-gem-text flex items-center gap-2 transition-colors">
+                            <i class="ph ph-sun text-coral-soft text-base"></i>
+                            <span>Daily Brief</span>
                         </button>
-
-                        <button onclick="app.submitPrompt('What are my peak productivity hours?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
-                                <i class="ph-fill ph-chart-bar text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="text-sm font-semibold text-white">Peak Productivity Hours</div>
-                                <div class="text-xs text-text-muted mt-0.5">24-hour focus chart & prime work window</div>
-                            </div>
+                        <button onclick="app.submitPrompt('Show my 7-day focus trend chart')" class="min-h-[44px] px-4 py-2.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-sm text-gem-text flex items-center gap-2 transition-colors">
+                            <i class="ph ph-chart-bar text-blue-400 text-base"></i>
+                            <span>Focus Trend</span>
                         </button>
-
-                        <button onclick="app.submitPrompt('What should I work on right now?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center justify-center shrink-0">
-                                <i class="ph-fill ph-lightning text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="text-sm font-semibold text-white">What should I work on right now?</div>
-                                <div class="text-xs text-text-muted mt-0.5">Smart priority ranking of your active queue</div>
-                            </div>
+                        <button onclick="app.submitPrompt('Which overdue tasks need my attention?')" class="min-h-[44px] px-4 py-2.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-sm text-gem-text flex items-center gap-2 transition-colors">
+                            <i class="ph ph-warning-circle text-red-400 text-base"></i>
+                            <span>Overdue Tasks</span>
                         </button>
-
-                        <button onclick="app.submitPrompt('Break down my focus time by project')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
-                                <i class="ph-fill ph-chart-donut text-lg"></i>
-                            </div>
-                            <div>
-                                <div class="text-sm font-semibold text-white">Focus Time by Project</div>
-                                <div class="text-xs text-text-muted mt-0.5">Doughnut breakdown across your projects</div>
-                            </div>
+                        <button onclick="app.submitPrompt('What are my peak productivity hours?')" class="min-h-[44px] px-4 py-2.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-sm text-gem-text flex items-center gap-2 transition-colors">
+                            <i class="ph ph-clock text-amber-400 text-base"></i>
+                            <span>Peak Hours</span>
                         </button>
                     </div>
 
-                    <button onclick="app.openQuestionsModal()" class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/50 text-xs sm:text-sm font-semibold text-white transition-all shadow-sm">
-                        <i class="ph-fill ph-sparkle text-brand"></i>
-                        <span>Browse All Questions</span>
+                    <!-- Browse All Questions Pill -->
+                    <button onclick="app.openQuestionsModal()" class="mt-4 min-h-[40px] px-4 py-2 rounded-full text-xs font-medium text-gem-muted hover:text-gem-text hover:bg-gem-surface flex items-center gap-2 transition-colors">
+                        <i class="ph ph-sparkle text-coral-soft"></i>
+                        <span>Browse all questions</span>
+                        <i class="ph ph-arrow-right text-xs"></i>
                     </button>
                 </div>
 
-                <!-- CHAT MESSAGES STREAM -->
-                <div id="chat-messages" class="space-y-6 hidden"></div>
+                <!-- ==================== CHAT MESSAGES STREAM ==================== -->
+                <div id="chat-messages" class="hidden space-y-8 pt-4 pb-6"></div>
             </div>
         </div>
 
-        <!-- ==================== BOTTOM FLOATING COMPOSER ==================== -->
-        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-dark-bg via-dark-bg/95 to-transparent pt-5 px-3 sm:px-6 pb-safe-composer z-20">
-            <div class="max-w-4xl mx-auto">
-                <!-- Slash Command Autocomplete Popover -->
-                <div id="composer-hints" class="hidden mb-2 bg-dark-card border border-dark-border rounded-xl p-1.5 shadow-2xl max-h-56 overflow-y-auto"></div>
+        <!-- ==================== FLOATING GEMINI PILL COMPOSER ==================== -->
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gem-bg via-gem-bg/95 to-transparent pt-6 px-3 sm:px-6 pb-safe-composer z-20">
+            <div class="max-w-[780px] mx-auto">
+                <!-- Slash-Command Autocomplete Popover -->
+                <div id="composer-hints" class="hidden mb-2.5 bg-gem-surface border border-gem-border rounded-2xl p-1.5 shadow-2xl max-h-60 overflow-y-auto"></div>
 
-                <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-dark-card border border-dark-border focus-within:border-brand/60 rounded-2xl p-2 shadow-2xl transition-colors">
-                    <button type="button" onclick="app.openQuestionsModal()" title="Prompt Library" class="min-w-[44px] min-h-[44px] rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border flex items-center justify-center text-brand shrink-0 transition-colors">
-                        <i class="ph-fill ph-sparkle text-lg"></i>
+                <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-gem-surface border border-transparent focus-within:border-gem-border rounded-[28px] px-2.5 py-2 shadow-lg transition-colors">
+                    <button type="button" onclick="app.openQuestionsModal()" title="Prompt Library" aria-label="Open Prompt Library" class="w-11 h-11 rounded-full hover:bg-gem-hover flex items-center justify-center text-gem-muted hover:text-gem-text shrink-0 transition-colors">
+                        <i class="ph ph-plus text-xl"></i>
                     </button>
-                    <textarea id="chat-input" rows="1" placeholder="Ask TimeTrekker Intelligence... (type / for prompts)"
-                        class="flex-1 bg-transparent text-base md:text-sm text-white placeholder-text-faint outline-none px-1.5 py-2.5 resize-none max-h-32 leading-snug min-w-0"></textarea>
-                    <button type="submit" id="send-btn" class="min-w-[44px] min-h-[44px] rounded-xl bg-brand hover:bg-brand-hover text-white flex items-center justify-center shrink-0 transition-all active:scale-95 shadow-md" aria-label="Send message">
-                        <i class="ph-bold ph-paper-plane-right text-lg"></i>
+
+                    <textarea id="chat-input" rows="1" placeholder="Ask TimeTrekker Intelligence"
+                        class="flex-1 bg-transparent text-base md:text-[15px] text-gem-text placeholder-gem-muted outline-none px-1 py-2.5 resize-none max-h-36 leading-snug min-w-0"></textarea>
+
+                    <button type="submit" id="send-btn" aria-label="Send message" class="w-11 h-11 rounded-full bg-gem-hover text-gem-faint flex items-center justify-center shrink-0 transition-all">
+                        <i id="send-btn-icon" class="ph-fill ph-paper-plane-right text-lg"></i>
                     </button>
                 </form>
+
+                <p class="text-[11px] leading-snug text-gem-faint text-center mt-2.5 px-2 select-none">
+                    TimeTrekker Intelligence is an experimental AI in Beta and can make mistakes. Please verify important schedules and insights.
+                </p>
             </div>
         </div>
     </main>
 </div>
 
-<!-- ==================== PREDEFINED QUESTIONS MODAL (Bottom Sheet on Mobile, Centered on Desktop) ==================== -->
-<div id="questions-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[120] hidden flex items-end md:items-center justify-center md:p-6 opacity-0 transition-opacity duration-200">
-    <div id="questions-panel" class="bg-dark-card border-t md:border border-dark-border w-full md:max-w-3xl max-h-[88dvh] md:max-h-[85vh] rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-250 pb-safe">
+<!-- ==================== PREDEFINED QUESTIONS MODAL ("PROMPT LIBRARY") ==================== -->
+<div id="questions-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-[120] hidden flex items-end md:items-center justify-center md:p-6 opacity-0 transition-opacity duration-200">
+    <div id="questions-panel" class="bg-gem-surface border-t md:border border-gem-border w-full md:max-w-2xl max-h-[88dvh] md:max-h-[82vh] rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-250 pb-safe">
         <!-- Mobile Drag Handle -->
         <div class="md:hidden shrink-0"><div class="sheet-handle"></div></div>
 
         <!-- Modal Header -->
-        <div class="px-5 py-3.5 border-b border-dark-border flex items-center justify-between bg-dark-sidebar shrink-0">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center">
-                    <i class="ph-fill ph-sparkle text-lg"></i>
-                </div>
-                <div>
-                    <h2 class="text-base font-bold text-white">Prompt Library</h2>
-                    <p class="text-xs text-text-muted">Tap any question to analyze your live TimeTrekker data</p>
-                </div>
+        <div class="px-5 py-4 border-b border-gem-border/70 flex items-center justify-between shrink-0">
+            <div>
+                <h2 class="font-display text-lg font-medium text-white">Prompt Library</h2>
+                <p class="text-xs text-gem-muted">Select any question to analyze your workspace</p>
             </div>
-            <button onclick="app.closeQuestionsModal()" class="min-w-[44px] min-h-[44px] rounded-xl text-text-muted hover:text-white hover:bg-dark-hover flex items-center justify-center transition-colors">
-                <i class="ph-bold ph-x text-lg"></i>
+            <button onclick="app.closeQuestionsModal()" aria-label="Close Prompt Library" class="w-11 h-11 rounded-full text-gem-muted hover:text-white hover:bg-gem-hover flex items-center justify-center transition-colors">
+                <i class="ph ph-x text-xl"></i>
             </button>
         </div>
 
-        <!-- Search & Category Pills -->
-        <div class="p-4 border-b border-dark-border bg-dark-bg/60 space-y-3 shrink-0">
+        <!-- Search & Category Filter Pills -->
+        <div class="p-4 border-b border-gem-border/60 space-y-3 shrink-0">
             <div class="relative">
-                <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-text-faint"></i>
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gem-muted text-base"></i>
                 <input type="text" id="question-search" oninput="app.renderQuestionsList()" placeholder="Search questions..."
-                    class="w-full bg-dark-card border border-dark-border focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-base md:text-sm text-white placeholder-text-faint outline-none transition-colors">
+                    class="w-full bg-gem-bg border border-gem-border/80 focus:border-gem-muted rounded-full pl-10 pr-4 py-2.5 text-base md:text-sm text-gem-text placeholder-gem-faint outline-none transition-colors">
             </div>
-            <div id="question-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="question-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
 
         <!-- Questions List -->
-        <div id="questions-list-container" class="flex-1 overflow-y-auto p-4 space-y-2 bg-dark-bg"></div>
+        <div id="questions-list-container" class="flex-1 overflow-y-auto p-4 space-y-1.5 bg-gem-bg/60"></div>
     </div>
 </div>
 
 <!-- ==================== CUSTOM CONFIRM MODAL (No window.confirm) ==================== -->
-<div id="confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[140] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
-    <div class="bg-dark-card border border-dark-border w-full max-w-sm rounded-2xl p-6 shadow-2xl">
-        <h3 id="confirm-title" class="text-base font-bold text-white mb-2">Confirm Action</h3>
-        <p id="confirm-desc" class="text-sm text-text-muted mb-6">Are you sure?</p>
-        <div class="flex justify-end gap-2.5">
-            <button onclick="app.closeConfirmModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-dark-bg border border-dark-border text-text-muted hover:text-white text-xs font-medium">Cancel</button>
-            <button id="confirm-action-btn" class="min-h-[44px] px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Confirm</button>
+<div id="confirm-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-[140] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+    <div class="bg-gem-surface border border-gem-border w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+        <h3 id="confirm-title" class="font-display text-lg font-medium text-white mb-2">Clear chat history?</h3>
+        <p id="confirm-desc" class="text-sm text-gem-muted mb-6">This will remove all saved conversations on this device.</p>
+        <div class="flex justify-end gap-2">
+            <button onclick="app.closeConfirmModal()" class="min-h-[44px] px-4 py-2 rounded-full hover:bg-gem-hover text-gem-muted hover:text-white text-sm font-medium transition-colors">Cancel</button>
+            <button id="confirm-action-btn" class="min-h-[44px] px-5 py-2 rounded-full bg-coral hover:bg-coral-hover text-white text-sm font-medium transition-colors">Clear</button>
         </div>
     </div>
 </div>
 
-<!-- ==================== PRODUCTION APPLICATION LOGIC ==================== -->
+<!-- ==================== CACHE-FIRST PRODUCTION LOGIC ==================== -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy, limit, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { getFirestore, collection, doc, getDoc, getDocs, updateDoc, query, orderBy, limit, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-// ==================== EXACT PRODUCTION FIREBASE CONFIG ====================
+// ==================== PRODUCTION FIREBASE CONFIGURATION ====================
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDkKhb8m0znWyC2amv6uGpA8KmbkuW-j1U",
     authDomain: "timetrekker-app.firebaseapp.com",
@@ -481,6 +428,7 @@ const FIREBASE_CONFIG = {
 
 const APP_ID = 'timetrekker-v1';
 const ORION_ID = "oxnHr84lGgOkLQuxSouJaXJDx1I3";
+const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes local cache
 
 const fb = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fb);
@@ -493,19 +441,29 @@ try {
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const VIEW_AS_UID = URL_PARAMS.get('uid');
 
-// Chart.js Dark Defaults
+// ==================== CHART.JS DEFAULTS ====================
 if (typeof Chart !== 'undefined') {
-    Chart.defaults.color = '#a1a1aa';
+    Chart.defaults.color = '#9aa0a6';
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.font.size = 12;
+    if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(19, 19, 20, 0.96)';
+        Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
+        Chart.defaults.plugins.tooltip.bodyColor = '#e3e3e3';
+        Chart.defaults.plugins.tooltip.borderColor = '#333537';
+        Chart.defaults.plugins.tooltip.borderWidth = 1;
+        Chart.defaults.plugins.tooltip.padding = 10;
+    }
 }
 
-// ==================== IST TIMEZONE HELPERS (Exact Match to script_desktop.js) ====================
+// ==================== IST DATE & FORMATTING HELPERS ====================
+const getISTNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+
 const parseDate = (val) => {
     if (!val) return null;
     let d;
     if (typeof val === 'number') d = new Date(val);
-    else if (val.seconds !== undefined) d = new Date(val.seconds * 1000);
+    else if (val && val.seconds !== undefined) d = new Date(val.seconds * 1000);
     else if (typeof val === 'string') d = new Date(val);
     else if (val instanceof Date) d = val;
     else return null;
@@ -513,20 +471,10 @@ const parseDate = (val) => {
     return new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
 };
 
-const getISTNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-
 const getDayStr = (dParam) => {
     const d = dParam ? parseDate(dParam) : getISTNow();
     if (!d) return '';
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-};
-
-const formatDuration = (minutes) => {
-    const mins = Math.round(minutes || 0);
-    if (mins < 60) return `${mins}m`;
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
 const esc = (str) => {
@@ -536,241 +484,242 @@ const esc = (str) => {
     return div.innerHTML;
 };
 
+const fmtMin = (mins) => {
+    const m = Math.round(mins || 0);
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h > 0 && rem > 0) return `${h}h ${rem}m`;
+    if (h > 0) return `${h}h`;
+    return `${rem}m`;
+};
+
+const fmtRelativeCacheAge = (ts) => {
+    if (!ts) return 'Not cached yet';
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return 'Cached just now';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `Cached ${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    return `Cached ${diffHr}h ago`;
+};
+
 // ==================== PREDEFINED QUESTIONS CATALOG (23 QUESTIONS) ====================
 const QUESTION_CATEGORIES = [
-    { id: 'all', label: 'All', icon: 'ph-squares-four' },
-    { id: 'daily', label: 'Daily Brief', icon: 'ph-sun' },
-    { id: 'focus', label: 'Focus Analytics', icon: 'ph-timer' },
-    { id: 'tasks', label: 'Task Audit', icon: 'ph-check-square' },
-    { id: 'projects', label: 'Projects & Tags', icon: 'ph-folder' },
-    { id: 'coaching', label: 'Smart Coaching', icon: 'ph-sparkle' }
+    { id: 'all', label: 'All' },
+    { id: 'brief', label: 'Daily Brief' },
+    { id: 'focus', label: 'Focus Analytics' },
+    { id: 'tasks', label: 'Task Audit' },
+    { id: 'projects', label: 'Projects & Tags' },
+    { id: 'coaching', label: 'Coaching' }
 ];
 
 const PREDEFINED_QUESTIONS = [
     // Daily Brief
-    { id: 'daily_brief', category: 'daily', text: 'Give me my complete Daily Brief', desc: 'Overview of today\'s tasks, overdue items, focus time & recommendations' },
-    { id: 'due_today', category: 'daily', text: 'What tasks are due today?', desc: 'All active tasks scheduled for today (IST)' },
-    { id: 'overdue', category: 'daily', text: 'Which overdue tasks need my attention?', desc: 'Past-due incomplete tasks' },
-    { id: 'upcoming', category: 'daily', text: 'Preview tomorrow and upcoming tasks', desc: 'Look ahead at tomorrow and future scheduled tasks' },
-    { id: 'timer_status', category: 'daily', text: 'Check my active Pomodoro timer status', desc: 'Live status, remaining time & settings from your timer' },
+    { id: 'daily_brief', category: 'brief', text: 'Give me my complete Daily Brief', desc: 'Today’s workload, overdue alerts, and recommended starting point' },
+    { id: 'today_tasks', category: 'brief', text: 'What tasks are scheduled for today?', desc: 'Active tasks due today with Pomodoro estimates' },
+    { id: 'overdue_tasks', category: 'brief', text: 'Which overdue tasks need my attention?', desc: 'Past-due tasks that are still incomplete' },
+    { id: 'upcoming_tasks', category: 'brief', text: 'Show my upcoming tasks for tomorrow & beyond', desc: 'Chronological view of your upcoming schedule' },
+    { id: 'high_priority', category: 'brief', text: 'Show all high-priority & urgent tasks', desc: 'All active tasks marked High priority' },
+    { id: 'next_task', category: 'brief', text: 'What should I work on next?', desc: 'Smart recommendation based on urgency and due date' },
 
     // Focus Analytics
-    { id: 'trend_7d', category: 'focus', text: 'Show my 7-day focus trend chart', desc: 'Daily focus minutes over the past 7 days' },
-    { id: 'trend_30d', category: 'focus', text: 'Show my 30-day focus trend chart', desc: 'Monthly focus consistency over the last 30 days' },
-    { id: 'peak_hours', category: 'focus', text: 'What are my peak productivity hours?', desc: '24-hour focus bar chart & biological prime time' },
-    { id: 'best_weekday', category: 'focus', text: 'Which day of the week am I most productive?', desc: 'Monday–Sunday focus distribution chart' },
-    { id: 'chronotype', category: 'focus', text: 'Am I a Morning Person or Night Owl?', desc: 'Compare focus logged before 12 PM vs after 8 PM' },
-    { id: 'streak_avg', category: 'focus', text: 'Analyze my focus streak & average session', desc: 'Consecutive focus days & average session duration' },
-    { id: 'today_timeline', category: 'focus', text: 'Show today\'s focus timeline', desc: 'Hour-by-hour breakdown of today\'s logged focus sessions' },
+    { id: 'focus_trend_7d', category: 'focus', text: 'Show my 7-day focus trend chart', desc: 'Daily focus hours over the last 7 days' },
+    { id: 'focus_today', category: 'focus', text: 'How much have I focused today?', desc: 'Today’s logged sessions and total focus duration' },
+    { id: 'peak_hours', category: 'focus', text: 'What are my peak productivity hours?', desc: '24-hour focus distribution chart to find your prime time' },
+    { id: 'weekday_perf', category: 'focus', text: 'Which day of the week am I most productive?', desc: 'Monday through Sunday focus comparison chart' },
+    { id: 'morning_vs_night', category: 'focus', text: 'Am I an Early Bird or a Night Owl?', desc: 'Compare focus logged before 12 PM vs after 8 PM' },
+    { id: 'streak_status', category: 'focus', text: 'What is my current focus streak?', desc: 'Consecutive days with logged Pomodoro sessions' },
+    { id: 'recent_sessions', category: 'focus', text: 'Show my recent focus sessions log', desc: 'Latest completed Pomodoro sessions with timestamps' },
+    { id: 'weekly_scorecard', category: 'focus', text: 'Give me my Weekly Productivity Scorecard', desc: 'Focus hours, completed tasks, and weekly summary' },
 
     // Task Audit
-    { id: 'high_priority', category: 'tasks', text: 'Show all high-priority & urgent tasks', desc: 'Filter all active high-urgency tasks' },
-    { id: 'pomo_accuracy', category: 'tasks', text: 'Audit my Pomodoro estimation accuracy', desc: 'Compare estimated vs completed Pomodoros on finished tasks' },
-    { id: 'completion_rate', category: 'tasks', text: 'What is my task completion rate?', desc: 'Completed vs active tasks ratio' },
-    { id: 'reminders_recurring', category: 'tasks', text: 'List tasks with reminders or recurring schedules', desc: 'Active tasks with repeat rules or timed reminders' },
-    { id: 'recently_completed', category: 'tasks', text: 'Show my recently completed tasks', desc: 'Your latest completed tasks sorted by finish time' },
+    { id: 'completion_rate', category: 'tasks', text: 'What is my task completion rate & efficiency?', desc: 'Completed vs active tasks ratio' },
+    { id: 'priority_breakdown', category: 'tasks', text: 'Show my task priority breakdown chart', desc: 'Visual distribution of High, Medium, Low & None priorities' },
+    { id: 'est_accuracy', category: 'tasks', text: 'Audit my Pomodoro estimation accuracy', desc: 'Compare estimated vs actual Pomodoros on finished tasks' },
+    { id: 'completed_tasks', category: 'tasks', text: 'Show my recently completed tasks', desc: 'Review your finished tasks and wins' },
 
     // Projects & Tags
-    { id: 'project_focus', category: 'projects', text: 'Break down my focus time by project', desc: 'Doughnut chart of focus minutes per project' },
-    { id: 'project_remaining', category: 'projects', text: 'Which projects have the most remaining work?', desc: 'Rank projects by pending tasks & remaining Pomodoros' },
-    { id: 'top_tags', category: 'projects', text: 'What are my top tags?', desc: 'Most frequently used task tags across your workspace' },
+    { id: 'project_breakdown', category: 'projects', text: 'Break down my focus time by project', desc: 'Doughnut chart and ranking of time invested per project' },
+    { id: 'top_tags', category: 'projects', text: 'What are my most used task tags?', desc: 'Top tags across your active and completed tasks' },
+    { id: 'project_tasks', category: 'projects', text: 'List active tasks grouped by project', desc: 'Overview of pending work inside each project' },
 
-    // Smart Coaching
-    { id: 'work_now', category: 'coaching', text: 'What should I work on right now?', desc: 'Smart priority ranking of overdue, urgent & today tasks' },
-    { id: 'burnout_risk', category: 'coaching', text: 'Check my workload & burnout risk today', desc: 'Evaluate today\'s estimated hours & overdue load' },
-    { id: 'quick_wins', category: 'coaching', text: 'Find quick wins I can finish in under 30 mins', desc: 'Active tasks with 30 minutes or less remaining' }
+    // Coaching
+    { id: 'workload_burnout', category: 'coaching', text: 'Check my workload & burnout risk', desc: 'Assess today’s estimated hours and overdue backlog' },
+    { id: 'focus_tips', category: 'coaching', text: 'Give me personalized productivity recommendations', desc: 'Tailored advice based on your real TimeTrekker patterns' }
 ];
 
 // ==================== APPLICATION STATE ====================
 const state = {
     user: null,
     effectiveUid: null,
-    userFirstName: '',
+    profile: { displayName: 'User', email: '', photoURL: null },
     tasks: [],
     logs: [],
     projects: new Set(['Inbox', 'Work', 'Personal', 'Study']),
-    timer: { status: 'idle', mode: 'focus', remaining: 1500, totalDuration: 1500, endTime: null, taskId: null },
-    timerTickInterval: null,
+    cacheTimestamp: null,
     chats: [],
     currentChatId: null,
     selectedCategory: 'all',
     activeCharts: [],
-    slashIndex: 0,
     slashMatches: [],
-    redirectTimer: null,
-    unsubscribers: []
+    slashIndex: 0,
+    isGenerating: false,
+    pendingTimeouts: [],
+    thinkingRowEl: null
 };
 
-// ==================== FIREBASE AUTH & SUBSCRIPTIONS ====================
-onAuthStateChanged(auth, async (u) => {
-    const loadingEl = document.getElementById('auth-loading-screen');
-    const gateEl = document.getElementById('auth-gate-screen');
-    const shellEl = document.getElementById('app-shell');
+// ==================== CACHE & LOCAL CHAT STORAGE ====================
+const getCacheKey = (uid) => `tt_intel_cache_v1_${uid}`;
+const getChatsKey = (uid) => `tt_intel_chats_v1_${uid}`;
 
-    if (!u) {
-        loadingEl.classList.add('hidden');
-        shellEl.classList.add('hidden');
-        gateEl.classList.remove('hidden');
-        gateEl.classList.add('flex');
-
-        // Auto-redirect after 2s when hosted on stack-base.github.io
-        if (window.location.hostname.includes('stack-base.github.io')) {
-            const notice = document.getElementById('auto-redirect-notice');
-            const countdownEl = document.getElementById('redirect-countdown');
-            notice.classList.remove('hidden');
-            let secs = 2;
-            countdownEl.textContent = secs;
-            state.redirectTimer = setInterval(() => {
-                secs--;
-                if (secs <= 0) {
-                    clearInterval(state.redirectTimer);
-                    window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
-                } else {
-                    countdownEl.textContent = secs;
-                }
-            }, 1000);
-        }
-        return;
-    }
-
-    // Authenticated!
-    state.user = u;
-    const isOrionViewing = Boolean(VIEW_AS_UID && u.uid === ORION_ID);
-    state.effectiveUid = isOrionViewing ? VIEW_AS_UID : u.uid;
-
-    if (isOrionViewing) {
-        const banner = document.getElementById('orion-banner');
-        document.getElementById('orion-banner-text').textContent = `Orion : ${VIEW_AS_UID}`;
-        banner.classList.remove('hidden');
-    }
-
-    loadingEl.classList.add('hidden');
-    gateEl.classList.add('hidden');
-    shellEl.classList.remove('hidden');
-
-    // Load local chat history for this user
-    loadChatsFromStorage();
-    renderRecentChats();
-
-    // Fetch User Profile from Firestore
+function loadWorkspaceCache(uid) {
     try {
-        const userSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid));
-        const d = userSnap.exists() ? userSnap.data() : {};
-        const name = d.displayName || d.name || (!isOrionViewing && (u.displayName || (u.email ? u.email.split('@')[0] : 'User'))) || 'User';
-        const email = d.email || (!isOrionViewing ? u.email : VIEW_AS_UID) || '';
-        const pic = d.photoURL || (!isOrionViewing ? u.photoURL : null);
-
-        state.userFirstName = name.split(' ')[0];
-        document.getElementById('user-display-name').textContent = name;
-        document.getElementById('user-email-display').textContent = email;
-
-        const avatarEl = document.getElementById('user-avatar');
-        if (pic) {
-            avatarEl.innerHTML = `<img src="${esc(pic)}" alt="Profile" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${esc(name.charAt(0).toUpperCase())}'">`;
-        } else {
-            avatarEl.textContent = name.charAt(0).toUpperCase();
-        }
+        const raw = localStorage.getItem(getCacheKey(uid));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.timestamp) return null;
+        return parsed;
     } catch (e) {
-        console.warn('Profile fetch error:', e);
+        return null;
     }
+}
 
-    updateGreeting();
-    attachFirestoreListeners(state.effectiveUid);
-});
+function saveWorkspaceCache(uid) {
+    try {
+        const payload = {
+            timestamp: state.cacheTimestamp || Date.now(),
+            profile: state.profile,
+            tasks: state.tasks,
+            logs: state.logs
+        };
+        localStorage.setItem(getCacheKey(uid), JSON.stringify(payload));
+    } catch (e) {
+        console.warn('Cache write failed:', e);
+    }
+}
 
-function attachFirestoreListeners(uid) {
-    state.unsubscribers.forEach(fn => fn());
-    state.unsubscribers = [];
+function loadChatsFromLocal(uid) {
+    try {
+        const raw = localStorage.getItem(getChatsKey(uid));
+        state.chats = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        state.chats = [];
+    }
+    renderRecentChats();
+}
 
-    // 1. Tasks Listener
-    const tasksRef = collection(db, 'artifacts', APP_ID, 'users', uid, 'tasks');
-    state.unsubscribers.push(onSnapshot(tasksRef, (snap) => {
+function saveChatsToLocal() {
+    if (!state.effectiveUid) return;
+    try {
+        localStorage.setItem(getChatsKey(state.effectiveUid), JSON.stringify(state.chats.slice(0, 30)));
+    } catch (e) {}
+}
+
+function rebuildProjectsSet() {
+    const p = new Set(['Inbox', 'Work', 'Personal', 'Study']);
+    state.tasks.forEach(t => { if (t.project) p.add(t.project); });
+    state.logs.forEach(l => { if (l.project) p.add(l.project); });
+    state.projects = p;
+}
+
+function updateCacheAgeUI() {
+    const text = fmtRelativeCacheAge(state.cacheTimestamp);
+    const sideEl = document.getElementById('sidebar-cache-age');
+    const popEl = document.getElementById('popover-cache-age');
+    if (sideEl) sideEl.textContent = text;
+    if (popEl) popEl.textContent = text;
+}
+
+// ==================== ONE-TIME FIRESTORE FETCH (NO LISTENERS) ====================
+async function fetchWorkspaceFromFirebase(uid, isManual = false) {
+    const refreshIcon = document.getElementById('sidebar-refresh-icon');
+    if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+    try {
+        const [profileSnap, tasksSnap, logsSnap] = await Promise.all([
+            getDoc(doc(db, 'artifacts', APP_ID, 'users', uid)),
+            getDocs(collection(db, 'artifacts', APP_ID, 'users', uid, 'tasks')),
+            getDocs(query(collection(db, 'artifacts', APP_ID, 'users', uid, 'monthly_logs'), orderBy('month', 'desc'), limit(12)))
+        ]);
+
+        if (profileSnap.exists()) {
+            const d = profileSnap.data();
+            state.profile = {
+                displayName: d.displayName || d.name || (state.user?.displayName) || (state.user?.email?.split('@')[0]) || 'User',
+                email: d.email || state.user?.email || uid,
+                photoURL: d.photoURL || state.user?.photoURL || null
+            };
+        } else if (state.user) {
+            state.profile = {
+                displayName: state.user.displayName || (state.user.email ? state.user.email.split('@')[0] : 'User'),
+                email: state.user.email || uid,
+                photoURL: state.user.photoURL || null
+            };
+        }
+
         const tasks = [];
-        const projects = new Set(['Inbox', 'Work', 'Personal', 'Study']);
-        snap.forEach(d => {
-            const data = d.data();
-            tasks.push({ id: d.id, ...data });
-            if (data.project && data.project !== 'Inbox') projects.add(data.project);
+        tasksSnap.forEach(docSnap => {
+            tasks.push({ id: docSnap.id, ...docSnap.data() });
         });
         state.tasks = tasks;
-        state.projects = projects;
-        refreshLiveMetricsUI();
-    }, (err) => {
-        console.error('Tasks sync error:', err);
-        showToast('Error syncing tasks from Firestore', 'error');
-    }));
 
-    // 2. Monthly Focus Logs Listener
-    const logsQuery = query(
-        collection(db, 'artifacts', APP_ID, 'users', uid, 'monthly_logs'),
-        orderBy('month', 'desc'),
-        limit(12)
-    );
-    state.unsubscribers.push(onSnapshot(logsQuery, (snap) => {
         let allSessions = [];
-        snap.docs.forEach(docSnap => {
+        logsSnap.forEach(docSnap => {
             const data = docSnap.data();
-            if (data.sessions && Array.isArray(data.sessions)) {
+            if (Array.isArray(data.sessions)) {
                 allSessions = allSessions.concat(data.sessions);
             }
         });
         allSessions.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
         state.logs = allSessions;
-        refreshLiveMetricsUI();
-    }, (err) => console.error('Logs sync error:', err)));
 
-    // 3. Active Timer Listener
-    const timerRef = doc(db, 'artifacts', APP_ID, 'users', uid, 'timer', 'active');
-    state.unsubscribers.push(onSnapshot(timerRef, (snap) => {
-        if (snap.exists()) {
-            const d = snap.data();
-            state.timer = {
-                status: d.status || 'idle',
-                mode: d.mode || 'focus',
-                remaining: d.remaining ?? 1500,
-                totalDuration: d.totalDuration ?? 1500,
-                endTime: d.endTime && d.endTime.toMillis ? d.endTime.toMillis() : null,
-                taskId: d.taskId || null,
-                strictMode: Boolean(d.strictMode),
-                focus: d.focus || 25,
-                short: d.short || 5,
-                long: d.long || 15
-            };
-        } else {
-            state.timer = { status: 'idle', mode: 'focus', remaining: 1500, totalDuration: 1500, endTime: null, taskId: null };
-        }
-        updateLiveTimerPill();
-    }, (err) => console.error('Timer sync error:', err)));
-}
+        state.cacheTimestamp = Date.now();
+        rebuildProjectsSet();
+        saveWorkspaceCache(uid);
+        renderUserIdentity();
+        updateCacheAgeUI();
 
-function updateLiveTimerPill() {
-    const pill = document.getElementById('live-timer-pill');
-    const textEl = document.getElementById('live-timer-text');
-    if (state.timerTickInterval) {
-        clearInterval(state.timerTickInterval);
-        state.timerTickInterval = null;
-    }
-
-    if (state.timer.status === 'running' && state.timer.endTime) {
-        pill.classList.remove('hidden');
-        pill.classList.add('flex');
-        const tick = () => {
-            const secs = Math.max(0, Math.ceil((state.timer.endTime - Date.now()) / 1000));
-            const m = Math.floor(secs / 60);
-            const s = secs % 60;
-            textEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-            if (secs <= 0 && state.timerTickInterval) clearInterval(state.timerTickInterval);
-        };
-        tick();
-        state.timerTickInterval = setInterval(tick, 1000);
-    } else {
-        pill.classList.add('hidden');
-        pill.classList.remove('flex');
+        if (isManual) showToast('Workspace data refreshed', 'success');
+    } catch (err) {
+        console.error('Firestore fetch failed:', err);
+        if (isManual) showToast('Could not refresh data. Using cached copy.', 'error');
+    } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
     }
 }
 
-// ==================== CORE ANALYTICS ENGINE (IST ACCURATE) ====================
-function computeAnalytics() {
+function renderUserIdentity() {
+    const name = state.profile.displayName || 'User';
+    const firstName = name.split(' ')[0];
+    const email = state.profile.email || '';
+    const initial = name.charAt(0).toUpperCase();
+    const avatarHtml = state.profile.photoURL
+        ? `<img src="${esc(state.profile.photoURL)}" alt="${esc(name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${esc(initial)}'">`
+        : esc(initial);
+
+    const headerAv = document.getElementById('header-avatar-content');
+    const popAv = document.getElementById('popover-avatar');
+    const popName = document.getElementById('popover-name');
+    const popEmail = document.getElementById('popover-email');
+    const greetingEl = document.getElementById('welcome-greeting');
+
+    if (headerAv) headerAv.innerHTML = avatarHtml;
+    if (popAv) popAv.innerHTML = avatarHtml;
+    if (popName) popName.textContent = name;
+    if (popEmail) popEmail.textContent = email;
+
+    if (greetingEl) {
+        const hr = getISTNow().getHours();
+        let greet = 'Hello';
+        if (hr < 12) greet = 'Good morning';
+        else if (hr < 17) greet = 'Good afternoon';
+        else greet = 'Good evening';
+        greetingEl.textContent = `${greet}, ${firstName}`;
+    }
+}
+
+// ==================== WORKSPACE ANALYTICS SNAPSHOT ====================
+function computeWorkspaceStats() {
     const now = getISTNow();
     const todayStr = getDayStr(now);
     const tmDate = new Date(now);
@@ -778,11 +727,11 @@ function computeAnalytics() {
     const tomorrowStr = getDayStr(tmDate);
 
     const startOfWeek = new Date(now);
-    const dayOfWeek = startOfWeek.getDay() || 7;
-    if (dayOfWeek !== 1) startOfWeek.setDate(now.getDate() - (dayOfWeek - 1));
+    const wd = startOfWeek.getDay() || 7;
+    if (wd !== 1) startOfWeek.setDate(now.getDate() - (wd - 1));
     startOfWeek.setHours(0, 0, 0, 0);
 
-    const todoTasks = state.tasks.filter(t => t.status !== 'done');
+    const todoTasks = state.tasks.filter(t => t.status === 'todo');
     const doneTasks = state.tasks.filter(t => t.status === 'done');
 
     const todayTasks = todoTasks.filter(t => t.dueDate === todayStr);
@@ -790,7 +739,8 @@ function computeAnalytics() {
     const tomorrowTasks = todoTasks.filter(t => t.dueDate === tomorrowStr);
     const upcomingTasks = todoTasks
         .filter(t => t.dueDate && t.dueDate > todayStr)
-        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+    const highPriorityTasks = todoTasks.filter(t => t.priority === 'high');
 
     const logsToday = state.logs.filter(l => {
         const d = parseDate(l.completedAt);
@@ -801,419 +751,444 @@ function computeAnalytics() {
         return d && d >= startOfWeek;
     });
 
-    const totalFocusMins = state.logs.reduce((a, b) => a + (Number(b.duration) || 25), 0);
-    const weekFocusMins = logsWeek.reduce((a, b) => a + (Number(b.duration) || 25), 0);
-    const todayFocusMins = logsToday.reduce((a, b) => a + (Number(b.duration) || 25), 0);
+    const totalFocusMins = state.logs.reduce((acc, l) => acc + (Number(l.duration) || 25), 0);
+    const todayFocusMins = logsToday.reduce((acc, l) => acc + (Number(l.duration) || 25), 0);
+    const weekFocusMins = logsWeek.reduce((acc, l) => acc + (Number(l.duration) || 25), 0);
 
-    // Hourly & Weekday aggregations
-    const hourlyBuckets = Array(24).fill(0);
-    const todayHourly = Array(24).fill(0);
-    const weekdayBuckets = Array(7).fill(0); // Mon=0 .. Sun=6
-    const projectFocusMap = {};
-    let morningMins = 0;
-    let nightMins = 0;
-
-    state.logs.forEach(l => {
-        const dur = Number(l.duration) || 25;
-        const proj = l.project || 'Inbox';
-        projectFocusMap[proj] = (projectFocusMap[proj] || 0) + dur;
-
-        const d = parseDate(l.completedAt);
-        if (d) {
-            const h = d.getHours();
-            hourlyBuckets[h] += dur;
-            if (h < 12) morningMins += dur;
-            if (h >= 20) nightMins += dur;
-            if (getDayStr(d) === todayStr) todayHourly[h] += dur;
-            const wd = d.getDay();
-            weekdayBuckets[wd === 0 ? 6 : wd - 1] += dur;
-        }
+    const tasksDoneWeek = doneTasks.filter(t => {
+        const d = parseDate(t.completedAt);
+        return d && d >= startOfWeek;
     });
 
-    // Streak calculation (matching script_desktop.js)
+    const todayEstMins = todayTasks.reduce((acc, t) => acc + ((parseInt(t.estimatedPomos) || 1) * (parseInt(t.pomoDuration) || 25)), 0);
+
+    // Streak calculation
     let streak = 0;
     for (let i = 0; i < 365; i++) {
         const d = new Date(now);
         d.setDate(now.getDate() - i);
-        const dStr = getDayStr(d);
-        if (state.logs.some(l => { const ld = parseDate(l.completedAt); return ld && getDayStr(ld) === dStr; })) {
-            streak++;
-        } else if (i > 0) {
-            break;
-        }
+        const ds = getDayStr(d);
+        const hasLog = state.logs.some(l => {
+            const ld = parseDate(l.completedAt);
+            return ld && getDayStr(ld) === ds;
+        });
+        if (hasLog) streak++;
+        else if (i > 0) break;
     }
 
-    const peakHour = hourlyBuckets.indexOf(Math.max(...hourlyBuckets));
-    const peakHourMins = hourlyBuckets[peakHour] || 0;
-    const avgSession = state.logs.length > 0 ? Math.round(totalFocusMins / state.logs.length) : 0;
-    const completionRate = state.tasks.length > 0 ? Math.round((doneTasks.length / state.tasks.length) * 100) : 0;
+    // Hourly & weekday buckets
+    const hours = Array(24).fill(0);
+    const weekdays = Array(7).fill(0); // Mon..Sun
+    let morningMins = 0;
+    let nightMins = 0;
+    state.logs.forEach(l => {
+        const d = parseDate(l.completedAt);
+        if (!d) return;
+        const dur = Number(l.duration) || 25;
+        const h = d.getHours();
+        hours[h] += dur;
+        const dayIdx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+        weekdays[dayIdx] += dur;
+        if (h < 12) morningMins += dur;
+        if (h >= 20) nightMins += dur;
+    });
 
-    // Helper for N-day trend
-    const getNDaysTrend = (numDays) => {
-        const labels = [];
-        const values = [];
-        for (let i = numDays - 1; i >= 0; i--) {
-            const d = new Date(now);
-            d.setDate(now.getDate() - i);
-            const dStr = getDayStr(d);
-            labels.push(d.toLocaleDateString('en-US', numDays <= 7 ? { weekday: 'short' } : { month: 'short', day: 'numeric' }));
-            const dayMins = state.logs
-                .filter(l => { const ld = parseDate(l.completedAt); return ld && getDayStr(ld) === dStr; })
-                .reduce((a, b) => a + (Number(b.duration) || 25), 0);
-            values.push(Math.round(dayMins));
-        }
-        return { labels, values };
-    };
+    const totalTasksCount = todoTasks.length + doneTasks.length;
+    const completionRate = totalTasksCount > 0 ? Math.round((doneTasks.length / totalTasksCount) * 100) : 0;
 
     return {
-        todayStr, tomorrowStr, todoTasks, doneTasks, todayTasks, overdueTasks, tomorrowTasks, upcomingTasks,
-        logsToday, logsWeek, totalFocusMins, weekFocusMins, todayFocusMins,
-        hourlyBuckets, todayHourly, weekdayBuckets, projectFocusMap,
-        morningMins, nightMins, streak, peakHour, peakHourMins, avgSession, completionRate,
-        getNDaysTrend
+        now, todayStr, tomorrowStr,
+        todoTasks, doneTasks, todayTasks, overdueTasks, tomorrowTasks, upcomingTasks, highPriorityTasks,
+        logsToday, logsWeek, totalFocusMins, todayFocusMins, weekFocusMins, tasksDoneWeek, todayEstMins,
+        streak, hours, weekdays, morningMins, nightMins, completionRate
     };
 }
 
-// ==================== RICH RESPONSE BUILDERS ====================
-function getPriorityBadge(priority) {
-    const map = {
-        high: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-red-500/25">High</span>`,
-        med: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-yellow-500/15 text-yellow-400 border border-yellow-500/25">Med</span>`,
-        low: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/15 text-blue-400 border border-blue-500/25">Low</span>`,
-        none: ''
-    };
-    return map[priority] || '';
-}
-
-function renderInteractiveTaskList(tasks, emptyMsg = 'No tasks found.') {
-    if (!tasks || tasks.length === 0) {
-        return `<div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border text-xs text-text-muted italic">${esc(emptyMsg)}</div>`;
-    }
-    return `<div class="space-y-2 mt-2">${tasks.slice(0, 10).map(t => {
-        const compCount = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
-        const est = Number(t.estimatedPomos) || 1;
-        const dur = Number(t.pomoDuration) || 25;
-        const isDone = t.status === 'done';
-        return `
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border/80 hover:border-dark-hover transition-colors">
-            <label class="mt-0.5 cursor-pointer shrink-0">
-                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="app.toggleTaskInFirestore('${esc(t.id)}', this.checked)"
-                    class="w-4 h-4 accent-[#ff5757] rounded cursor-pointer">
-            </label>
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-medium ${isDone ? 'line-through text-text-muted' : 'text-white'}">${esc(t.title)}</span>
-                    ${getPriorityBadge(t.priority)}
-                </div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-text-muted">
-                    <span class="inline-flex items-center gap-1"><i class="ph-fill ph-folder text-brand"></i> ${esc(t.project || 'Inbox')}</span>
-                    ${t.dueDate ? `<span class="inline-flex items-center gap-1"><i class="ph-regular ph-calendar"></i> ${esc(t.dueDate)}</span>` : ''}
-                    <span class="inline-flex items-center gap-1"><i class="ph-regular ph-timer"></i> ${compCount}/${est} pomos (${est * dur}m)</span>
-                    ${t.reminder ? `<span class="inline-flex items-center gap-1 text-blue-400"><i class="ph-bold ph-bell"></i> ${esc(t.reminder)}</span>` : ''}
-                    ${t.repeat && t.repeat !== 'none' ? `<span class="inline-flex items-center gap-1 text-purple-400"><i class="ph-bold ph-arrows-clockwise"></i> ${esc(t.repeat)}</span>` : ''}
-                </div>
-            </div>
-        </div>`;
-    }).join('')}</div>`;
-}
-
+// ==================== UI RENDERING HELPERS FOR CHAT RESPONSES ====================
 function renderKpiGrid(items) {
-    return `<div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 4)} gap-2.5 my-3">
-        ${items.map(i => `
-            <div class="p-3 rounded-xl bg-dark-bg border border-dark-border">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-text-muted">${esc(i.label)}</div>
-                <div class="text-lg font-bold mt-0.5 ${i.color || 'text-white'}">${esc(i.value)}</div>
-            </div>
-        `).join('')}
-    </div>`;
+    return `
+        <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 4)} gap-2.5 my-4">
+            ${items.map(it => `
+                <div class="bg-gem-surface/90 border border-gem-border/60 rounded-2xl p-3.5">
+                    <div class="text-[11px] font-medium text-gem-muted uppercase tracking-wider">${esc(it.label)}</div>
+                    <div class="text-xl font-display font-semibold mt-1 ${it.color || 'text-white'}">${esc(it.value)}</div>
+                    ${it.sub ? `<div class="text-[11px] text-gem-faint mt-0.5">${esc(it.sub)}</div>` : ''}
+                </div>
+            `).join('')}
+        </div>
+    `;
 }
 
-// ==================== INTELLIGENT QUERY ENGINE ====================
-function generateResponse(rawQuery) {
-    const q = rawQuery.trim();
-    const ql = q.toLowerCase();
-    const stats = computeAnalytics();
+function renderInteractiveTaskList(tasks, emptyText = 'No tasks found.') {
+    if (!tasks || tasks.length === 0) {
+        return `<div class="text-sm text-gem-muted italic py-3 px-4 rounded-2xl bg-gem-surface/60 border border-gem-border/40 my-3">${esc(emptyText)}</div>`;
+    }
+    const prioBadge = {
+        high: '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/15 text-red-400">High</span>',
+        med: '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400">Med</span>',
+        low: '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-400">Low</span>'
+    };
 
-    // 1. Dynamic Project Match (e.g., "How much time did I spend on Study?", "Show Work tasks")
-    const matchedProj = Array.from(state.projects).find(p => ql.includes(p.toLowerCase()));
-    if (matchedProj && !ql.includes('by project') && !ql.includes('most remaining work') && !ql.includes('all projects')) {
-        const pTasks = state.tasks.filter(t => (t.project || 'Inbox').toLowerCase() === matchedProj.toLowerCase());
-        const pTodo = pTasks.filter(t => t.status !== 'done');
-        const pDone = pTasks.filter(t => t.status === 'done');
-        const pMins = stats.projectFocusMap[matchedProj] || 0;
-        return {
-            html: `
-                <p>Here is the live breakdown for your <strong>${esc(matchedProj)}</strong> project:</p>
-                ${renderKpiGrid([
-                    { label: 'Active Tasks', value: pTodo.length },
-                    { label: 'Completed', value: pDone.length, color: 'text-green-400' },
-                    { label: 'Focus Logged', value: formatDuration(pMins), color: 'text-brand' }
-                ])}
-                ${renderInteractiveTaskList(pTodo, `No active tasks remaining in ${matchedProj}.`)}
-            `,
-            followUps: ['Break down my focus time by project', 'Which projects have the most remaining work?', 'Give me my complete Daily Brief']
-        };
+    return `
+        <div class="space-y-1.5 my-3">
+            ${tasks.slice(0, 12).map(t => {
+                const done = t.status === 'done';
+                const cP = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
+                const eP = parseInt(t.estimatedPomos) || 1;
+                const dur = parseInt(t.pomoDuration) || 25;
+                return `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-gem-surface/80 hover:bg-gem-surface border border-gem-border/50 transition-colors">
+                        <button type="button" onclick="app.toggleTaskFromChat('${esc(t.id)}', this)" aria-label="Toggle task status"
+                            class="w-6 h-6 rounded-full border-2 ${done ? 'bg-coral border-coral text-white' : 'border-gem-muted hover:border-coral text-transparent'} flex items-center justify-center shrink-0 transition-colors">
+                            <i class="ph-bold ph-check text-xs"></i>
+                        </button>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-medium ${done ? 'line-through text-gem-muted' : 'text-gem-text'} truncate">${esc(t.title)}</div>
+                            <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-gem-muted">
+                                <span class="flex items-center gap-1"><i class="ph ph-folder text-xs"></i> ${esc(t.project || 'Inbox')}</span>
+                                ${t.dueDate ? `<span class="flex items-center gap-1"><i class="ph ph-calendar-blank text-xs"></i> ${esc(t.dueDate)}</span>` : ''}
+                                <span class="flex items-center gap-1"><i class="ph ph-timer text-xs"></i> ${cP}/${eP} (${fmtMin(eP * dur)})</span>
+                            </div>
+                        </div>
+                        ${prioBadge[t.priority] || ''}
+                    </div>
+                `;
+            }).join('')}
+            ${tasks.length > 12 ? `<div class="text-xs text-gem-faint pl-2 pt-1">+ ${tasks.length - 12} more tasks</div>` : ''}
+        </div>
+    `;
+}
+
+// ==================== INTENT MATCHING & RESPONSE GENERATOR ====================
+function matchIntent(rawText) {
+    const q = (rawText || '').trim().toLowerCase();
+
+    // Direct match with predefined questions
+    const exact = PREDEFINED_QUESTIONS.find(item => item.text.toLowerCase() === q);
+    if (exact) return { id: exact.id };
+
+    // Dynamic project query (e.g. "project Work" or "tasks in Study")
+    for (const proj of state.projects) {
+        const pl = proj.toLowerCase();
+        if (q.includes(`project ${pl}`) || q.includes(`in ${pl}`) || q === pl) {
+            return { id: 'specific_project', param: proj };
+        }
     }
 
-    // 2. Dynamic Tag Match (if user asks about a specific tag)
-    const allTags = new Set();
-    state.tasks.forEach(t => { if (Array.isArray(t.tags)) t.tags.forEach(tg => allTags.add(tg)); });
-    const matchedTag = Array.from(allTags).find(tg => tg.length > 2 && ql.includes(tg.toLowerCase()));
-    if (matchedTag && !ql.includes('top tags')) {
-        const tagged = state.tasks.filter(t => Array.isArray(t.tags) && t.tags.some(x => x.toLowerCase() === matchedTag.toLowerCase()));
-        return {
-            html: `<p>Found <strong>${tagged.length}</strong> task(s) tagged with <strong>#${esc(matchedTag)}</strong>:</p>${renderInteractiveTaskList(tagged)}`,
-            followUps: ['What are my top tags?', 'Give me my complete Daily Brief']
-        };
-    }
-
-    // 3. Deterministic Intent Scoring
-    const intents = [
-        { id: 'daily_brief', kw: ['daily brief', 'brief', 'summary', 'overview', 'catch me up'] },
-        { id: 'due_today', kw: ['due today', 'tasks today', 'for today', 'today\'s tasks'] },
-        { id: 'overdue', kw: ['overdue', 'past due', 'late', 'missed', 'needs attention', 'behind'] },
-        { id: 'upcoming', kw: ['upcoming', 'tomorrow', 'next week', 'coming up', 'future'] },
-        { id: 'timer_status', kw: ['timer', 'pomodoro status', 'running', 'active session'] },
-        { id: 'trend_30d', kw: ['30-day', '30 day', 'month trend', 'monthly focus', 'last 30'] },
-        { id: 'trend_7d', kw: ['7-day', '7 day', 'weekly trend', 'focus trend', 'week chart', 'chart'] },
-        { id: 'peak_hours', kw: ['peak', 'best hour', 'hourly', 'prime time', 'productivity hours'] },
-        { id: 'best_weekday', kw: ['day of the week', 'weekday', 'best day', 'most productive day'] },
-        { id: 'chronotype', kw: ['morning person', 'night owl', 'early bird', 'chronotype'] },
-        { id: 'streak_avg', kw: ['streak', 'average session', 'avg session'] },
-        { id: 'today_timeline', kw: ['today\'s focus timeline', 'today timeline', 'timeline'] },
-        { id: 'high_priority', kw: ['high-priority', 'high priority', 'urgent', 'important'] },
-        { id: 'pomo_accuracy', kw: ['estimation accuracy', 'accuracy', 'estimated vs', 'audit my pomodoro'] },
-        { id: 'completion_rate', kw: ['completion rate', 'completion %', 'how many completed'] },
-        { id: 'reminders_recurring', kw: ['reminder', 'recurring', 'repeat'] },
-        { id: 'recently_completed', kw: ['recently completed', 'finished', 'completed tasks'] },
-        { id: 'project_focus', kw: ['focus time by project', 'by project', 'project distribution', 'projects'] },
-        { id: 'project_remaining', kw: ['most remaining work', 'busiest project', 'pending work'] },
-        { id: 'top_tags', kw: ['top tags', 'tags'] },
-        { id: 'work_now', kw: ['work on right now', 'focus on next', 'next task', 'what next', 'do next'] },
-        { id: 'burnout_risk', kw: ['burnout', 'workload', 'overwhelmed', 'too much'] },
-        { id: 'quick_wins', kw: ['quick win', 'under 30', 'short task', 'easy task'] },
-        { id: 'greeting', kw: ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening'] },
-        { id: 'help', kw: ['help', 'what can you do', 'commands'] }
+    // Keyword routing
+    const routes = [
+        { id: 'daily_brief', kw: ['daily brief', 'brief', 'summary', 'my day', 'overview'] },
+        { id: 'overdue_tasks', kw: ['overdue', 'past due', 'missed', 'late', 'leftover'] },
+        { id: 'today_tasks', kw: ['tasks for today', 'due today', 'today task', 'scheduled for today', 'today\'s task'] },
+        { id: 'upcoming_tasks', kw: ['upcoming', 'tomorrow', 'next week', 'future'] },
+        { id: 'high_priority', kw: ['high priority', 'high-priority', 'urgent', 'important'] },
+        { id: 'next_task', kw: ['work on next', 'what next', 'start next', 'recommend a task'] },
+        { id: 'focus_trend_7d', kw: ['7-day', '7 day', 'focus trend', 'trend chart', 'past week focus'] },
+        { id: 'focus_today', kw: ['focused today', 'focus today', 'how much have i focused'] },
+        { id: 'peak_hours', kw: ['peak', 'hourly', 'prime time', 'best hour', 'what time'] },
+        { id: 'weekday_perf', kw: ['day of the week', 'weekday', 'best day', 'weekly performance'] },
+        { id: 'morning_vs_night', kw: ['early bird', 'night owl', 'morning', 'night'] },
+        { id: 'streak_status', kw: ['streak', 'consecutive'] },
+        { id: 'recent_sessions', kw: ['recent focus', 'recent session', 'session log', 'history'] },
+        { id: 'weekly_scorecard', kw: ['scorecard', 'weekly report', 'this week'] },
+        { id: 'project_breakdown', kw: ['by project', 'project distribution', 'project breakdown', 'project chart'] },
+        { id: 'project_tasks', kw: ['grouped by project', 'projects list', 'all projects'] },
+        { id: 'top_tags', kw: ['top tags', 'most used', 'tags'] },
+        { id: 'completion_rate', kw: ['completion rate', 'efficiency', 'completion %'] },
+        { id: 'priority_breakdown', kw: ['priority breakdown', 'priority chart', 'priorities'] },
+        { id: 'est_accuracy', kw: ['estimation accuracy', 'accuracy', 'estimated vs', 'audit my pomodoro'] },
+        { id: 'completed_tasks', kw: ['completed task', 'finished task', 'done task', 'wins'] },
+        { id: 'workload_burnout', kw: ['burnout', 'workload', 'overwhelmed', 'too much'] },
+        { id: 'focus_tips', kw: ['recommend', 'tip', 'advice', 'coach', 'improve'] }
     ];
 
-    let bestIntent = null;
-    let bestScore = 0;
-    for (const item of intents) {
-        let score = 0;
-        for (const k of item.kw) {
-            if (ql.includes(k)) score += k.length;
-        }
-        if (score > bestScore) {
-            bestScore = score;
-            bestIntent = item.id;
-        }
+    for (const r of routes) {
+        if (r.kw.some(k => q.includes(k))) return { id: r.id };
     }
 
-    return executeIntent(bestIntent, stats, q);
+    // Fallback: search tasks by keyword
+    return { id: 'search_fallback', param: rawText.trim() };
 }
 
-function executeIntent(id, s, rawQuery) {
-    switch (id) {
+function generateResponse(rawText) {
+    const intent = matchIntent(rawText);
+    const s = computeWorkspaceStats();
+
+    switch (intent.id) {
         case 'daily_brief': {
-            const estMinsToday = s.todayTasks.reduce((a, t) => {
-                const rem = Math.max(0, (Number(t.estimatedPomos) || 1) - (t.completedSessionIds ? t.completedSessionIds.length : 0));
-                return a + rem * (Number(t.pomoDuration) || 25);
-            }, 0);
+            let tone = 'light and manageable';
+            if (s.todayEstMins > 240) tone = 'demanding';
+            else if (s.todayEstMins > 120) tone = 'steady and balanced';
+
+            const leadTask = s.todayTasks.find(t => t.priority === 'high') || s.todayTasks[0] || s.overdueTasks[0];
+            const leadNote = leadTask
+                ? `Start with <strong>${esc(leadTask.title)}</strong> (${esc(leadTask.project || 'Inbox')}) to build early momentum.`
+                : `Your schedule is clear right now—great time to plan ahead or review your backlog.`;
+
             return {
                 html: `
-                    <p>Here is your live <strong>Daily Brief</strong> for <strong>${s.todayStr}</strong>:</p>
+                    <p>You have a <strong>${tone}</strong> day ahead. ${leadNote}</p>
                     ${renderKpiGrid([
-                        { label: 'Focus Today', value: formatDuration(s.todayFocusMins), color: 'text-brand' },
-                        { label: 'Due Today', value: s.todayTasks.length },
-                        { label: 'Overdue', value: s.overdueTasks.length, color: s.overdueTasks.length > 0 ? 'text-red-400' : 'text-green-400' },
-                        { label: 'Est. Remaining', value: formatDuration(estMinsToday), color: 'text-blue-400' }
+                        { label: 'Due Today', value: s.todayTasks.length, sub: fmtMin(s.todayEstMins) + ' est.' },
+                        { label: 'Overdue', value: s.overdueTasks.length, color: s.overdueTasks.length ? 'text-red-400' : 'text-emerald-400' },
+                        { label: 'Focused Today', value: fmtMin(s.todayFocusMins), color: 'text-coral-soft' },
+                        { label: 'Streak', value: `${s.streak}d`, color: 'text-amber-400' }
                     ])}
-                    <div class="text-xs font-bold uppercase tracking-wider text-text-muted mt-4 mb-1">Today's Tasks</div>
-                    ${renderInteractiveTaskList(s.todayTasks, 'No active tasks scheduled for today.')}
-                    ${s.overdueTasks.length > 0 ? `<div class="text-xs font-bold uppercase tracking-wider text-red-400 mt-4 mb-1">Needs Attention (Overdue)</div>${renderInteractiveTaskList(s.overdueTasks)}` : ''}
+                    ${s.todayTasks.length ? `<div class="text-xs font-semibold uppercase tracking-wider text-gem-muted mt-4 mb-1">Today's Tasks</div>${renderInteractiveTaskList(s.todayTasks)}` : ''}
+                    ${s.overdueTasks.length ? `<div class="text-xs font-semibold uppercase tracking-wider text-red-400 mt-4 mb-1">Needs Attention</div>${renderInteractiveTaskList(s.overdueTasks)}` : ''}
                 `,
-                followUps: ['What should I work on right now?', 'Check my workload & burnout risk today', 'Show today\'s focus timeline']
+                plainText: `Daily Brief: ${s.todayTasks.length} tasks due today (${fmtMin(s.todayEstMins)} est.), ${s.overdueTasks.length} overdue, ${fmtMin(s.todayFocusMins)} focused today, ${s.streak}-day streak.`,
+                followUps: ['Show my 7-day focus trend chart', 'What should I work on next?', 'Check my workload & burnout risk']
             };
         }
 
-        case 'due_today':
-            return {
-                html: `<p>You have <strong>${s.todayTasks.length}</strong> active task(s) due today (${s.todayStr}):</p>${renderInteractiveTaskList(s.todayTasks, 'All tasks for today are done!')}`,
-                followUps: ['Check my workload & burnout risk today', 'Which overdue tasks need my attention?']
-            };
-
-        case 'overdue':
-            return {
-                html: `<p>You have <strong>${s.overdueTasks.length}</strong> overdue task(s):</p>${renderInteractiveTaskList(s.overdueTasks, 'Awesome! Zero overdue tasks.')}`,
-                followUps: ['What should I work on right now?', 'Give me my complete Daily Brief']
-            };
-
-        case 'upcoming':
-            return {
-                html: `<p>You have <strong>${s.tomorrowTasks.length}</strong> task(s) due tomorrow and <strong>${s.upcomingTasks.length}</strong> total upcoming task(s):</p>${renderInteractiveTaskList(s.upcomingTasks, 'No upcoming tasks scheduled.')}`,
-                followUps: ['What tasks are due today?', 'Which projects have the most remaining work?']
-            };
-
-        case 'timer_status': {
-            const t = state.timer;
-            const activeTask = t.taskId ? state.tasks.find(x => x.id === t.taskId) : null;
-            const remSecs = (t.status === 'running' && t.endTime) ? Math.max(0, Math.ceil((t.endTime - Date.now()) / 1000)) : (t.remaining || 0);
-            const remStr = `${Math.floor(remSecs / 60)}:${String(remSecs % 60).padStart(2, '0')}`;
+        case 'today_tasks':
             return {
                 html: `
-                    <p>Your Pomodoro timer is currently <strong class="uppercase text-brand">${esc(t.status)}</strong> in <strong>${esc(t.mode)}</strong> mode.</p>
-                    ${renderKpiGrid([
-                        { label: 'Status', value: t.status.toUpperCase(), color: t.status === 'running' ? 'text-green-400' : 'text-white' },
-                        { label: 'Remaining', value: remStr, color: 'text-brand' },
-                        { label: 'Strict Mode', value: t.strictMode ? 'ON' : 'OFF' }
-                    ])}
-                    ${activeTask ? `<p class="text-xs text-text-muted">Active Task: <strong class="text-white">${esc(activeTask.title)}</strong></p>` : `<p class="text-xs text-text-muted">No task is currently attached to the timer.</p>`}
+                    <p>You have <strong>${s.todayTasks.length}</strong> active task(s) scheduled for today, totaling roughly <strong>${fmtMin(s.todayEstMins)}</strong> of focus time.</p>
+                    ${renderInteractiveTaskList(s.todayTasks, 'Nothing scheduled for today.')}
                 `,
-                followUps: ['What should I work on right now?', 'Show today\'s focus timeline']
+                plainText: `You have ${s.todayTasks.length} active tasks due today (${fmtMin(s.todayEstMins)} estimated).`,
+                followUps: ['What should I work on next?', 'Which overdue tasks need my attention?']
+            };
+
+        case 'overdue_tasks':
+            return {
+                html: s.overdueTasks.length > 0
+                    ? `<p>You have <strong>${s.overdueTasks.length}</strong> overdue task(s) from earlier dates. Clearing or rescheduling these will reduce mental clutter:</p>${renderInteractiveTaskList(s.overdueTasks)}`
+                    : `<p>You're completely caught up—there are <strong>no overdue tasks</strong> in your workspace.</p>`,
+                plainText: s.overdueTasks.length > 0 ? `You have ${s.overdueTasks.length} overdue tasks.` : 'No overdue tasks found.',
+                followUps: ['Give me my complete Daily Brief', 'Show my upcoming tasks for tomorrow & beyond']
+            };
+
+        case 'upcoming_tasks':
+            return {
+                html: `
+                    <p>You have <strong>${s.tomorrowTasks.length}</strong> task(s) due tomorrow and <strong>${s.upcomingTasks.length}</strong> total upcoming task(s) on the horizon.</p>
+                    ${renderInteractiveTaskList(s.upcomingTasks, 'No upcoming tasks scheduled.')}
+                `,
+                plainText: `Upcoming schedule: ${s.tomorrowTasks.length} due tomorrow, ${s.upcomingTasks.length} total upcoming tasks.`,
+                followUps: ['Show all high-priority & urgent tasks', 'List active tasks grouped by project']
+            };
+
+        case 'high_priority':
+            return {
+                html: `
+                    <p>You currently have <strong>${s.highPriorityTasks.length}</strong> active high-priority task(s).</p>
+                    ${renderInteractiveTaskList(s.highPriorityTasks, 'No active high-priority tasks right now.')}
+                `,
+                plainText: `You have ${s.highPriorityTasks.length} active high-priority tasks.`,
+                followUps: ['Show my task priority breakdown chart', 'What should I work on next?']
+            };
+
+        case 'next_task': {
+            const prioRank = { high: 3, med: 2, low: 1, none: 0 };
+            const scored = [...s.todoTasks].sort((a, b) => {
+                const aOver = a.dueDate && a.dueDate < s.todayStr ? 2 : (a.dueDate === s.todayStr ? 1 : 0);
+                const bOver = b.dueDate && b.dueDate < s.todayStr ? 2 : (b.dueDate === s.todayStr ? 1 : 0);
+                if (bOver !== aOver) return bOver - aOver;
+                return (prioRank[b.priority] || 0) - (prioRank[a.priority] || 0);
+            });
+            const top = scored[0];
+            if (!top) {
+                return {
+                    html: `<p>All your tasks are completed! Take a breather or add a new goal in TimeTrekker.</p>`,
+                    plainText: 'All tasks are completed.',
+                    followUps: ['Show my recently completed tasks', 'Give me my Weekly Productivity Scorecard']
+                };
+            }
+            const reason = top.dueDate && top.dueDate < s.todayStr
+                ? 'it is overdue and needs clearing'
+                : top.priority === 'high'
+                    ? 'it is marked High priority'
+                    : 'it is next in line for today';
+            return {
+                html: `
+                    <p>I recommend starting with <strong>${esc(top.title)}</strong> because ${reason}.</p>
+                    ${renderInteractiveTaskList([top])}
+                    ${scored.length > 1 ? `<p class="text-xs text-gem-muted mt-2">Up next after that: <strong>${esc(scored[1].title)}</strong>.</p>` : ''}
+                `,
+                plainText: `Recommended next task: ${top.title} (${reason}).`,
+                followUps: ['Give me my complete Daily Brief', 'How much have I focused today?']
             };
         }
 
-        case 'trend_7d': {
-            const trend = s.getNDaysTrend(7);
+        case 'focus_trend_7d': {
+            const labels = [];
+            const data = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(s.now);
+                d.setDate(s.now.getDate() - i);
+                const ds = getDayStr(d);
+                labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+                const mins = s.logsWeek.length >= 0
+                    ? state.logs.filter(l => { const ld = parseDate(l.completedAt); return ld && getDayStr(ld) === ds; })
+                        .reduce((acc, l) => acc + (Number(l.duration) || 25), 0)
+                    : 0;
+                data.push(Number((mins / 60).toFixed(2)));
+            }
+            const total7dHrs = data.reduce((a, b) => a + b, 0).toFixed(1);
             return {
-                html: `<p>Over the last 7 days, you logged <strong>${formatDuration(trend.values.reduce((a, b) => a + b, 0))}</strong> of focus time:</p>`,
+                html: `<p>Over the last 7 days, you logged <strong>${total7dHrs} hours</strong> of deep focus.</p>`,
+                plainText: `7-day focus total: ${total7dHrs} hours.`,
                 chart: {
                     type: 'bar',
-                    title: '7-Day Focus Trend (Minutes)',
+                    title: '7-Day Focus Trend (Hours)',
                     data: {
-                        labels: trend.labels,
-                        datasets: [{ label: 'Minutes', data: trend.values, backgroundColor: '#ff5757', borderRadius: 6 }]
+                        labels,
+                        datasets: [{
+                            label: 'Focus Hours',
+                            data,
+                            backgroundColor: '#ff5757',
+                            borderRadius: 6
+                        }]
                     }
                 },
-                followUps: ['Show my 30-day focus trend chart', 'What are my peak productivity hours?']
+                followUps: ['What are my peak productivity hours?', 'Break down my focus time by project']
             };
         }
 
-        case 'trend_30d': {
-            const trend = s.getNDaysTrend(30);
+        case 'focus_today':
             return {
-                html: `<p>Over the last 30 days, you logged <strong>${formatDuration(trend.values.reduce((a, b) => a + b, 0))}</strong> of focus time:</p>`,
-                chart: {
-                    type: 'line',
-                    title: '30-Day Focus Trend (Minutes)',
-                    data: {
-                        labels: trend.labels,
-                        datasets: [{ label: 'Minutes', data: trend.values, borderColor: '#ff5757', backgroundColor: 'rgba(255,87,87,0.15)', fill: true, tension: 0.35, pointRadius: 2 }]
-                    }
-                },
-                followUps: ['Analyze my focus streak & average session', 'Which day of the week am I most productive?']
+                html: `
+                    <p>Today you have logged <strong>${fmtMin(s.todayFocusMins)}</strong> across <strong>${s.logsToday.length}</strong> focus session(s).</p>
+                    ${renderKpiGrid([
+                        { label: 'Focused Today', value: fmtMin(s.todayFocusMins), color: 'text-coral-soft' },
+                        { label: 'Sessions', value: s.logsToday.length },
+                        { label: 'Remaining Est.', value: fmtMin(s.todayEstMins) }
+                    ])}
+                `,
+                plainText: `Today's focus: ${fmtMin(s.todayFocusMins)} across ${s.logsToday.length} sessions.`,
+                followUps: ['Show my recent focus sessions log', 'What is my current focus streak?']
             };
-        }
 
-        case 'peak_hours':
+        case 'peak_hours': {
+            const maxVal = Math.max(...s.hours);
+            const peakHr = s.hours.indexOf(maxVal);
+            const fmtHr = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
             return {
-                html: s.peakHourMins > 0
-                    ? `<p>Your peak productivity hour is <strong>${String(s.peakHour).padStart(2, '0')}:00</strong> with <strong>${formatDuration(s.peakHourMins)}</strong> logged.</p>`
-                    : `<p>You don't have enough logged focus sessions yet to determine a peak hour.</p>`,
+                html: maxVal > 0
+                    ? `<p>Your biological prime time is around <strong>${fmtHr(peakHr)}</strong>, where you've logged <strong>${fmtMin(maxVal)}</strong> of total focus.</p>`
+                    : `<p>You don't have enough logged focus sessions yet to determine your peak productivity hour.</p>`,
+                plainText: maxVal > 0 ? `Peak productivity hour: ${fmtHr(peakHr)} (${fmtMin(maxVal)} total).` : 'Not enough focus data yet.',
                 chart: {
                     type: 'bar',
-                    title: 'Hourly Productivity (Minutes)',
+                    title: 'Focus Minutes by Hour of Day',
                     data: {
-                        labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+                        labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
                         datasets: [{
                             label: 'Minutes',
-                            data: s.hourlyBuckets,
-                            backgroundColor: s.hourlyBuckets.map((_, i) => i === s.peakHour && s.peakHourMins > 0 ? '#ff5757' : 'rgba(255,87,87,0.35)'),
+                            data: s.hours,
+                            backgroundColor: s.hours.map((v, i) => i === peakHr && v > 0 ? '#ff5757' : '#3b82f6'),
                             borderRadius: 4
                         }]
                     }
                 },
-                followUps: ['Am I a Morning Person or Night Owl?', 'Show today\'s focus timeline']
+                followUps: ['Am I an Early Bird or a Night Owl?', 'Which day of the week am I most productive?']
             };
+        }
 
-        case 'best_weekday': {
-            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-            const maxVal = Math.max(...s.weekdayBuckets);
-            const bestDay = days[s.weekdayBuckets.indexOf(maxVal)];
+        case 'weekday_perf': {
+            const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const maxVal = Math.max(...s.weekdays);
+            const bestIdx = s.weekdays.indexOf(maxVal);
             return {
                 html: maxVal > 0
-                    ? `<p>Your most productive day of the week is <strong>${bestDay}</strong> (${formatDuration(maxVal)} total).</p>`
-                    : `<p>No focus sessions logged yet to rank weekdays.</p>`,
+                    ? `<p>Historically, <strong>${dayNames[bestIdx]}</strong> is your strongest day of the week with <strong>${fmtMin(maxVal)}</strong> logged.</p>`
+                    : `<p>No weekday focus data has been logged yet.</p>`,
+                plainText: maxVal > 0 ? `Most productive weekday: ${dayNames[bestIdx]} (${fmtMin(maxVal)}).` : 'No weekday data yet.',
                 chart: {
                     type: 'bar',
-                    title: 'Weekly Performance (Minutes)',
+                    title: 'Focus Minutes by Weekday',
                     data: {
-                        labels: days,
-                        datasets: [{ label: 'Minutes', data: s.weekdayBuckets, backgroundColor: '#f59e0b', borderRadius: 6 }]
+                        labels: dayNames,
+                        datasets: [{
+                            label: 'Minutes',
+                            data: s.weekdays,
+                            backgroundColor: s.weekdays.map((v, i) => i === bestIdx && v > 0 ? '#f59e0b' : '#52525b'),
+                            borderRadius: 6
+                        }]
                     }
                 },
-                followUps: ['Show my 7-day focus trend chart', 'What are my peak productivity hours?']
+                followUps: ['Show my 7-day focus trend chart', 'Give me my Weekly Productivity Scorecard']
             };
         }
 
-        case 'chronotype': {
-            const label = s.morningMins === 0 && s.nightMins === 0 ? 'Balanced / No Data Yet' : (s.morningMins >= s.nightMins ? 'Morning Person' : 'Night Owl');
+        case 'morning_vs_night': {
+            let verdict = 'Balanced Schedule';
+            if (s.morningMins > s.nightMins * 1.2) verdict = 'Early Bird';
+            else if (s.nightMins > s.morningMins * 1.2) verdict = 'Night Owl';
             return {
                 html: `
-                    <p>Based on your focus timestamps, you are a <strong>${label}</strong>.</p>
+                    <p>Based on your focus history, you lean toward being a <strong>${verdict}</strong>.</p>
                     ${renderKpiGrid([
-                        { label: 'Morning (< 12 PM)', value: formatDuration(s.morningMins), color: 'text-yellow-400' },
-                        { label: 'Night (> 8 PM)', value: formatDuration(s.nightMins), color: 'text-indigo-400' }
+                        { label: 'Morning (< 12 PM)', value: fmtMin(s.morningMins), color: 'text-amber-400' },
+                        { label: 'Night (>= 8 PM)', value: fmtMin(s.nightMins), color: 'text-indigo-400' },
+                        { label: 'All-Time Focus', value: fmtMin(s.totalFocusMins) }
                     ])}
                 `,
-                followUps: ['What are my peak productivity hours?', 'Analyze my focus streak & average session']
+                plainText: `Focus rhythm: ${verdict}. Morning: ${fmtMin(s.morningMins)}, Night: ${fmtMin(s.nightMins)}.`,
+                followUps: ['What are my peak productivity hours?', 'Give me personalized productivity recommendations']
             };
         }
 
-        case 'streak_avg':
+        case 'streak_status':
             return {
                 html: `
-                    <p>Here is your focus consistency and session duration summary:</p>
+                    <p>Your current consecutive focus streak is <strong>${s.streak} day(s)</strong>.</p>
                     ${renderKpiGrid([
-                        { label: 'Current Streak', value: `${s.streak} Days`, color: 'text-yellow-400' },
-                        { label: 'Avg. Session', value: `${s.avgSession}m`, color: 'text-brand' },
-                        { label: 'Total Focus', value: formatDuration(s.totalFocusMins), color: 'text-blue-400' },
-                        { label: 'Total Sessions', value: state.logs.length }
+                        { label: 'Current Streak', value: `${s.streak} Days`, color: 'text-coral-soft' },
+                        { label: 'Total Sessions', value: state.logs.length },
+                        { label: 'Total Focus', value: fmtMin(s.totalFocusMins) }
                     ])}
                 `,
-                followUps: ['Show my 7-day focus trend chart', 'Audit my Pomodoro estimation accuracy']
+                plainText: `Current focus streak: ${s.streak} days (${state.logs.length} total sessions).`,
+                followUps: ['How much have I focused today?', 'Show my 7-day focus trend chart']
             };
 
-        case 'today_timeline':
-            return {
-                html: `<p>You have logged <strong>${formatDuration(s.todayFocusMins)}</strong> across <strong>${s.logsToday.length}</strong> session(s) today:</p>`,
-                chart: {
-                    type: 'line',
-                    title: 'Today\'s Focus Timeline (Minutes per Hour)',
-                    data: {
-                        labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
-                        datasets: [{ label: 'Minutes', data: s.todayHourly, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.18)', fill: true, tension: 0.35 }]
-                    }
-                },
-                followUps: ['Give me my complete Daily Brief', 'Check my active Pomodoro timer status']
-            };
-
-        case 'high_priority': {
-            const high = s.todoTasks.filter(t => t.priority === 'high');
-            return {
-                html: `<p>You have <strong>${high.length}</strong> active <strong>High Priority</strong> task(s):</p>${renderInteractiveTaskList(high, 'No active high-priority tasks!')}`,
-                followUps: ['What should I work on right now?', 'Check my workload & burnout risk today']
-            };
-        }
-
-        case 'pomo_accuracy': {
-            const tracked = s.doneTasks.filter(t => (Number(t.estimatedPomos) || 0) > 0 && Array.isArray(t.completedSessionIds) && t.completedSessionIds.length > 0);
-            if (tracked.length === 0) {
-                return { html: `<p>Complete a few tasks with logged Pomodoro sessions to audit your estimation accuracy.</p>`, followUps: ['What is my task completion rate?'] };
+        case 'recent_sessions': {
+            const recent = state.logs.slice(0, 10);
+            if (recent.length === 0) {
+                return {
+                    html: `<p>No completed Pomodoro sessions found in your recent logs.</p>`,
+                    plainText: 'No recent focus sessions found.',
+                    followUps: ['What should I work on next?', 'Give me my complete Daily Brief']
+                };
             }
-            const totalEst = tracked.reduce((a, t) => a + (Number(t.estimatedPomos) || 1), 0);
-            const totalAct = tracked.reduce((a, t) => a + t.completedSessionIds.length, 0);
-            const ratio = Math.round((totalAct / totalEst) * 100);
+            const rows = recent.map(l => {
+                const d = parseDate(l.completedAt);
+                const when = d ? `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2.5 border-b border-gem-border/40 last:border-0 text-sm">
+                        <div class="min-w-0">
+                            <div class="text-gem-text font-medium truncate">${esc(l.taskTitle || 'Focus Session')}</div>
+                            <div class="text-xs text-gem-muted">${esc(l.project || 'Inbox')} · ${esc(when)}</div>
+                        </div>
+                        <span class="text-xs font-semibold text-coral-soft shrink-0">${Number(l.duration) || 25}m</span>
+                    </div>
+                `;
+            }).join('');
+            return {
+                html: `<p>Here are your <strong>${recent.length}</strong> most recent focus sessions:</p><div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl px-4 py-1 my-3">${rows}</div>`,
+                plainText: `Showing ${recent.length} recent focus sessions.`,
+                followUps: ['Break down my focus time by project', 'Show my 7-day focus trend chart']
+            };
+        }
+
+        case 'weekly_scorecard': {
+            const avgMin = state.logs.length ? Math.round(s.totalFocusMins / state.logs.length) : 0;
             return {
                 html: `
-                    <p>Across <strong>${tracked.length}</strong> completed tasks with logged sessions, you used <strong>${totalAct}</strong> Pomodoros vs <strong>${totalEst}</strong> estimated (<strong>${ratio}%</strong>).</p>
+                    <p>Here is your <strong>Weekly Productivity Scorecard</strong> for the current week (starting Monday):</p>
                     ${renderKpiGrid([
-                        { label: 'Estimated', value: `${totalEst} pomos` },
-                        { label: 'Actual', value: `${totalAct} pomos`, color: 'text-brand' },
-                        { label: 'Ratio', value: `${ratio}%`, color: ratio <= 110 ? 'text-green-400' : 'text-yellow-400' }
+                        { label: 'Focus This Week', value: fmtMin(s.weekFocusMins), color: 'text-coral-soft' },
+                        { label: 'Sessions This Week', value: s.logsWeek.length },
+                        { label: 'Tasks Completed', value: s.tasksDoneWeek.length, color: 'text-emerald-400' },
+                        { label: 'Avg Session', value: `${avgMin}m` }
                     ])}
                 `,
-                followUps: ['What is my task completion rate?', 'Show my recently completed tasks']
+                plainText: `Weekly Scorecard: ${fmtMin(s.weekFocusMins)} focus, ${s.logsWeek.length} sessions, ${s.tasksDoneWeek.length} tasks completed.`,
+                followUps: ['Show my 7-day focus trend chart', 'What is my task completion rate & efficiency?']
             };
         }
 
@@ -1222,459 +1197,600 @@ function executeIntent(id, s, rawQuery) {
                 html: `
                     <p>Your overall task completion rate is <strong>${s.completionRate}%</strong>.</p>
                     ${renderKpiGrid([
-                        { label: 'Completion Rate', value: `${s.completionRate}%`, color: 'text-green-400' },
+                        { label: 'Completion Rate', value: `${s.completionRate}%`, color: 'text-emerald-400' },
                         { label: 'Completed', value: s.doneTasks.length },
-                        { label: 'Active Todo', value: s.todoTasks.length, color: 'text-brand' }
+                        { label: 'Active Tasks', value: s.todoTasks.length, color: 'text-coral-soft' }
                     ])}
                 `,
-                followUps: ['Show my recently completed tasks', 'Audit my Pomodoro estimation accuracy']
+                plainText: `Task completion rate: ${s.completionRate}% (${s.doneTasks.length} done, ${s.todoTasks.length} active).`,
+                followUps: ['Show my task priority breakdown chart', 'Audit my Pomodoro estimation accuracy']
             };
 
-        case 'reminders_recurring': {
-            const special = s.todoTasks.filter(t => (t.reminder && t.reminder.trim() !== '') || (t.repeat && t.repeat !== 'none'));
+        case 'priority_breakdown': {
+            const counts = { high: 0, med: 0, low: 0, none: 0 };
+            s.todoTasks.forEach(t => {
+                const p = t.priority || 'none';
+                counts[counts[p] !== undefined ? p : 'none']++;
+            });
             return {
-                html: `<p>Found <strong>${special.length}</strong> active task(s) with reminders or recurring schedules:</p>${renderInteractiveTaskList(special, 'No active tasks have reminders or repeat schedules.')}`,
-                followUps: ['Preview tomorrow and upcoming tasks', 'What tasks are due today?']
-            };
-        }
-
-        case 'recently_completed': {
-            const recent = [...s.doneTasks].sort((a, b) => (parseDate(b.completedAt)?.getTime() || 0) - (parseDate(a.completedAt)?.getTime() || 0));
-            return {
-                html: `<p>Your most recently completed tasks (<strong>${recent.length}</strong> total):</p>${renderInteractiveTaskList(recent.slice(0, 8), 'No completed tasks yet.')}`,
-                followUps: ['What is my task completion rate?', 'Give me my complete Daily Brief']
-            };
-        }
-
-        case 'project_focus': {
-            const entries = Object.entries(s.projectFocusMap).sort((a, b) => b[1] - a[1]);
-            const palette = ['#ff5757', '#3b82f6', '#eab308', '#10b981', '#8b5cf6', '#06b6d4'];
-            if (entries.length === 0) {
-                return { html: `<p>No focus sessions logged across projects yet.</p>`, followUps: ['Which projects have the most remaining work?'] };
-            }
-            return {
-                html: `<p>Your top focus investment is <strong>${esc(entries[0][0])}</strong> (${formatDuration(entries[0][1])}):</p>`,
+                html: `<p>Here is the priority distribution across your <strong>${s.todoTasks.length}</strong> active task(s):</p>`,
+                plainText: `Active task priorities — High: ${counts.high}, Medium: ${counts.med}, Low: ${counts.low}, None: ${counts.none}.`,
                 chart: {
                     type: 'doughnut',
-                    title: 'Focus Time by Project (Minutes)',
+                    title: 'Active Task Priority Breakdown',
                     data: {
-                        labels: entries.map(e => e[0]),
-                        datasets: [{ data: entries.map(e => Math.round(e[1])), backgroundColor: entries.map((_, i) => palette[i % palette.length]), borderWidth: 0 }]
+                        labels: ['High', 'Medium', 'Low', 'None'],
+                        datasets: [{
+                            data: [counts.high, counts.med, counts.low, counts.none],
+                            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#52525b'],
+                            borderWidth: 0
+                        }]
                     }
                 },
-                followUps: ['Which projects have the most remaining work?', 'What are my top tags?']
+                followUps: ['Show all high-priority & urgent tasks', 'What should I work on next?']
             };
         }
 
-        case 'project_remaining': {
-            const map = {};
+        case 'est_accuracy': {
+            const audited = s.doneTasks.filter(t => (parseInt(t.estimatedPomos) || 0) > 0 && Array.isArray(t.completedSessionIds) && t.completedSessionIds.length > 0);
+            if (audited.length === 0) {
+                return {
+                    html: `<p>Not enough completed tasks with logged Pomodoros yet to audit estimation accuracy.</p>`,
+                    plainText: 'Not enough completed tasks with logged Pomodoros to audit estimation accuracy.',
+                    followUps: ['What is my task completion rate & efficiency?', 'Show my recently completed tasks']
+                };
+            }
+            const totalEst = audited.reduce((a, t) => a + (parseInt(t.estimatedPomos) || 1), 0);
+            const totalAct = audited.reduce((a, t) => a + t.completedSessionIds.length, 0);
+            const ratio = Math.round((totalAct / totalEst) * 100);
+            let verdict = 'spot-on';
+            if (ratio > 115) verdict = 'underestimating task duration';
+            else if (ratio < 85) verdict = 'overestimating task duration';
+            return {
+                html: `
+                    <p>Across <strong>${audited.length}</strong> completed tasks with Pomodoro logs, you are generally <strong>${verdict}</strong>.</p>
+                    ${renderKpiGrid([
+                        { label: 'Est. Pomos', value: totalEst },
+                        { label: 'Actual Pomos', value: totalAct, color: 'text-coral-soft' },
+                        { label: 'Actual / Est.', value: `${ratio}%` }
+                    ])}
+                `,
+                plainText: `Estimation audit across ${audited.length} tasks: ${totalAct} actual vs ${totalEst} estimated Pomodoros (${ratio}%).`,
+                followUps: ['Give me personalized productivity recommendations', 'Show my recently completed tasks']
+            };
+        }
+
+        case 'completed_tasks': {
+            const recentDone = [...s.doneTasks].sort((a, b) => (parseDate(b.completedAt)?.getTime() || 0) - (parseDate(a.completedAt)?.getTime() || 0));
+            return {
+                html: `
+                    <p>You have completed <strong>${s.doneTasks.length}</strong> task(s) in total. Here are your most recent wins:</p>
+                    ${renderInteractiveTaskList(recentDone.slice(0, 10), 'No completed tasks yet.')}
+                `,
+                plainText: `You have ${s.doneTasks.length} completed tasks.`,
+                followUps: ['What is my task completion rate & efficiency?', 'Give me my Weekly Productivity Scorecard']
+            };
+        }
+
+        case 'project_breakdown': {
+            const projMap = {};
+            state.logs.forEach(l => {
+                const p = l.project || 'Inbox';
+                projMap[p] = (projMap[p] || 0) + (Number(l.duration) || 25);
+            });
+            const sorted = Object.entries(projMap).sort((a, b) => b[1] - a[1]);
+            if (sorted.length === 0) {
+                return {
+                    html: `<p>No focus sessions logged across projects yet.</p>`,
+                    plainText: 'No project focus time logged yet.',
+                    followUps: ['List active tasks grouped by project', 'Give me my complete Daily Brief']
+                };
+            }
+            return {
+                html: `<p>Your top focus project is <strong>${esc(sorted[0][0])}</strong> with <strong>${fmtMin(sorted[0][1])}</strong> logged.</p>`,
+                plainText: `Top project: ${sorted[0][0]} (${fmtMin(sorted[0][1])}).`,
+                chart: {
+                    type: 'doughnut',
+                    title: 'Focus Minutes by Project',
+                    data: {
+                        labels: sorted.slice(0, 6).map(x => x[0]),
+                        datasets: [{
+                            data: sorted.slice(0, 6).map(x => Math.round(x[1])),
+                            backgroundColor: ['#ff5757', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
+                            borderWidth: 0
+                        }]
+                    }
+                },
+                followUps: ['List active tasks grouped by project', 'What are my most used task tags?']
+            };
+        }
+
+        case 'project_tasks': {
+            const grouped = {};
             s.todoTasks.forEach(t => {
                 const p = t.project || 'Inbox';
-                if (!map[p]) map[p] = { tasks: 0, pomos: 0 };
-                map[p].tasks++;
-                const doneP = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
-                map[p].pomos += Math.max(0, (Number(t.estimatedPomos) || 1) - doneP);
+                if (!grouped[p]) grouped[p] = [];
+                grouped[p].push(t);
             });
-            const ranked = Object.entries(map).sort((a, b) => b[1].pomos - a[1].pomos);
-            const rows = ranked.map(([name, info]) => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg border border-dark-border text-sm">
-                    <span class="font-medium text-white">${esc(name)}</span>
-                    <span class="text-xs text-text-muted"><strong class="text-brand">${info.tasks}</strong> tasks • <strong>${info.pomos}</strong> pomos left</span>
+            const entries = Object.entries(grouped).sort((a, b) => b[1].length - a[1].length);
+            if (entries.length === 0) {
+                return {
+                    html: `<p>You have no active tasks across your projects right now.</p>`,
+                    plainText: 'No active tasks across projects.',
+                    followUps: ['Show my recently completed tasks']
+                };
+            }
+            const blocks = entries.map(([proj, list]) => `
+                <div class="bg-gem-surface/70 border border-gem-border/50 rounded-2xl p-3.5 my-2">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-semibold text-white flex items-center gap-2"><i class="ph ph-folder text-coral-soft"></i> ${esc(proj)}</span>
+                        <span class="text-xs text-gem-muted">${list.length} active</span>
+                    </div>
+                    <ul class="space-y-1 text-xs text-gem-text/90">
+                        ${list.slice(0, 5).map(t => `<li class="truncate">• ${esc(t.title)}</li>`).join('')}
+                        ${list.length > 5 ? `<li class="text-gem-faint">+ ${list.length - 5} more</li>` : ''}
+                    </ul>
                 </div>
             `).join('');
             return {
-                html: `<p>Projects ranked by remaining workload:</p><div class="space-y-2 mt-2">${rows || '<p class="text-xs text-text-muted italic">No remaining tasks!</p>'}</div>`,
+                html: `<p>Here is your active workload across <strong>${entries.length}</strong> project(s):</p>${blocks}`,
+                plainText: `Active tasks across ${entries.length} projects.`,
                 followUps: ['Break down my focus time by project', 'Show all high-priority & urgent tasks']
             };
         }
 
+        case 'specific_project': {
+            const p = intent.param;
+            const pTasks = s.todoTasks.filter(t => (t.project || 'Inbox').toLowerCase() === p.toLowerCase());
+            const pMins = state.logs.filter(l => (l.project || 'Inbox').toLowerCase() === p.toLowerCase())
+                .reduce((a, b) => a + (Number(b.duration) || 25), 0);
+            return {
+                html: `
+                    <p>Project <strong>${esc(p)}</strong> has <strong>${pTasks.length}</strong> active task(s) and <strong>${fmtMin(pMins)}</strong> of logged focus time.</p>
+                    ${renderInteractiveTaskList(pTasks, `No active tasks in ${p}.`)}
+                `,
+                plainText: `Project ${p}: ${pTasks.length} active tasks, ${fmtMin(pMins)} logged.`,
+                followUps: ['Break down my focus time by project', 'List active tasks grouped by project']
+            };
+        }
+
         case 'top_tags': {
-            const tagMap = {};
+            const tagCounts = {};
             state.tasks.forEach(t => {
-                if (Array.isArray(t.tags)) t.tags.forEach(tg => { if (tg) tagMap[tg] = (tagMap[tg] || 0) + 1; });
+                if (Array.isArray(t.tags)) {
+                    t.tags.forEach(tag => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; });
+                }
             });
-            const ranked = Object.entries(tagMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
-            const pills = ranked.map(([tg, cnt]) => `
-                <button onclick="app.submitPrompt('Show tasks tagged ${tg.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-dark-bg hover:bg-dark-hover border border-dark-border text-xs font-medium text-white transition-colors">
-                    <span class="text-brand">#</span>${esc(tg)} <span class="text-text-faint">(${cnt})</span>
-                </button>
+            const sorted = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            if (sorted.length === 0) {
+                return {
+                    html: `<p>None of your tasks have tags yet. Adding tags in TimeTrekker lets you slice analytics by context.</p>`,
+                    plainText: 'No tags found.',
+                    followUps: ['Break down my focus time by project', 'Show my task priority breakdown chart']
+                };
+            }
+            const pills = sorted.map(([tag, count]) => `
+                <span class="px-3 py-1.5 rounded-full bg-gem-surface border border-gem-border text-xs text-gem-text inline-flex items-center gap-2">
+                    <span>#${esc(tag)}</span>
+                    <span class="text-coral-soft font-semibold">${count}</span>
+                </span>
             `).join('');
             return {
-                html: `<p>Your most used tags:</p><div class="flex flex-wrap gap-2 mt-2">${pills || '<span class="text-xs text-text-muted italic">No tags found on your tasks yet.</span>'}</div>`,
-                followUps: ['Break down my focus time by project', 'Give me my complete Daily Brief']
+                html: `<p>Here are your most frequently used tags:</p><div class="flex flex-wrap gap-2 my-3">${pills}</div>`,
+                plainText: `Top tags: ${sorted.map(x => `${x[0]} (${x[1]})`).join(', ')}.`,
+                followUps: ['List active tasks grouped by project', 'Show my task priority breakdown chart']
             };
         }
 
-        case 'work_now': {
-            const scored = s.todoTasks.map(t => {
-                let score = 0;
-                const reasons = [];
-                if (t.dueDate && t.dueDate < s.todayStr) { score += 50; reasons.push('Overdue'); }
-                if (t.priority === 'high') { score += 35; reasons.push('High Priority'); }
-                else if (t.priority === 'med') { score += 15; }
-                if (t.dueDate === s.todayStr) { score += 25; reasons.push('Due Today'); }
-                const rem = Math.max(1, (Number(t.estimatedPomos) || 1) - (Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0));
-                if (rem <= 1) { score += 10; reasons.push('Quick Win'); }
-                return { t, score, reasons };
-            }).sort((a, b) => b.score - a.score);
-
-            if (scored.length === 0) {
-                return { html: `<p>You have <strong>no active tasks</strong> right now! Enjoy your free time.</p>`, followUps: ['Show my 7-day focus trend chart'] };
-            }
-            const top = scored[0];
-            return {
-                html: `
-                    <p>I recommend starting with <strong>${esc(top.t.title)}</strong> right now.</p>
-                    <div class="text-xs text-brand font-semibold mt-1 mb-2">Why: ${top.reasons.join(' • ') || 'Top of your queue'}</div>
-                    ${renderInteractiveTaskList(scored.slice(0, 3).map(x => x.t))}
-                `,
-                followUps: ['Find quick wins I can finish in under 30 mins', 'Check my workload & burnout risk today']
-            };
-        }
-
-        case 'burnout_risk': {
-            const estTodayMins = s.todayTasks.reduce((a, t) => {
-                const rem = Math.max(0, (Number(t.estimatedPomos) || 1) - (Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0));
-                return a + rem * (Number(t.pomoDuration) || 25);
-            }, 0);
-            let level = 'Low', color = 'text-green-400', advice = 'Your workload today is healthy and sustainable.';
-            if (estTodayMins > 300 || s.overdueTasks.length >= 5) {
-                level = 'High'; color = 'text-red-400'; advice = 'Heavy workload detected. Consider deferring low-priority tasks to tomorrow and taking full breaks.';
-            } else if (estTodayMins > 180 || s.overdueTasks.length >= 2) {
-                level = 'Moderate'; color = 'text-yellow-400'; advice = 'Busy day ahead. Protect your peak hours for high-priority work.';
+        case 'workload_burnout': {
+            let risk = 'Low';
+            let color = 'text-emerald-400';
+            let advice = 'Your schedule looks sustainable. Keep steady breaks between Pomodoros.';
+            if (s.todayEstMins > 300 || s.overdueTasks.length >= 5) {
+                risk = 'High';
+                color = 'text-red-400';
+                advice = 'Your backlog is heavy today. Consider deferring low-priority tasks to tomorrow and focusing on just your top 2 priorities.';
+            } else if (s.todayEstMins > 180 || s.overdueTasks.length >= 2) {
+                risk = 'Moderate';
+                color = 'text-amber-400';
+                advice = 'You have a full plate. Protect your peak focus hours and avoid adding new tasks today.';
             }
             return {
                 html: `
-                    <p>Your burnout risk today is <strong class="${color}">${level}</strong>. ${advice}</p>
+                    <p>Your current burnout risk is <strong class="${color}">${risk}</strong>. ${advice}</p>
                     ${renderKpiGrid([
-                        { label: 'Risk Level', value: level, color },
-                        { label: 'Est. Today', value: formatDuration(estTodayMins) },
-                        { label: 'Overdue Load', value: s.overdueTasks.length, color: s.overdueTasks.length > 0 ? 'text-red-400' : 'text-green-400' }
+                        { label: 'Burnout Risk', value: risk, color },
+                        { label: 'Today Est.', value: fmtMin(s.todayEstMins) },
+                        { label: 'Overdue Backlog', value: s.overdueTasks.length }
                     ])}
                 `,
-                followUps: ['Find quick wins I can finish in under 30 mins', 'What should I work on right now?']
+                plainText: `Burnout risk: ${risk}. Today estimated: ${fmtMin(s.todayEstMins)}, Overdue: ${s.overdueTasks.length}.`,
+                followUps: ['Which overdue tasks need my attention?', 'What should I work on next?']
             };
         }
 
-        case 'quick_wins': {
-            const wins = s.todoTasks.filter(t => {
-                const doneP = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
-                const remMins = Math.max(0, (Number(t.estimatedPomos) || 1) - doneP) * (Number(t.pomoDuration) || 25);
-                return remMins > 0 && remMins <= 30;
-            });
-            return {
-                html: `<p>Found <strong>${wins.length}</strong> quick win(s) you can knock out in 30 minutes or less:</p>${renderInteractiveTaskList(wins, 'No tasks under 30 minutes remaining.')}`,
-                followUps: ['What should I work on right now?', 'Give me my complete Daily Brief']
-            };
-        }
-
-        case 'greeting':
-            return {
-                html: `<p>Hello${state.userFirstName ? ', <strong>' + esc(state.userFirstName) + '</strong>' : ''}! I'm synced with your live TimeTrekker data (<strong>${state.tasks.length} tasks</strong>, <strong>${state.logs.length} focus sessions</strong>). What would you like to analyze?</p>`,
-                followUps: ['Give me my complete Daily Brief', 'What should I work on right now?', 'Show my 7-day focus trend chart']
-            };
-
-        case 'help':
-            return {
-                html: `<p>I can analyze your live Firestore tasks, projects, tags, active timer, and focus logs. Ask about your <strong>Daily Brief</strong>, <strong>peak hours</strong>, <strong>burnout risk</strong>, <strong>any project name</strong>, or tap <strong>Prompts</strong> to browse all 23 built-in analytics queries.</p>`,
-                followUps: ['Give me my complete Daily Brief', 'Break down my focus time by project', 'Analyze my focus streak & average session']
-            };
-
-        default:
+        case 'focus_tips': {
+            const tips = [];
+            const maxHrVal = Math.max(...s.hours);
+            if (maxHrVal > 0) {
+                const peak = s.hours.indexOf(maxHrVal);
+                tips.push(`Schedule your hardest tasks around <strong>${peak % 12 || 12} ${peak < 12 ? 'AM' : 'PM'}</strong>—that is historically your sharpest hour.`);
+            }
+            if (s.overdueTasks.length > 0) {
+                tips.push(`Clear or reschedule your <strong>${s.overdueTasks.length} overdue task(s)</strong> first so they stop creating background stress.`);
+            }
+            if (s.highPriorityTasks.length > 0) {
+                tips.push(`Tackle <strong>${esc(s.highPriorityTasks[0].title)}</strong> before checking messages or low-priority items.`);
+            }
+            if (tips.length === 0) {
+                tips.push('Batch similar tasks by project and stick to 25-minute Pomodoro blocks with 5-minute breaks to build a consistent streak.');
+            }
             return {
                 html: `
-                    <p>I couldn't match <em>"${esc(rawQuery)}"</em> to a specific analytics query, but you can ask about any project name, tag, overdue tasks, focus trends, or browse all questions below:</p>
-                    <div class="mt-3">
-                        <button onclick="app.openQuestionsModal()" class="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand/15 hover:bg-brand/25 text-brand border border-brand/25 text-xs font-semibold transition-colors">
-                            <i class="ph-fill ph-sparkle"></i> Open Prompt Library
-                        </button>
-                    </div>
+                    <p>Here are personalized recommendations based on your TimeTrekker data:</p>
+                    <ul class="space-y-2.5 my-3 list-disc pl-5 text-sm text-gem-text/95">
+                        ${tips.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
                 `,
-                followUps: ['Give me my complete Daily Brief', 'What should I work on right now?', 'Show my 7-day focus trend chart']
+                plainText: tips.map(t => t.replace(/<[^>]+>/g, '')).join(' '),
+                followUps: ['Give me my complete Daily Brief', 'What are my peak productivity hours?']
             };
+        }
+
+        default: {
+            // Search tasks by query text
+            const term = (intent.param || '').toLowerCase();
+            const matches = state.tasks.filter(t =>
+                (t.title && t.title.toLowerCase().includes(term)) ||
+                (t.project && t.project.toLowerCase().includes(term)) ||
+                (t.note && t.note.toLowerCase().includes(term)) ||
+                (Array.isArray(t.tags) && t.tags.some(g => g.toLowerCase().includes(term)))
+            );
+            if (matches.length > 0) {
+                return {
+                    html: `<p>I found <strong>${matches.length}</strong> task(s) matching "<strong>${esc(intent.param)}</strong>":</p>${renderInteractiveTaskList(matches)}`,
+                    plainText: `Found ${matches.length} tasks matching "${intent.param}".`,
+                    followUps: ['Give me my complete Daily Brief', 'Show my 7-day focus trend chart']
+                };
+            }
+            return {
+                html: `
+                    <p>I didn't find a direct match for "<strong>${esc(intent.param)}</strong>" in your workspace. You can open the <strong>Prompt Library</strong> or try one of the suggestions below.</p>
+                `,
+                plainText: `No direct match for "${intent.param}". Try selecting a question from the Prompt Library.`,
+                followUps: ['Give me my complete Daily Brief', 'Show my 7-day focus trend chart', 'What should I work on next?']
+            };
+        }
     }
 }
 
-// ==================== UI UPDATES & CHAT PERSISTENCE ====================
-function updateGreeting() {
-    const hr = getISTNow().getHours();
-    const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-    const namePart = state.userFirstName ? `, ${state.userFirstName}` : '';
-    document.getElementById('welcome-greeting').textContent = `${greet}${namePart}!`;
-}
-
-function refreshLiveMetricsUI() {
-    const s = computeAnalytics();
-    document.getElementById('snap-today-tasks').textContent = s.todayTasks.length;
-    document.getElementById('snap-overdue').textContent = s.overdueTasks.length;
-    document.getElementById('snap-focus-today').textContent = formatDuration(s.todayFocusMins);
-    document.getElementById('snap-streak').textContent = `${s.streak} Days`;
-
-    document.getElementById('kpi-today-tasks').textContent = s.todayTasks.length;
-    document.getElementById('kpi-overdue').textContent = s.overdueTasks.length;
-    document.getElementById('kpi-today-focus').textContent = formatDuration(s.todayFocusMins);
-    document.getElementById('kpi-streak').textContent = `${s.streak} Days`;
-}
-
-function getChatStorageKey() {
-    return `timetrekker_intel_chats_${state.effectiveUid || 'default'}`;
-}
-
-function loadChatsFromStorage() {
-    try {
-        state.chats = JSON.parse(localStorage.getItem(getChatStorageKey()) || '[]');
-    } catch (e) {
-        state.chats = [];
-    }
-}
-
-function saveChatsToStorage() {
-    try {
-        localStorage.setItem(getChatStorageKey(), JSON.stringify(state.chats.slice(0, 30)));
-    } catch (e) {}
-}
-
-function renderRecentChats() {
-    const el = document.getElementById('recent-chats-list');
-    if (state.chats.length === 0) {
-        el.innerHTML = `<div class="text-xs text-text-faint px-2 py-3 text-center italic">No recent conversations yet.</div>`;
-        return;
-    }
-    el.innerHTML = state.chats.map(c => {
-        const active = c.id === state.currentChatId;
-        return `
-        <div onclick="app.loadChat('${esc(c.id)}')" class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${active ? 'bg-dark-hover text-white' : 'text-text-muted hover:bg-dark-hover/60 hover:text-white'}">
-            <div class="flex items-center gap-2 min-w-0">
-                <i class="ph-regular ph-chat-circle-text text-sm shrink-0 ${active ? 'text-brand' : ''}"></i>
-                <span class="text-xs font-medium truncate">${esc(c.title || 'New Chat')}</span>
-            </div>
-            <button onclick="event.stopPropagation(); app.deleteChat('${esc(c.id)}')" class="opacity-70 lg:opacity-0 lg:group-hover:opacity-100 text-text-faint hover:text-red-400 p-1 transition-opacity" aria-label="Delete chat">
-                <i class="ph-bold ph-trash text-xs"></i>
-            </button>
-        </div>`;
-    }).join('');
-}
-
+// ==================== CHAT STREAM & THINKING ANIMATION ====================
 function scrollToBottom() {
-    const area = document.getElementById('chat-scroll-area');
-    setTimeout(() => { area.scrollTop = area.scrollHeight; }, 50);
+    const scroller = document.getElementById('chat-scroll-area');
+    if (scroller) scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+}
+
+function getSparkleAvatarSvg(isThinking = false) {
+    return `
+    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+        <svg class="w-6 h-6 ${isThinking ? 'sparkle-thinking' : ''}" viewBox="0 0 24 24" fill="none">
+            <defs>
+                <linearGradient id="spGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff5757"/>
+                    <stop offset="100%" stop-color="#ff8a65"/>
+                </linearGradient>
+            </defs>
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#spGrad)"/>
+        </svg>
+    </div>`;
+}
+
+function getThinkingPhases(promptText) {
+    const ql = (promptText || '').toLowerCase();
+    if (/focus|chart|trend|hour|weekday|streak|session|project|scorecard|morning|night|timeline/.test(ql)) {
+        return ['Reviewing your focus logs...', 'Synthesizing insights...'];
+    }
+    if (/task|overdue|brief|upcoming|tomorrow|priority|due|completed|next|workload|burnout|search|find/.test(ql)) {
+        return ['Scanning your schedule...', 'Organizing priorities...'];
+    }
+    return ['Analyzing your workspace...', 'Drafting response...'];
+}
+
+function cancelPendingGeneration() {
+    state.pendingTimeouts.forEach(t => clearTimeout(t));
+    state.pendingTimeouts = [];
+    if (state.thinkingRowEl) {
+        state.thinkingRowEl.remove();
+        state.thinkingRowEl = null;
+    }
+    state.isGenerating = false;
+    updateSendButtonState();
 }
 
 function appendUserBubble(text) {
     const stream = document.getElementById('chat-messages');
-    const div = document.createElement('div');
-    div.className = 'flex justify-end animate-fade-up';
-    div.innerHTML = `<div class="max-w-[88%] sm:max-w-[75%] bg-dark-card border border-dark-border text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm sm:text-[15px] shadow-sm break-words">${esc(text)}</div>`;
-    stream.appendChild(div);
+    const row = document.createElement('div');
+    row.className = 'flex justify-end animate-fade-up';
+    row.innerHTML = `
+        <div class="max-w-[85%] sm:max-w-[75%] bg-gem-surface text-gem-text px-4 py-2.5 rounded-3xl rounded-tr-md text-[15px] leading-relaxed">
+            ${esc(text)}
+        </div>
+    `;
+    stream.appendChild(row);
     scrollToBottom();
 }
 
 function appendAiBubble(res) {
     const stream = document.getElementById('chat-messages');
-    const uid = `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const chartId = res.chart ? `chart-${uid}` : null;
+    const row = document.createElement('div');
+    row.className = 'flex items-start gap-3.5 animate-fade-up';
 
-    const div = document.createElement('div');
-    div.className = 'flex items-start gap-2.5 sm:gap-3 animate-fade-up';
-    div.innerHTML = `
-        <div class="w-8 h-8 rounded-xl bg-brand/15 border border-brand/25 text-brand flex items-center justify-center shrink-0 mt-0.5">
-            <i class="ph-fill ph-sparkle text-base"></i>
+    const chartId = res.chart ? `chart_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` : null;
+    const chartBlock = res.chart ? `
+        <div class="my-4 p-4 rounded-2xl bg-gem-surface/80 border border-gem-border/60">
+            <div class="text-xs font-medium text-gem-muted mb-3">${esc(res.chart.title)}</div>
+            <div class="h-56 w-full relative"><canvas id="${chartId}"></canvas></div>
         </div>
-        <div class="flex-1 min-w-0 space-y-3">
-            <div class="text-sm sm:text-[15px] text-zinc-200 leading-relaxed space-y-2">${res.html}</div>
-            ${chartId ? `
-                <div class="p-3.5 sm:p-4 rounded-xl bg-dark-card border border-dark-border max-w-xl">
-                    <div class="text-xs font-semibold text-text-muted mb-3">${esc(res.chart.title)}</div>
-                    <div class="h-52 w-full relative"><canvas id="${chartId}"></canvas></div>
-                </div>
-            ` : ''}
-            ${res.followUps && res.followUps.length ? `
-                <div class="flex flex-wrap gap-2 pt-1">
-                    ${res.followUps.map(fu => `
-                        <button onclick="app.submitPrompt('${fu.replace(/'/g, "\\'")}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 text-xs text-text-muted hover:text-white transition-all">
-                            ${esc(fu)}
-                        </button>
-                    `).join('')}
-                </div>
-            ` : ''}
+    ` : '';
+
+    const followUpsBlock = res.followUps && res.followUps.length ? `
+        <div class="flex flex-wrap gap-2 mt-4">
+            ${res.followUps.map(q => `
+                <button type="button" onclick="app.submitPrompt('${esc(q).replace(/'/g, "\\'")}')"
+                    class="px-3.5 py-1.5 rounded-full bg-gem-surface hover:bg-gem-hover border border-gem-border/60 text-xs text-gem-muted hover:text-gem-text transition-colors">
+                    ${esc(q)}
+                </button>
+            `).join('')}
+        </div>
+    ` : '';
+
+    row.innerHTML = `
+        ${getSparkleAvatarSvg(false)}
+        <div class="flex-1 min-w-0">
+            <div class="ai-prose text-[15px]">${res.html}</div>
+            ${chartBlock}
+            <div class="flex items-center gap-1 mt-3">
+                <button type="button" class="copy-btn w-8 h-8 rounded-full hover:bg-gem-hover text-gem-faint hover:text-gem-text flex items-center justify-center transition-colors" title="Copy response">
+                    <i class="ph ph-copy text-base"></i>
+                </button>
+            </div>
+            ${followUpsBlock}
         </div>
     `;
-    stream.appendChild(div);
 
-    if (chartId && res.chart && typeof Chart !== 'undefined') {
-        const ctx = document.getElementById(chartId).getContext('2d');
-        const chartObj = new Chart(ctx, {
-            type: res.chart.type,
-            data: res.chart.data,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: res.chart.type === 'doughnut', position: 'bottom', labels: { color: '#a1a1aa', boxWidth: 12 } }
-                },
-                scales: res.chart.type === 'doughnut' ? {} : {
-                    y: { beginAtZero: true, grid: { color: '#27272a' }, ticks: { color: '#a1a1aa' } },
-                    x: { grid: { display: false }, ticks: { color: '#a1a1aa' } }
-                }
-            }
-        });
-        state.activeCharts.push(chartObj);
+    const copyBtn = row.querySelector('.copy-btn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => copyTextFallback(res.plainText || ''));
     }
+
+    stream.appendChild(row);
+
+    if (res.chart && chartId && typeof Chart !== 'undefined') {
+        const canvas = document.getElementById(chartId);
+        if (canvas) {
+            const isDoughnut = res.chart.type === 'doughnut';
+            const chartInstance = new Chart(canvas.getContext('2d'), {
+                type: res.chart.type,
+                data: res.chart.data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: isDoughnut ? '68%' : undefined,
+                    plugins: {
+                        legend: {
+                            display: isDoughnut,
+                            position: 'bottom',
+                            labels: { color: '#9aa0a6', boxWidth: 10, padding: 14 }
+                        }
+                    },
+                    scales: isDoughnut ? {} : {
+                        x: { grid: { display: false }, ticks: { color: '#9aa0a6' } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9aa0a6' } }
+                    }
+                }
+            });
+            state.activeCharts.push(chartInstance);
+        }
+    }
+
     scrollToBottom();
 }
 
-function showToast(msg, type = 'success') {
-    const c = document.getElementById('toast-container');
-    const el = document.createElement('div');
-    el.className = `px-4 py-2.5 rounded-xl border text-white text-xs font-medium shadow-xl animate-fade-up ${type === 'error' ? 'bg-red-950/90 border-red-500/40' : 'bg-dark-card border-brand/40'}`;
-    el.textContent = msg;
-    c.appendChild(el);
-    setTimeout(() => el.remove(), 3000);
+function copyTextFallback(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard', 'success');
+    } catch (e) {
+        showToast('Could not copy text', 'error');
+    }
+    document.body.removeChild(ta);
 }
 
-// ==================== GLOBAL APP CONTROLLER ====================
-window.app = {
-    cancelAutoRedirect() {
-        if (state.redirectTimer) clearInterval(state.redirectTimer);
-        document.getElementById('auto-redirect-notice').classList.add('hidden');
+function showToast(msg, type = 'info') {
+    const c = document.getElementById('toast-container');
+    if (!c) return;
+    const el = document.createElement('div');
+    const bg = type === 'error' ? 'bg-red-500/95' : type === 'success' ? 'bg-gem-surface border border-gem-border' : 'bg-gem-surface border border-gem-border';
+    el.className = `${bg} text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl animate-fade-up`;
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+    }, 2400);
+}
+
+// ==================== RECENT CHATS SIDEBAR ====================
+function renderRecentChats() {
+    const list = document.getElementById('recent-chats-list');
+    if (!list) return;
+    if (!state.chats.length) {
+        list.innerHTML = `<div class="text-xs text-gem-faint px-3 py-3">No recent chats</div>`;
+        return;
+    }
+    list.innerHTML = state.chats.map(c => {
+        const active = c.id === state.currentChatId;
+        return `
+            <div class="group flex items-center gap-1 rounded-full ${active ? 'bg-gem-hover text-white' : 'text-gem-muted hover:bg-gem-hover/60 hover:text-gem-text'} transition-colors">
+                <button onclick="app.loadChat('${esc(c.id)}')" class="flex-1 min-w-0 text-left px-3.5 py-2 text-xs font-medium truncate">
+                    ${esc(c.title)}
+                </button>
+                <button onclick="app.deleteChat('${esc(c.id)}', event)" aria-label="Delete chat" class="opacity-0 group-hover:opacity-100 w-7 h-7 rounded-full hover:bg-gem-border/60 flex items-center justify-center mr-1 shrink-0 transition-opacity">
+                    <i class="ph ph-trash text-xs"></i>
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+// ==================== PUBLIC APP CONTROLLER ====================
+const app = {
+    toggleDesktopSidebar() {
+        document.getElementById('sidebar').classList.toggle('is-collapsed');
     },
 
-    signOutUser() {
-        signOut(auth).then(() => {
-            window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
-        });
-    },
-
-    toggleSidebar(open) {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-        if (open) {
-            sidebar.classList.remove('-translate-x-full');
-            overlay.classList.remove('hidden');
+    toggleMobileSidebar(show) {
+        const sb = document.getElementById('sidebar');
+        const ov = document.getElementById('sidebar-overlay');
+        if (show) {
+            sb.classList.remove('-translate-x-full');
+            ov.classList.remove('hidden');
         } else {
-            sidebar.classList.add('-translate-x-full');
-            overlay.classList.add('hidden');
+            sb.classList.add('-translate-x-full');
+            ov.classList.add('hidden');
+        }
+    },
+
+    toggleAccountPopover() {
+        document.getElementById('account-popover').classList.toggle('hidden');
+    },
+
+    async refreshWorkspaceData(isManual = false) {
+        if (!state.effectiveUid) return;
+        document.getElementById('account-popover').classList.add('hidden');
+        await fetchWorkspaceFromFirebase(state.effectiveUid, isManual);
+    },
+
+    async toggleTaskFromChat(taskId, btnEl) {
+        if (!state.effectiveUid) return;
+        const task = state.tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        const nextStatus = task.status === 'done' ? 'todo' : 'done';
+        const nextCompletedAt = nextStatus === 'done' ? new Date().toISOString() : null;
+
+        // Optimistic UI update
+        task.status = nextStatus;
+        task.completedAt = nextCompletedAt;
+        saveWorkspaceCache(state.effectiveUid);
+
+        if (btnEl) {
+            const titleEl = btnEl.parentElement.querySelector('.text-sm');
+            if (nextStatus === 'done') {
+                btnEl.className = 'w-6 h-6 rounded-full border-2 bg-coral border-coral text-white flex items-center justify-center shrink-0 transition-colors';
+                if (titleEl) titleEl.classList.add('line-through', 'text-gem-muted');
+            } else {
+                btnEl.className = 'w-6 h-6 rounded-full border-2 border-gem-muted hover:border-coral text-transparent flex items-center justify-center shrink-0 transition-colors';
+                if (titleEl) titleEl.classList.remove('line-through', 'text-gem-muted');
+            }
+        }
+
+        try {
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid, 'tasks', taskId), {
+                status: nextStatus,
+                completedAt: nextCompletedAt
+            });
+            showToast(nextStatus === 'done' ? 'Task marked done' : 'Task reopened', 'success');
+        } catch (err) {
+            console.error('Task update failed:', err);
+            showToast('Could not sync task status', 'error');
         }
     },
 
     startNewChat() {
+        cancelPendingGeneration();
         state.currentChatId = null;
         state.activeCharts.forEach(c => c.destroy());
         state.activeCharts = [];
-        document.getElementById('chat-messages').innerHTML = '';
-        document.getElementById('chat-messages').classList.add('hidden');
+        const stream = document.getElementById('chat-messages');
+        stream.innerHTML = '';
+        stream.classList.add('hidden');
         document.getElementById('welcome-state').classList.remove('hidden');
         renderRecentChats();
-        this.toggleSidebar(false);
+        this.toggleMobileSidebar(false);
     },
 
     loadChat(chatId) {
         const chat = state.chats.find(c => c.id === chatId);
         if (!chat) return;
+        cancelPendingGeneration();
         state.currentChatId = chat.id;
         state.activeCharts.forEach(c => c.destroy());
         state.activeCharts = [];
 
         document.getElementById('welcome-state').classList.add('hidden');
         const stream = document.getElementById('chat-messages');
-        stream.classList.remove('hidden');
         stream.innerHTML = '';
+        stream.classList.remove('hidden');
 
-        (chat.messages || []).forEach(m => {
-            if (m.role === 'user') appendUserBubble(m.text);
-            else appendAiBubble(generateResponse(m.promptRef || m.text));
+        chat.turns.forEach(prompt => {
+            appendUserBubble(prompt);
+            appendAiBubble(generateResponse(prompt));
         });
+
         renderRecentChats();
-        this.toggleSidebar(false);
+        this.toggleMobileSidebar(false);
     },
 
-    deleteChat(chatId) {
+    deleteChat(chatId, e) {
+        if (e) e.stopPropagation();
         state.chats = state.chats.filter(c => c.id !== chatId);
-        saveChatsToStorage();
+        saveChatsToLocal();
         if (state.currentChatId === chatId) this.startNewChat();
         else renderRecentChats();
     },
 
-    async toggleTaskInFirestore(taskId, isChecked) {
-        if (!state.effectiveUid) return;
-        try {
-            await updateDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid, 'tasks', taskId), {
-                status: isChecked ? 'done' : 'todo',
-                completedAt: isChecked ? new Date().toISOString() : null
-            });
-            showToast(isChecked ? 'Task marked as done!' : 'Task reopened.');
-        } catch (e) {
-            console.error('Task update failed:', e);
-            showToast('Could not update task in Firestore', 'error');
-        }
+    confirmClearChats() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => modal.classList.remove('opacity-0'));
+        document.getElementById('confirm-action-btn').onclick = () => {
+            state.chats = [];
+            saveChatsToLocal();
+            this.startNewChat();
+            this.closeConfirmModal();
+            showToast('Chat history cleared', 'success');
+        };
     },
 
-    handleFormSubmit(e) {
-        e.preventDefault();
-        const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if (!text) return;
-        input.value = '';
-        input.style.height = 'auto';
-        document.getElementById('composer-hints').classList.add('hidden');
-        this.submitPrompt(text);
+    closeConfirmModal() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
     },
 
-    submitPrompt(text) {
-        document.getElementById('welcome-state').classList.add('hidden');
-        const stream = document.getElementById('chat-messages');
-        stream.classList.remove('hidden');
-
-        appendUserBubble(text);
-
-        const thinking = document.createElement('div');
-        thinking.className = 'flex items-start gap-3 animate-fade-up';
-        thinking.innerHTML = `
-            <div class="w-8 h-8 rounded-xl bg-brand/15 border border-brand/25 text-brand flex items-center justify-center shrink-0">
-                <i class="ph-fill ph-sparkle text-base animate-spin"></i>
-            </div>
-            <div class="flex-1 max-w-sm space-y-2 pt-1">
-                <div class="text-xs font-medium text-brand">Analyzing live Firestore data...</div>
-                <div class="h-3 rounded-full thinking-shimmer w-3/4"></div>
-                <div class="h-3 rounded-full thinking-shimmer w-1/2"></div>
-            </div>
-        `;
-        stream.appendChild(thinking);
-        scrollToBottom();
-
-        setTimeout(() => {
-            thinking.remove();
-            appendAiBubble(generateResponse(text));
-            this.persistTurn(text);
-        }, 350);
-    },
-
-    persistTurn(userPrompt) {
-        const now = Date.now();
-        let chat = state.chats.find(c => c.id === state.currentChatId);
-        if (!chat) {
-            chat = { id: `chat_${now}`, title: userPrompt.slice(0, 42), updatedAt: now, messages: [] };
-            state.currentChatId = chat.id;
-            state.chats.unshift(chat);
-        }
-        chat.updatedAt = now;
-        chat.messages.push({ role: 'user', text: userPrompt }, { role: 'ai', promptRef: userPrompt });
-        saveChatsToStorage();
-        renderRecentChats();
-    },
-
-    // ==================== PREDEFINED QUESTIONS MODAL ====================
     openQuestionsModal() {
+        this.toggleMobileSidebar(false);
         const modal = document.getElementById('questions-modal');
         const panel = document.getElementById('questions-panel');
+        document.getElementById('question-search').value = '';
+        state.selectedCategory = 'all';
+        this.renderCategoryTabs();
+        this.renderQuestionsList();
+
         modal.classList.remove('hidden');
         requestAnimationFrame(() => {
             modal.classList.remove('opacity-0');
             panel.classList.remove('translate-y-full', 'md:scale-95');
             panel.classList.add('translate-y-0', 'md:scale-100');
         });
-        this.renderCategories();
-        this.renderQuestionsList();
     },
 
     closeQuestionsModal() {
@@ -1686,104 +1802,225 @@ window.app = {
         setTimeout(() => modal.classList.add('hidden'), 220);
     },
 
-    setCategory(catId) {
+    selectCategory(catId) {
         state.selectedCategory = catId;
-        this.renderCategories();
+        this.renderCategoryTabs();
         this.renderQuestionsList();
     },
 
-    renderCategories() {
-        document.getElementById('question-category-tabs').innerHTML = QUESTION_CATEGORIES.map(c => {
+    renderCategoryTabs() {
+        const container = document.getElementById('question-category-tabs');
+        container.innerHTML = QUESTION_CATEGORIES.map(c => {
             const active = state.selectedCategory === c.id;
-            return `<button onclick="app.setCategory('${c.id}')" class="min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-brand text-white' : 'bg-dark-card text-text-muted hover:text-white border border-dark-border'}">
-                <i class="ph-bold ${c.icon}"></i> ${c.label}
-            </button>`;
+            return `
+                <button type="button" onclick="app.selectCategory('${c.id}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-coral text-white' : 'bg-gem-bg text-gem-muted hover:text-gem-text'}">
+                    ${esc(c.label)}
+                </button>
+            `;
         }).join('');
     },
 
     renderQuestionsList() {
-        const q = (document.getElementById('question-search').value || '').toLowerCase();
-        const filtered = PREDEFINED_QUESTIONS.filter(item => {
-            const matchCat = state.selectedCategory === 'all' || item.category === state.selectedCategory;
-            const matchQ = !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-            return matchCat && matchQ;
-        });
+        const q = (document.getElementById('question-search').value || '').trim().toLowerCase();
         const container = document.getElementById('questions-list-container');
+        const filtered = PREDEFINED_QUESTIONS.filter(item => {
+            const catOk = state.selectedCategory === 'all' || item.category === state.selectedCategory;
+            const textOk = !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+            return catOk && textOk;
+        });
+
         if (filtered.length === 0) {
-            container.innerHTML = `<div class="text-center py-10 text-sm text-text-muted">No matching questions found.</div>`;
+            container.innerHTML = `<div class="text-center text-sm text-gem-muted py-10">No matching questions found.</div>`;
             return;
         }
+
         container.innerHTML = filtered.map(item => `
-            <button onclick="app.selectPredefinedQuestion('${item.text.replace(/'/g, "\\'")}')" class="w-full text-left p-3.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-center justify-between gap-3 group">
-                <div>
-                    <div class="text-sm font-semibold text-white group-hover:text-brand transition-colors">${esc(item.text)}</div>
-                    <div class="text-xs text-text-muted mt-0.5">${esc(item.desc)}</div>
+            <button type="button" onclick="app.pickQuestion('${esc(item.text).replace(/'/g, "\\'")}')"
+                class="w-full text-left p-3.5 rounded-2xl hover:bg-gem-surface border border-transparent hover:border-gem-border/60 transition-colors flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="text-sm font-medium text-gem-text">${esc(item.text)}</div>
+                    <div class="text-xs text-gem-muted mt-0.5">${esc(item.desc)}</div>
                 </div>
-                <i class="ph-bold ph-arrow-right text-text-faint group-hover:text-brand shrink-0"></i>
+                <i class="ph ph-arrow-up-right text-gem-faint text-base shrink-0 mt-0.5"></i>
             </button>
         `).join('');
     },
 
-    selectPredefinedQuestion(text) {
+    pickQuestion(text) {
         this.closeQuestionsModal();
         this.submitPrompt(text);
     },
 
-    // ==================== CUSTOM CONFIRM MODAL ====================
-    confirmClearChats() {
-        document.getElementById('confirm-title').textContent = 'Clear Chat History?';
-        document.getElementById('confirm-desc').textContent = 'This will remove all saved conversations on this device.';
-        document.getElementById('confirm-action-btn').onclick = () => {
-            this.closeConfirmModal();
-            state.chats = [];
-            saveChatsToStorage();
-            this.startNewChat();
-            showToast('Chat history cleared.');
-        };
-        const m = document.getElementById('confirm-modal');
-        m.classList.remove('hidden');
-        requestAnimationFrame(() => m.classList.remove('opacity-0'));
+    handleFormSubmit(e) {
+        e.preventDefault();
+        if (state.isGenerating) {
+            cancelPendingGeneration();
+            return;
+        }
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        input.style.height = 'auto';
+        updateSendButtonState();
+        document.getElementById('composer-hints').classList.add('hidden');
+        this.submitPrompt(text);
     },
 
-    closeConfirmModal() {
-        const m = document.getElementById('confirm-modal');
-        m.classList.add('opacity-0');
-        setTimeout(() => m.classList.add('hidden'), 200);
+    submitPrompt(text) {
+        if (state.isGenerating) return;
+        state.isGenerating = true;
+        updateSendButtonState();
+
+        document.getElementById('welcome-state').classList.add('hidden');
+        const stream = document.getElementById('chat-messages');
+        stream.classList.remove('hidden');
+
+        appendUserBubble(text);
+
+        // Gemini-style animated sparkle + context-aware status + 3 tapered shimmer bars
+        const [phase1, phase2] = getThinkingPhases(text);
+        const thinking = document.createElement('div');
+        thinking.className = 'flex items-start gap-3.5 animate-fade-up';
+        thinking.innerHTML = `
+            ${getSparkleAvatarSvg(true)}
+            <div class="flex-1 max-w-lg space-y-2.5 pt-1">
+                <div class="thinking-status text-xs font-medium text-gem-muted transition-opacity duration-200">${esc(phase1)}</div>
+                <div class="space-y-2 pt-0.5">
+                    <div class="h-2.5 rounded-full thinking-bar w-[88%]"></div>
+                    <div class="h-2.5 rounded-full thinking-bar w-[68%]"></div>
+                    <div class="h-2.5 rounded-full thinking-bar w-[42%]"></div>
+                </div>
+            </div>
+        `;
+        state.thinkingRowEl = thinking;
+        stream.appendChild(thinking);
+        scrollToBottom();
+
+        // Natural randomized delay between 1100ms and 1750ms
+        const totalDelay = 1100 + Math.floor(Math.random() * 651);
+        const midDelay = Math.floor(totalDelay * 0.5);
+
+        const midTimer = setTimeout(() => {
+            const statusEl = thinking.querySelector('.thinking-status');
+            if (statusEl) {
+                statusEl.style.opacity = '0';
+                const swapTimer = setTimeout(() => {
+                    statusEl.textContent = phase2;
+                    statusEl.style.opacity = '1';
+                }, 140);
+                state.pendingTimeouts.push(swapTimer);
+            }
+        }, midDelay);
+
+        const doneTimer = setTimeout(() => {
+            if (state.thinkingRowEl) {
+                state.thinkingRowEl.remove();
+                state.thinkingRowEl = null;
+            }
+            state.pendingTimeouts = [];
+            state.isGenerating = false;
+            updateSendButtonState();
+
+            appendAiBubble(generateResponse(text));
+            this.persistTurn(text);
+        }, totalDelay);
+
+        state.pendingTimeouts.push(midTimer, doneTimer);
+    },
+
+    persistTurn(userPrompt) {
+        if (!state.currentChatId) {
+            const id = `chat_${Date.now()}`;
+            state.currentChatId = id;
+            state.chats.unshift({ id, title: userPrompt.slice(0, 48), turns: [userPrompt] });
+        } else {
+            const chat = state.chats.find(c => c.id === state.currentChatId);
+            if (chat) chat.turns.push(userPrompt);
+        }
+        saveChatsToLocal();
+        renderRecentChats();
+    },
+
+    signOutUser() {
+        signOut(auth).then(() => {
+            window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
+        });
     }
 };
 
-// ==================== AUTO-EXPANDING TEXTAREA & KEYBOARD SLASH COMMANDS ====================
+window.app = app;
+
+// ==================== COMPOSER & SLASH COMMANDS ====================
 const chatInput = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-btn');
+const sendBtnIcon = document.getElementById('send-btn-icon');
 const hintsEl = document.getElementById('composer-hints');
 
+function updateSendButtonState() {
+    if (state.isGenerating) {
+        sendBtn.className = 'w-11 h-11 rounded-full bg-gem-hover hover:bg-gem-border text-gem-text flex items-center justify-center shrink-0 transition-all';
+        sendBtn.setAttribute('aria-label', 'Stop generating');
+        sendBtnIcon.className = 'ph-fill ph-stop text-base';
+        return;
+    }
+
+    sendBtn.setAttribute('aria-label', 'Send message');
+    sendBtnIcon.className = 'ph-fill ph-paper-plane-right text-lg';
+    const hasText = chatInput.value.trim().length > 0;
+    if (hasText) {
+        sendBtn.className = 'w-11 h-11 rounded-full bg-coral hover:bg-coral-hover text-white flex items-center justify-center shrink-0 transition-all active:scale-95';
+    } else {
+        sendBtn.className = 'w-11 h-11 rounded-full bg-gem-hover text-gem-faint flex items-center justify-center shrink-0 transition-all';
+    }
+}
+
 function renderSlashHints() {
+    const val = chatInput.value;
+    if (!val.startsWith('/')) {
+        hintsEl.classList.add('hidden');
+        state.slashMatches = [];
+        return;
+    }
+    const q = val.slice(1).trim().toLowerCase();
+    state.slashMatches = PREDEFINED_QUESTIONS.filter(item =>
+        !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)
+    ).slice(0, 6);
+
     if (state.slashMatches.length === 0) {
         hintsEl.classList.add('hidden');
         return;
     }
-    hintsEl.innerHTML = state.slashMatches.map((m, idx) => `
-        <button type="button" onclick="app.submitPrompt('${m.text.replace(/'/g, "\\'")}'); document.getElementById('chat-input').value=''; document.getElementById('chat-input').style.height='auto'; document.getElementById('composer-hints').classList.add('hidden');"
-            class="w-full text-left px-3 py-2.5 rounded-lg text-xs flex items-center justify-between transition-colors ${idx === state.slashIndex ? 'bg-dark-hover text-white' : 'text-text-muted hover:bg-dark-hover hover:text-white'}">
-            <span class="truncate pr-2">${esc(m.text)}</span>
-            <span class="text-[10px] text-brand uppercase font-semibold shrink-0">${m.category}</span>
+
+    state.slashIndex = Math.min(state.slashIndex, state.slashMatches.length - 1);
+    hintsEl.innerHTML = state.slashMatches.map((item, idx) => `
+        <button type="button" data-idx="${idx}" class="w-full text-left px-3.5 py-2.5 rounded-xl flex flex-col transition-colors ${idx === state.slashIndex ? 'bg-gem-hover text-white' : 'text-gem-text hover:bg-gem-hover/60'}">
+            <span class="text-xs font-medium">${esc(item.text)}</span>
+            <span class="text-[11px] text-gem-muted">${esc(item.desc)}</span>
         </button>
     `).join('');
+
+    hintsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const picked = state.slashMatches[Number(btn.dataset.idx)];
+            if (picked) {
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+                hintsEl.classList.add('hidden');
+                updateSendButtonState();
+                app.submitPrompt(picked.text);
+            }
+        });
+    });
+
     hintsEl.classList.remove('hidden');
 }
 
 chatInput.addEventListener('input', () => {
     chatInput.style.height = 'auto';
-    chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + 'px';
-
-    const val = chatInput.value.trim().toLowerCase();
-    if (!val.startsWith('/')) {
-        state.slashMatches = [];
-        hintsEl.classList.add('hidden');
-        return;
-    }
-    const query = val.slice(1);
-    state.slashMatches = PREDEFINED_QUESTIONS.filter(q => !query || q.text.toLowerCase().includes(query)).slice(0, 6);
-    state.slashIndex = 0;
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + 'px';
+    updateSendButtonState();
     renderSlashHints();
 });
 
@@ -1803,12 +2040,13 @@ chatInput.addEventListener('keydown', (e) => {
         }
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            const chosen = state.slashMatches[state.slashIndex];
-            if (chosen) {
+            const picked = state.slashMatches[state.slashIndex];
+            if (picked) {
                 chatInput.value = '';
                 chatInput.style.height = 'auto';
                 hintsEl.classList.add('hidden');
-                app.submitPrompt(chosen.text);
+                updateSendButtonState();
+                app.submitPrompt(picked.text);
             }
             return;
         }
@@ -1820,8 +2058,76 @@ chatInput.addEventListener('keydown', (e) => {
 
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        document.getElementById('chat-form').requestSubmit();
+        app.handleFormSubmit(e);
     }
+});
+
+// Close popovers & modals on outside click / Escape
+document.addEventListener('click', (e) => {
+    const pop = document.getElementById('account-popover');
+    const btn = document.getElementById('account-menu-btn');
+    if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('hidden');
+    }
+});
+
+document.getElementById('questions-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'questions-modal') app.closeQuestionsModal();
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        app.closeQuestionsModal();
+        app.closeConfirmModal();
+        document.getElementById('account-popover').classList.add('hidden');
+    }
+});
+
+// Periodically update relative cache age text
+setInterval(updateCacheAgeUI, 60000);
+
+// ==================== AUTH BOOTSTRAP ====================
+onAuthStateChanged(auth, async (u) => {
+    if (!u) {
+        window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
+        return;
+    }
+
+    state.user = u;
+    if (VIEW_AS_UID && u.uid === ORION_ID) {
+        state.effectiveUid = VIEW_AS_UID;
+        const banner = document.getElementById('orion-banner');
+        const bText = document.getElementById('orion-banner-text');
+        if (banner && bText) {
+            bText.textContent = `Orion : ${VIEW_AS_UID}`;
+            banner.classList.remove('hidden');
+        }
+    } else {
+        state.effectiveUid = u.uid;
+    }
+
+    loadChatsFromLocal(state.effectiveUid);
+
+    const cached = loadWorkspaceCache(state.effectiveUid);
+    const cacheIsFresh = cached && (Date.now() - cached.timestamp) < CACHE_TTL_MS;
+
+    if (cached) {
+        state.profile = cached.profile || state.profile;
+        state.tasks = cached.tasks || [];
+        state.logs = cached.logs || [];
+        state.cacheTimestamp = cached.timestamp;
+        rebuildProjectsSet();
+        renderUserIdentity();
+        updateCacheAgeUI();
+    }
+
+    // Reveal UI immediately if cached, otherwise fetch first
+    if (!cacheIsFresh) {
+        await fetchWorkspaceFromFirebase(state.effectiveUid, false);
+    }
+
+    document.getElementById('auth-loading-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
 });
 </script>
 </body>
