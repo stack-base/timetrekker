@@ -2263,13 +2263,16 @@ function renderInsights() {
     const avgSess = c.logs.length ? Math.round(c.totalFocusMins / c.logs.length) : 0;
 
     const rangeLabel = r === 'week' ? 'last 7 days' : r === 'month' ? 'last 30 days' : 'last 12 months';
-    const highlights = buildInsightHighlights(c, n);
 
     // recent sessions
     const recent = [...c.logs].sort((a, b) => b.d - a.d).slice(0, 20);
 
-    const sec = (id, inner) => `<div data-ins-section="${id}" class="space-y-6 mb-6">${inner}</div>`;
-    const tabs = [['overview', 'Overview', 'ph-squares-four'], ['focus', 'Focus', 'ph-timer'], ['tasks', 'Tasks', 'ph-check-circle'], ['projects', 'Projects', 'ph-folders'], ['activity', 'Activity', 'ph-pulse']];
+    const peakH = c.hours.indexOf(Math.max(...c.hours));
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const bestDayI = c.weekdays.indexOf(Math.max(...c.weekdays));
+    const smartText = c.logs.length > 5
+        ? `You are most productive around ${fmtHr(peakH)} and your best day is ${dayNames[bestDayI]}, ${n}. Keep it up!`
+        : `Not enough data to generate insights yet, ${n}. Start tracking your focus sessions!`;
 
     root.innerHTML = `
         <div class="pt-2 pb-6">
@@ -2283,146 +2286,85 @@ function renderInsights() {
             </div>
         </div>
 
-        ${sec('overview', `
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-${Math.min(highlights.length, 4)} gap-5">
-                ${highlights.map(h => `
-                    <div class="ins-card p-6 flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-gem-bg/70 flex items-center justify-center shrink-0"><i class="ph ${h.icon} text-2xl ${h.color}"></i></div>
-                        <div class="min-w-0">
-                            <div class="text-base font-semibold text-white">${esc(h.title)}</div>
-                            <div class="text-sm text-gem-muted mt-1.5 leading-relaxed">${esc(h.text)}</div>
-                        </div>
-                    </div>`).join('')}
-            </div>
-            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
-                ${insBig('Total focus', fmtMin(c.totalFocusMins), 'All time', 'text-coral-soft', 'ph-timer')}
-                ${insBig('This week', fmtMin(c.weekFocusMins), 'Since Monday', 'text-coral-soft', 'ph-calendar-blank')}
-                ${insBig('Today', fmtMin(c.todayFocusMins), 'Logged so far', 'text-coral-soft', 'ph-sun')}
-                ${insBig('Tasks done', String(done.length), `${tasksWeek} this week`, 'text-blue-400', 'ph-check-circle')}
-                ${insBig('Streak', plural(c.streak, 'day'), `Longest: ${c.longestStreak}`, 'text-purple-400', 'ph-flame')}
-                <div class="ins-card p-6 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-xs font-medium text-gem-muted uppercase tracking-wider">Completion</div>
-                        <div class="text-xs text-gem-faint mt-2">Done vs all tasks</div>
-                    </div>
-                    ${insRing(c.completionRate)}
+        <div class="space-y-5">
+            <div class="rounded-2xl border border-coral/20 bg-coral/5 p-4 flex items-start gap-3">
+                <i class="ph-fill ph-lightbulb text-coral-soft text-xl mt-0.5"></i>
+                <div class="text-sm text-gem-muted">
+                    <span class="block text-white font-semibold mb-1">Smart Insights</span>
+                    <span>${esc(smartText)}</span>
                 </div>
             </div>
-            ${insChartCard('focus', 'Focus trend', 'Total focus hours across the selected range. Spot consistency and long-term habits.', 'ins-focus', 'h-80')}
-            <div class="ins-card p-6 sm:p-8">
-                <h3 class="font-display text-lg font-medium text-white">Today's timeline</h3>
-                <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Focus minutes per hour today — see when your flow state kicks in.</p>
-                <div class="h-64 w-full relative"><canvas id="ins-today"></canvas></div>
-            </div>
-        `)}
 
-        ${sec('focus', `
-            <div class="grid grid-cols-2 xl:grid-cols-4 gap-5">
-                ${insBig('Avg session', `${avgSess}m`, 'Per completed pomo', 'text-white', 'ph-hourglass')}
-                ${insBig('Morning focus', fmtMin(c.morningMins), 'Before 12 PM', 'text-amber-400', 'ph-sun-horizon')}
-                ${insBig('Night focus', fmtMin(c.nightMins), 'After 8 PM', 'text-indigo-400', 'ph-moon-stars')}
-                ${insBig('Sessions', String(c.logs.length), 'All time', 'text-coral-soft', 'ph-list-numbers')}
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+                ${insKpi('Total Focus', fmtMin(c.totalFocusMins), 'All time', 'text-coral-soft')}
+                ${insKpi('This Week', fmtMin(c.weekFocusMins), 'Since Monday', 'text-coral-soft')}
+                ${insKpi('Today', fmtMin(c.todayFocusMins), 'Logged so far', 'text-coral-soft')}
+                ${insKpi('Total Tasks', String(done.length), 'Completed', 'text-blue-400')}
+                ${insKpi('Week Tasks', String(tasksWeek), 'Done since Monday', 'text-blue-400')}
+                ${insKpi('Today Tasks', String(tasksToday), 'Done today', 'text-blue-400')}
+                ${insKpi('Completion %', c.completionRate + '%', 'Completed vs active tasks', 'text-emerald-400')}
+                ${insKpi('Avg Session', avgSess + 'm', 'Avg. duration of completed pomos')}
+                ${insKpi('Morning Focus', fmtMin(c.morningMins), 'Focus logged before 12 PM', 'text-amber-400')}
+                ${insKpi('Night Focus', fmtMin(c.nightMins), 'Focus logged after 8 PM', 'text-indigo-400')}
+                ${insKpi('Best Streak', plural(c.streak, 'day'), 'Consecutive days with focus', 'text-purple-400')}
+                ${insKpi('Projects', String(c.projectNames.size), 'Total active projects')}
             </div>
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                ${insChartCard('hourly', 'Hourly productivity', 'Focus minutes by hour of day — your biological prime time for deep work.', 'ins-hourly', 'h-80')}
-                ${insChartCard('weekday', 'Weekly performance', 'Focus distribution across weekdays — which days you are strongest.', 'ins-weekday', 'h-80')}
-            </div>
-            <div class="ins-card p-6 sm:p-8">
-                <h3 class="font-display text-lg font-medium text-white">Weekly focus, last 8 weeks</h3>
-                <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Hours of focus per week — a clear view of whether your habit is growing.</p>
-                <div class="h-72 w-full relative"><canvas id="ins-weeks"></canvas></div>
-            </div>
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <div class="ins-card p-6 sm:p-8">
-                    <h3 class="font-display text-lg font-medium text-white">Time of day</h3>
-                    <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">How your focus splits across the day.</p>
-                    <div id="ins-dayparts" class="space-y-5"></div>
-                </div>
-                <div class="ins-card p-6 sm:p-8">
-                    <h3 class="font-display text-lg font-medium text-white">Session lengths</h3>
-                    <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">How long your Pomodoros usually run.</p>
-                    <div id="ins-lengths" class="space-y-5"></div>
-                </div>
-            </div>
-        `)}
 
-        ${sec('tasks', `
-            <div class="grid grid-cols-2 xl:grid-cols-4 gap-5">
-                ${insBig('Completed', String(done.length), 'All time', 'text-blue-400', 'ph-check-circle')}
-                ${insBig('This week', String(tasksWeek), 'Done since Monday', 'text-blue-400', 'ph-calendar-check')}
-                ${insBig('Today', String(tasksToday), 'Done today', 'text-blue-400', 'ph-sun')}
-                ${insBig('Open tasks', String(c.todo.length), `${c.overdueTasks.length} overdue`, c.overdueTasks.length ? 'text-red-400' : 'text-white', 'ph-list-checks')}
+            <div class="ins-card p-5 sm:p-6">
+                <h3 class="font-display text-base font-medium text-white">Today's Timeline</h3>
+                <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Minute-by-minute breakdown of your focus sessions today. Helps pinpoint your daily peak flow states.</p>
+                <div class="h-[200px] w-full relative"><canvas id="ins-today"></canvas></div>
             </div>
-            ${insChartCard('task', 'Task completion', 'Tasks marked done. Compare with focus time to gauge execution efficiency.', 'ins-task', 'h-80')}
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <div class="ins-card p-6 sm:p-8">
-                    <h3 class="font-display text-lg font-medium text-white">Workload outlook</h3>
-                    <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Active tasks by due date, with the focus time they still need.</p>
-                    <div id="ins-outlook" class="space-y-5"></div>
-                </div>
-                <div class="ins-card p-6 sm:p-8 flex flex-col">
-                    <h3 class="font-display text-lg font-medium text-white">Task priorities</h3>
-                    <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Completed tasks by urgency — are you focused on high-impact work?</p>
-                    <div class="flex flex-col sm:flex-row items-center gap-8">
-                        <div class="h-56 w-56 relative shrink-0"><canvas id="ins-priority"></canvas></div>
-                        <div id="ins-priority-list" class="space-y-3.5 w-full"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="ins-card p-6 sm:p-8">
-                <h3 class="font-display text-lg font-medium text-white">Top tags</h3>
-                <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">The contexts and categories demanding most of your attention.</p>
-                <div id="ins-tag-list" class="space-y-4 max-w-2xl"></div>
-            </div>
-        `)}
 
-        ${sec('projects', `
-            <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
-                <div class="ins-card p-6 sm:p-8 xl:col-span-3">
-                    <h3 class="font-display text-lg font-medium text-white">Project distribution</h3>
-                    <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Where your focus time is being invested.</p>
-                    <div class="flex flex-col md:flex-row items-center gap-8">
-                        <div class="h-64 w-64 relative shrink-0"><canvas id="ins-project"></canvas></div>
-                        <div id="ins-project-list" class="space-y-3.5 w-full"></div>
-                    </div>
-                </div>
-                <div class="ins-card p-6 sm:p-8 xl:col-span-2">
-                    <h3 class="font-display text-lg font-medium text-white">Project progress</h3>
-                    <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Completed versus total tasks in each project.</p>
-                    <div id="ins-proj-progress" class="space-y-5"></div>
-                </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                ${insChartCard('focus', 'Focus Trend', 'Total focus duration across the selected range. Spot consistency and track long-term habits.', 'ins-focus', 'h-[250px]')}
+                ${insChartCard('task', 'Task Completion', 'Total number of tasks marked as done. Compare with your focus trend to gauge execution efficiency.', 'ins-task', 'h-[250px]')}
             </div>
-        `)}
 
-        ${sec('activity', `
-            <div class="ins-card p-6 sm:p-8">
-                <h3 class="font-display text-lg font-medium text-white">Focus calendar</h3>
-                <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Your last 16 weeks at a glance — darker squares mean more focus that day.</p>
-                ${renderHeatmap(c)}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                ${insChartCard('hourly', 'Hourly Productivity', 'Aggregated focus time per hour of the day. Discover your biological prime time for deep work.', 'ins-hourly', 'h-[250px]')}
+                ${insChartCard('weekday', 'Weekly Performance', 'Focus distribution across days of the week. Identifies which days you are historically most productive.', 'ins-weekday', 'h-[250px]')}
             </div>
-            <div class="ins-card p-6 sm:p-8">
-                <h3 class="font-display text-lg font-medium text-white">Personal records</h3>
-                <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Your best marks so far.</p>
-                <div id="ins-records" class="grid grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="ins-card p-5 sm:p-6 flex flex-col">
+                    <h3 class="font-display text-base font-medium text-white">Project Distribution</h3>
+                    <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Breaks down where your time is being invested across your active workflows.</p>
+                    <div class="h-[180px] w-full relative"><canvas id="ins-project"></canvas></div>
+                    <div id="ins-project-list" class="mt-4 space-y-2 max-h-40 overflow-y-auto"></div>
+                </div>
+                <div class="ins-card p-5 sm:p-6 flex flex-col">
+                    <h3 class="font-display text-base font-medium text-white">Task Priorities</h3>
+                    <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Tracks High, Medium and Low urgency tasks to ensure you are focusing on high-impact work.</p>
+                    <div class="h-[180px] w-full relative"><canvas id="ins-priority"></canvas></div>
+                    <div id="ins-priority-list" class="mt-4 space-y-2"></div>
+                </div>
+                <div class="ins-card p-5 sm:p-6 flex flex-col">
+                    <h3 class="font-display text-base font-medium text-white">Top Tags</h3>
+                    <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Highlights the primary contexts and categories demanding most of your attention.</p>
+                    <div id="ins-tag-list" class="space-y-3"></div>
+                </div>
             </div>
-            <div class="ins-card p-6 sm:p-8">
-                <h3 class="font-display text-lg font-medium text-white">Pomodoro records</h3>
-                <p class="text-sm text-gem-muted mt-1.5 mb-6 leading-relaxed">Each bar is a completed session across the last 14 days. Hover or long-press a bar for details.</p>
+
+            <div class="ins-card p-5 sm:p-6">
+                <h3 class="font-display text-base font-medium text-white">Pomodoro Records</h3>
+                <p class="text-xs text-gem-muted mt-1 mb-4 leading-relaxed">Each bar is a completed session across the last 14 days. Hover or long-press a bar for details.</p>
                 <div class="overflow-x-auto pb-2">
                     <div class="min-w-[560px] w-full">
                         <div class="flex text-[10px] text-gem-faint font-mono mb-2 pl-24">${['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'].map(t => `<span class="flex-1 border-l border-gem-border/60 pl-1">${t}</span>`).join('')}</div>
-                        <div id="ins-pomo-grid" class="space-y-1.5"></div>
+                        <div id="ins-pomo-grid" class="space-y-1"></div>
                     </div>
                 </div>
             </div>
+
             <div class="ins-card overflow-hidden">
-                <div class="px-6 sm:px-8 py-5 border-b border-gem-border/50 flex items-center justify-between">
-                    <h3 class="font-display text-lg font-medium text-white">Recent sessions</h3>
-                    <span class="text-xs text-gem-faint">Last ${recent.length}</span>
+                <div class="px-5 sm:px-6 py-4 border-b border-gem-border/50 flex items-center justify-between">
+                    <h3 class="font-display text-base font-medium text-white">Recent Sessions Log</h3>
+                    <span class="text-xs text-gem-faint">Showing last ${recent.length} sessions</span>
                 </div>
                 <div id="ins-sessions" class="divide-y divide-gem-border/40"></div>
             </div>
-        `)}
+        </div>
     `;
 
     // ---- fill lists ----
@@ -2467,55 +2409,6 @@ function renderInsights() {
             <div class="text-sm font-mono text-coral-soft shrink-0">${l.dur}m</div>
         </div>`).join('') : `<div class="px-6 py-8 text-sm text-gem-muted italic text-center">No sessions logged yet.</div>`;
 
-    // outlook
-    const rem = (list) => list.reduce((a, t) => a + c.remMin(t), 0);
-    const later = c.todo.filter(t => t.dueDate && t.dueDate > c.weekEnd);
-    const restWeek = c.todo.filter(t => t.dueDate && t.dueDate > c.tomorrow && t.dueDate <= c.weekEnd);
-    const outlook = [['Overdue', c.overdueTasks, '#ef4444'], ['Today', c.todayTasks, '#ff5757'], ['Tomorrow', c.tomorrowTasks, '#f59e0b'], ['Rest of week', restWeek, '#3b82f6'], ['Later', later, '#8b5cf6'], ['No due date', c.undatedTasks, '#6b7280']];
-    const oMax = Math.max(1, ...outlook.map(o => o[1].length));
-    document.getElementById('ins-outlook').innerHTML = outlook.map(o => `
-        <div>
-            <div class="flex items-center justify-between text-xs mb-1.5"><span class="text-gem-text font-medium">${o[0]}</span><span class="text-gem-muted">${plural(o[1].length, 'task')} · ${fmtMin(rem(o[1]))}</span></div>
-            <div class="rank-bar"><span style="width:${o[1].length ? Math.max(5, Math.round(o[1].length / oMax * 100)) : 0}%;background:${o[2]}"></span></div>
-        </div>`).join('');
-
-    // dayparts
-    const sumH = (a, b) => { let t = 0; for (let h = a; h < b; h++) t += c.hours[h]; return t; };
-    const dp = [['Morning · 5 AM – 12 PM', sumH(5, 12), 'ph-sun-horizon', '#f59e0b'], ['Afternoon · 12 – 5 PM', sumH(12, 17), 'ph-sun', '#ff8a65'], ['Evening · 5 – 9 PM', sumH(17, 21), 'ph-sunset', '#8b5cf6'], ['Night · 9 PM – 5 AM', sumH(21, 24) + sumH(0, 5), 'ph-moon-stars', '#6366f1']];
-    document.getElementById('ins-dayparts').innerHTML = dp.map(d => `
-        <div>
-            <div class="flex items-center justify-between text-xs mb-1.5"><span class="flex items-center gap-2 text-gem-text font-medium"><i class="ph ${d[2]}" style="color:${d[3]}"></i>${d[0]}</span><span class="text-gem-muted">${fmtMin(d[1])} · ${pct(d[1], c.totalFocusMins)}%</span></div>
-            <div class="rank-bar"><span style="width:${c.totalFocusMins ? Math.max(3, pct(d[1], c.totalFocusMins)) : 0}%;background:${d[3]}"></span></div>
-        </div>`).join('');
-
-    // lengths
-    const buckets = [['15 min or less', (x) => x <= 15], ['16 – 25 min', (x) => x > 15 && x <= 25], ['26 – 45 min', (x) => x > 25 && x <= 45], ['46 – 60 min', (x) => x > 45 && x <= 60], ['Over 60 min', (x) => x > 60]];
-    document.getElementById('ins-lengths').innerHTML = buckets.map(b => {
-        const n = c.logs.filter(l => b[1](l.dur)).length;
-        return `<div><div class="flex items-center justify-between text-xs mb-1.5"><span class="text-gem-text font-medium">${b[0]}</span><span class="text-gem-muted">${plural(n, 'session')} · ${pct(n, c.logs.length)}%</span></div><div class="rank-bar"><span style="width:${c.logs.length ? Math.max(n ? 4 : 0, pct(n, c.logs.length)) : 0}%"></span></div></div>`;
-    }).join('');
-
-    // records
-    const topDay = Object.entries(c.minsByDay).sort((a, b) => b[1] - a[1])[0];
-    const topSess = Object.entries(c.sessByDay).sort((a, b) => b[1] - a[1])[0];
-    const longest = [...c.logs].sort((a, b) => b.dur - a.dur)[0];
-    const doneByDay = {}; done.forEach(t => { const d = c.doneDay(t); if (d) doneByDay[d] = (doneByDay[d] || 0) + 1; });
-    const topTasks = Object.entries(doneByDay).sort((a, b) => b[1] - a[1])[0];
-    const rec = [
-        ['Best focus day', topDay ? fmtMin(topDay[1]) : '—', topDay ? fmtShortDay(topDay[0]) : 'No data'],
-        ['Most sessions in a day', topSess ? String(topSess[1]) : '—', topSess ? fmtShortDay(topSess[0]) : 'No data'],
-        ['Longest session', longest ? `${longest.dur}m` : '—', longest ? (longest.taskTitle || 'Focus session') : 'No data'],
-        ['Most tasks in a day', topTasks ? String(topTasks[1]) : '—', topTasks ? fmtShortDay(topTasks[0]) : 'No data'],
-        ['Longest streak', plural(c.longestStreak, 'day'), `Current: ${c.streak}`],
-        ['Active days', String(c.activeDays.length), c.activeDays[0] ? `Since ${fmtShortDay(c.activeDays[0])}` : 'No data']
-    ];
-    document.getElementById('ins-records').innerHTML = rec.map(r => `
-        <div class="bg-gem-bg/60 border border-gem-border/50 rounded-2xl p-4 min-w-0">
-            <div class="text-[11px] font-medium text-gem-muted uppercase tracking-wider">${r[0]}</div>
-            <div class="text-xl font-display font-semibold mt-1.5 text-white">${esc(r[1])}</div>
-            <div class="text-[11px] text-gem-faint mt-0.5 truncate">${esc(r[2])}</div>
-        </div>`).join('');
-
     // project distribution
     const pm = {};
     c.logs.forEach(l => { const p = l.project || 'Inbox'; pm[p] = (pm[p] || 0) + l.dur; });
@@ -2526,15 +2419,6 @@ function renderInsights() {
             <span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${INS_COLORS[i % INS_COLORS.length]}"></span><span class="text-gem-text truncate">${esc(x[0])}</span></span>
             <span class="text-gem-muted shrink-0">${fmtMin(x[1])} · ${pct(x[1], spTotal)}%</span>
         </div>`).join('') : `<p class="text-xs text-gem-muted italic">No focus data yet.</p>`;
-
-    // project progress
-    const pp = {}; c.tasks.forEach(t => { const k = t.project || 'Inbox'; pp[k] = pp[k] || { d: 0, t: 0 }; pp[k].t++; if (t.status === 'done') pp[k].d++; });
-    const ppRows = Object.entries(pp).sort((a, b) => b[1].t - a[1].t);
-    document.getElementById('ins-proj-progress').innerHTML = ppRows.length ? ppRows.map(([k, v]) => `
-        <div>
-            <div class="flex items-center justify-between text-sm mb-2"><span class="text-gem-text font-medium truncate">${esc(k)}</span><span class="text-gem-muted text-xs shrink-0">${v.d}/${v.t} done · ${pct(v.d, v.t)}%</span></div>
-            <div class="rank-bar"><span style="width:${Math.max(v.d ? 4 : 0, pct(v.d, v.t))}%"></span></div>
-        </div>`).join('') : `<p class="text-sm text-gem-muted italic">No tasks yet.</p>`;
 
     // priorities
     const pri = { high: 0, med: 0, low: 0, none: 0 };
@@ -2606,13 +2490,6 @@ function renderInsights() {
     const todayHours = Array(24).fill(0);
     c.logs.filter(l => l.day === c.today).forEach(l => { todayHours[l.hour] += l.dur; });
 
-    const wLabels = [], wData = [];
-    for (let i = 7; i >= 0; i--) {
-        const a = addDays(c.weekStart, -7 * i);
-        wLabels.push(fmtShortDay(a));
-        wData.push(hrs(c.rangeMins(a, addDays(a, 6))));
-    }
-    mk('ins-weeks', 'bar', wLabels, wData, '#14b8a6', 'hours', 'Focus hours');
     mk('ins-today', 'line', Array.from({ length: 24 }, (_, i) => `${i}h`), todayHours, '#8b5cf6', 'min', 'Minutes');
     mk('ins-focus', ins.types.focus, labels, dpFocus, '#ff5757', 'hours', 'Focus hours');
     mk('ins-task', ins.types.task, labels, dpTask, '#3b82f6', 'tasks', 'Tasks done');
@@ -2680,14 +2557,6 @@ const app = {
         if (isIns) { renderInsights(); const sc = document.getElementById('insights-view'); if (sc) sc.scrollTop = 0; }
         else destroyInsightCharts();
         this.toggleMobileSidebar(false);
-    },
-
-    setInsightSection(id) {
-        ins.section = id;
-        document.querySelectorAll('[data-ins-section]').forEach(el => el.classList.toggle('hidden', el.dataset.insSection !== id));
-        document.querySelectorAll('[data-ins-tab]').forEach(el => el.classList.toggle('is-active', el.dataset.insTab === id));
-        requestAnimationFrame(() => ins.charts.forEach(ch => { try { ch.resize(); } catch (e) {} }));
-        const sc = document.getElementById('insights-view'); if (sc) sc.scrollTop = 0;
     },
 
     setInsightRange(r) { ins.range = r; renderInsights(); },
