@@ -123,6 +123,12 @@
 
     .sheet-handle { width: 36px; height: 4px; background-color: #4a4d50; border-radius: 9999px; margin: 10px auto 4px; }
 
+    /* Seamless header: solid at the very top (matches the Android status bar), fading into the content with a progressive blur */
+    #app-header { background: linear-gradient(to bottom, #131314 0%, rgba(19,19,20,.94) 38%, rgba(19,19,20,.6) 68%, rgba(19,19,20,0) 100%); height: calc(env(safe-area-inset-top, 0px) + 5rem); }
+    #app-header::before { content: ''; position: absolute; inset: 0; z-index: -1; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); }
+    #app-header button, #app-header a { pointer-events: auto; }
+    .header-space { padding-top: calc(env(safe-area-inset-top, 0px) + 4.25rem); }
     .view-tab { color: #9aa0a6; transition: background-color .15s, color .15s; }
     .view-tab:hover { color: #e3e3e3; }
     .view-tab.is-active { background: #282a2c; color: #ffffff; }
@@ -221,8 +227,8 @@
     <!-- MAIN CANVAS -->
     <main class="flex-1 flex flex-col relative min-w-0 bg-gem-bg h-full">
 
-        <header class="pt-safe flex-shrink-0 z-20 bg-gem-bg/90 backdrop-blur-md">
-            <div class="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6">
+        <header id="app-header" class="pt-safe absolute top-0 inset-x-0 z-20 pointer-events-none">
+            <div class="relative h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6 [&>*]:pointer-events-auto">
                 <div class="flex items-center gap-2 min-w-0">
                     <button onclick="app.toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors">
                         <i class="ph ph-list text-xl"></i>
@@ -237,7 +243,7 @@
             </div>
         </header>
 
-        <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-40 scroll-smooth" style="-webkit-overflow-scrolling: touch;">
+        <div id="chat-scroll-area" class="header-space flex-1 overflow-y-auto px-4 sm:px-6 pb-40 scroll-smooth" style="-webkit-overflow-scrolling: touch;">
             <div class="max-w-[780px] mx-auto w-full min-h-full flex flex-col">
 
                 <!-- WELCOME -->
@@ -287,7 +293,7 @@
         </div>
 
         <!-- INSIGHTS VIEW -->
-        <div id="insights-view" class="hidden flex-1 overflow-y-auto px-4 sm:px-6 pb-16" style="-webkit-overflow-scrolling: touch;">
+        <div id="insights-view" class="header-space hidden flex-1 overflow-y-auto px-4 sm:px-6 pb-16" style="-webkit-overflow-scrolling: touch;">
             <div id="insights-root" class="max-w-[1080px] mx-auto w-full pt-2"></div>
         </div>
 
@@ -2033,7 +2039,6 @@ function appendAiBubble(res) {
         </div>` : '';
 
     row.innerHTML = `
-        ${getSparkleAvatarSvg(false)}
         <div class="flex-1 min-w-0">
             <div class="ai-prose text-[15px]">${res.html}</div>
             ${chartBlock}
