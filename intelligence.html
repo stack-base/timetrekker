@@ -164,6 +164,11 @@
                 </button>
             </div>
 
+            <button type="button" data-view-btn="chat" onclick="app.setView('chat')" title="Assistant" class="view-tab is-active sidebar-icon-btn h-10 px-3.5 rounded-full flex items-center gap-3">
+                <i class="ph ph-chat-circle-text text-lg shrink-0 text-coral-soft"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">Assistant</span>
+            </button>
+
             <button type="button" data-view-btn="insights" onclick="app.setView('insights')" title="Insights" class="view-tab sidebar-icon-btn h-10 px-3.5 rounded-full flex items-center gap-3">
                 <i class="ph ph-chart-line-up text-lg shrink-0 text-blue-400"></i>
                 <span class="sidebar-label text-sm font-medium whitespace-nowrap">Insights</span>
@@ -229,16 +234,6 @@
                 <button onclick="app.startNewChat()" aria-label="New chat" title="New chat" class="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-gem-muted hover:text-gem-text hover:bg-gem-hover transition-colors shrink-0">
                     <i class="ph ph-note-pencil text-xl"></i>
                 </button>
-            </div>
-            <div class="px-3 sm:px-6 pb-2.5">
-                <div class="inline-flex items-center gap-1 p-1 rounded-full bg-gem-surface/80 border border-gem-border/50">
-                    <button type="button" data-view-btn="chat" onclick="app.setView('chat')" class="view-tab is-active h-9 px-4 rounded-full text-sm font-medium flex items-center gap-2">
-                        <i class="ph ph-sparkle text-base"></i><span>Assistant</span>
-                    </button>
-                    <button type="button" data-view-btn="insights" onclick="app.setView('insights')" class="view-tab h-9 px-4 rounded-full text-sm font-medium flex items-center gap-2">
-                        <i class="ph ph-chart-line-up text-base"></i><span>Insights</span>
-                    </button>
-                </div>
             </div>
         </header>
 
@@ -2127,30 +2122,21 @@ function renderRecentChats() {
 // ==================== PERSONALIZATION ====================
 const firstNameOf = () => (state.profile.displayName || '').split(' ')[0] || '';
 
-const LEAD_INS = {
-    brief: (n) => [`Here's your rundown, ${n}.`, `Let's look at what's on your plate, ${n}.`, `${n}, here's where things stand.`],
-    focus: (n) => [`Here's what your focus data says, ${n}.`, `${n}, I went through your focus logs.`, `Your focus history, ${n}:`],
-    tasks: (n) => [`Here's your task picture, ${n}.`, `${n}, I checked your task list.`, `Going through your tasks, ${n}:`],
-    projects: (n) => [`Here's how your projects look, ${n}.`, `${n}, this is how your work is organized.`, `Your projects, ${n}:`],
-    coaching: (n) => [`Here's my take, ${n}.`, `${n}, based on your own numbers:`, `Some guidance for you, ${n}.`]
-};
-
 function personalize(res, cat, seedKey, c) {
     const n = firstNameOf();
-    if (!n || !res || !LEAD_INS[cat]) return res;
-    const opts = LEAD_INS[cat](n);
-    let seed = 0;
-    const key = `${seedKey}${c.today}`;
-    for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
-    const lead = opts[seed % opts.length];
-    let tail = '';
-    if ((cat === 'brief' || cat === 'coaching') && c.overdueTasks.length) {
-        tail = `<p class="text-xs text-gem-muted mt-3">${esc(n)}, you have ${plural(c.overdueTasks.length, 'overdue task')} — clearing those first will lighten everything else.</p>`;
-    } else if (cat === 'focus' && c.todayFocusMins === 0 && c.logs.length) {
-        tail = `<p class="text-xs text-gem-muted mt-3">You haven't logged any focus time today yet, ${esc(n)} — even one session keeps your streak moving.</p>`;
-    }
-    return { ...res, html: `<p class="text-sm font-medium text-coral-soft mb-2">${esc(lead)}</p>` + res.html + tail, plainText: `${lead} ${res.plainText || ''}` };
+    if (!n || !res || !LEAD_INS_CATS.has(cat) || typeof res.html !== 'string') return res;
+    // Weave the name into the first sentence instead of adding extra lines
+    const html = res.html.replace(/^(\s*<p>)(<strong>)?([A-Z])([a-z][^<]*)?/, (m, p, st, ch, rest) => {
+        if (st) return `${p}${esc(n)}, ${st}${ch}${rest || ''}`;
+        const word = ch + (rest || '');
+        const first = word.split(/[\s,.]/)[0];
+        const keep = first === 'I' || /^I['’]/.test(first) || (rest && /^[a-z]*[A-Z]/.test(rest));
+        return `${p}${esc(n)}, ${keep ? ch : ch.toLowerCase()}${rest || ''}`;
+    });
+    if (html === res.html) return res;
+    return { ...res, html, plainText: `${n}, ${res.plainText || ''}` };
 }
+const LEAD_INS_CATS = new Set(['brief', 'focus', 'tasks', 'projects', 'coaching']);
 
 // ==================== INSIGHTS VIEW ====================
 const INS_COLORS = ['#ff5757', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#14b8a6'];
