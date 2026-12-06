@@ -2,17 +2,21 @@
 <html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="description" content="TimeTrekker Intelligence - AI-style Productivity Analytics & Chat Assistant powered by Firebase Firestore.">
-<meta name="theme-color" content="#09090b">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="TimeTrekker Intelligence - Production AI-style Productivity Analytics & Chat Assistant synced with Firebase Firestore.">
+<meta name="theme-color" content="#121214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TimeTrekker Intelligence</title>
+<link rel="icon" href="https://stack-base.github.io/media/brand/timetrekker/timetrekker-icon.png" type="image/x-icon">
+<link rel="apple-touch-icon" href="https://stack-base.github.io/media/brand/timetrekker/timetrekker-icon.png">
 
 <!-- Google Fonts: Inter -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-<!-- Tailwind CSS -->
+<!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
     tailwind.config = {
@@ -24,17 +28,13 @@
                     brand: { DEFAULT: '#ff5757', hover: '#e04848', dim: '#4a1a1a' },
                     dark: {
                         bg: '#09090b',       /* Zinc 950 */
-                        sidebar: '#121214',  /* Elevated sidebar */
+                        sidebar: '#121214',  /* Sidebar surface */
                         card: '#18181b',     /* Zinc 900 */
                         border: '#27272a',   /* Zinc 800 */
                         hover: '#27272a'     /* Hover state */
                     },
                     text: { main: '#ffffff', muted: '#a1a1aa', faint: '#71717a' },
                     priority: { high: '#ef4444', med: '#eab308', low: '#3b82f6', none: '#71717a' }
-                },
-                fontSize: {
-                    'tiny': ['0.75rem', { lineHeight: '1.125rem' }],
-                    'xs': ['0.8125rem', { lineHeight: '1.25rem' }],
                 }
             }
         }
@@ -46,31 +46,55 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-    /* Custom Scrollbars matching TimeTrekker */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    body {
+    /* Dynamic Viewport Height for iOS Safari & Android Chrome */
+    html, body {
+        height: 100vh;
+        height: 100dvh;
+        width: 100%;
+        margin: 0;
+        padding: 0;
         background-color: #09090b;
         color: #ffffff;
         font-family: 'Inter', sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         overflow: hidden;
+        overscroll-behavior: none;
     }
 
-    /* Gemini-style Gradient Text */
+    /* Safe Area Utilities */
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .pb-safe-composer { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Gemini-Style Brand Gradient Text */
     .brand-gradient-text {
-        background: linear-gradient(135deg, #ffffff 0%, #ff8585 45%, #ff5757 100%);
+        background: linear-gradient(135deg, #ffffff 0%, #ff9494 45%, #ff5757 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
 
-    /* Shimmer Animation for AI Thinking State */
+    /* Animations */
+    @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 87, 87, 0.35); }
+        50% { box-shadow: 0 0 18px 3px rgba(255, 87, 87, 0.18); }
+    }
+    .sparkle-glow { animation: pulseGlow 2.8s infinite ease-in-out; }
+
     @keyframes shimmer {
         0% { background-position: -200% 0; }
         100% { background-position: 200% 0; }
@@ -78,384 +102,351 @@
     .thinking-shimmer {
         background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
         background-size: 200% 100%;
-        animation: shimmer 1.5s infinite linear;
+        animation: shimmer 1.4s infinite linear;
     }
 
-    @keyframes fadeSlideUp {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-up {
-        animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes pulseGlow {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 87, 87, 0.35); }
-        50% { box-shadow: 0 0 14px 2px rgba(255, 87, 87, 0.2); }
-    }
-    .sparkle-glow {
-        animation: pulseGlow 2.8s infinite ease-in-out;
+    /* Mobile Bottom Sheet Handle */
+    .sheet-handle {
+        width: 36px;
+        height: 4px;
+        background-color: #3f3f46;
+        border-radius: 9999px;
+        margin: 10px auto 4px;
     }
 </style>
 </head>
-<body class="h-screen w-full flex bg-dark-bg text-text-main selection:bg-brand/30 selection:text-white">
+<body class="bg-dark-bg text-text-main selection:bg-brand/30 selection:text-white flex flex-col">
 
-<!-- Toast Notification Container -->
-<div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 pointer-events-none"></div>
+<!-- ==================== ORION ADMIN BANNER (Hidden unless ?uid= by ORION_ID) ==================== -->
+<div id="orion-banner" class="hidden h-6 bg-red-600 text-white text-[10px] font-bold uppercase tracking-widest flex items-center justify-center shrink-0 z-[160]">
+    <i class="ph-bold ph-eye mr-1.5"></i>
+    <span id="orion-banner-text">Orion Mode</span>
+</div>
 
-<!-- Mobile Sidebar Overlay -->
-<div id="sidebar-overlay" onclick="app.toggleSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-sm"></div>
 
-<!-- ==================== LEFT SIDEBAR ==================== -->
-<aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-dark-sidebar border-r border-dark-border flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0">
-    <!-- Top Brand & New Chat -->
-    <div class="p-4 flex flex-col gap-3 border-b border-dark-border shrink-0">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-brand/10 border border-brand/25 text-brand">
-                    <i class="ph-fill ph-mountains text-xl"></i>
-                    <i class="ph-fill ph-sparkle text-[10px] absolute -top-1 -right-1 text-brand bg-dark-sidebar rounded-full p-0.5"></i>
-                </div>
-                <div class="leading-tight">
-                    <div class="font-bold text-sm text-white tracking-tight">TimeTrekker</div>
-                    <div class="text-[11px] font-semibold text-brand tracking-wider uppercase">Intelligence</div>
-                </div>
-            </div>
-            <button onclick="app.toggleSidebar(false)" class="lg:hidden text-text-muted hover:text-white p-1.5 rounded-lg hover:bg-dark-hover">
-                <i class="ph-bold ph-x text-lg"></i>
-            </button>
-        </div>
-
-        <div class="grid grid-cols-1 gap-2 mt-1">
-            <button onclick="app.startNewChat()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-medium text-sm transition-all shadow-sm active:scale-[0.98]">
-                <i class="ph-bold ph-plus text-base"></i>
-                <span>New Chat</span>
-            </button>
-            <button onclick="app.openQuestionsModal()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-dark-card hover:bg-dark-hover text-white border border-dark-border font-medium text-xs transition-all">
-                <i class="ph-fill ph-sparkle text-brand text-base"></i>
-                <span>Browse All Questions</span>
-            </button>
-        </div>
+<!-- ==================== AUTH LOADING SCREEN ==================== -->
+<div id="auth-loading-screen" class="fixed inset-0 z-[130] bg-dark-bg flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-16 h-16 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mb-5 sparkle-glow">
+        <i class="ph-fill ph-sparkle text-3xl animate-pulse"></i>
     </div>
+    <h1 class="text-lg font-bold text-white tracking-tight">TimeTrekker Intelligence</h1>
+    <p class="text-xs text-text-muted mt-1.5">Connecting to your Firebase workspace...</p>
+</div>
 
-    <!-- Middle Scrollable Area: Live Data Status + Recent Conversations -->
-    <div class="flex-1 overflow-y-auto p-3.5 space-y-5">
-        <!-- Live Data Status Card -->
-        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 space-y-3">
+<!-- ==================== AUTHENTICATION GATE (Signed Out) ==================== -->
+<div id="auth-gate-screen" class="fixed inset-0 z-[125] bg-dark-bg hidden flex-col items-center justify-center p-6 text-center">
+    <div class="w-full max-w-md bg-dark-card border border-dark-border rounded-2xl p-7 shadow-2xl animate-fade-up">
+        <div class="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mx-auto mb-5">
+            <i class="ph-fill ph-mountains text-3xl"></i>
+        </div>
+        <h2 class="text-xl font-bold text-white tracking-tight">Sign in to TimeTrekker Intelligence</h2>
+        <p class="text-sm text-text-muted mt-2 leading-relaxed">
+            Connect your StackBase account to analyze your live tasks, Pomodoro sessions, and productivity trends.
+        </p>
+
+        <div id="auto-redirect-notice" class="hidden mt-4 p-3 rounded-xl bg-brand/10 border border-brand/20 text-xs text-brand flex items-center justify-between gap-2">
+            <span>Redirecting to StackBase login in <strong id="redirect-countdown">2</strong>s...</span>
+            <button onclick="app.cancelAutoRedirect()" class="underline font-semibold hover:text-white">Cancel</button>
+        </div>
+
+        <a href="https://stack-base.github.io/account/login?app=timetrekker-desktop"
+           class="mt-6 w-full min-h-[44px] py-3 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98]">
+            <i class="ph-bold ph-sign-in text-lg"></i>
+            <span>Sign in with StackBase</span>
+        </a>
+        <a href="./application.html" class="mt-3 inline-flex items-center justify-center text-xs text-text-muted hover:text-white transition-colors py-2">
+            Back to TimeTrekker
+        </a>
+    </div>
+</div>
+
+<!-- ==================== MAIN APPLICATION SHELL ==================== -->
+<div id="app-shell" class="hidden flex-1 flex min-h-0 w-full relative overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="app.toggleSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-dark-sidebar border-r border-dark-border flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0 pt-safe pb-safe">
+        <!-- Brand & New Chat -->
+        <div class="p-4 flex flex-col gap-3 border-b border-dark-border shrink-0">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-text-muted">Workspace Data</span>
-                <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
-                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span>
-                    Connecting
-                </span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-dark-bg rounded-lg p-2 border border-dark-border/60">
-                    <div id="sidebar-count-tasks" class="text-sm font-bold text-white">0</div>
-                    <div class="text-[10px] text-text-muted uppercase font-medium">Tasks</div>
-                </div>
-                <div class="bg-dark-bg rounded-lg p-2 border border-dark-border/60">
-                    <div id="sidebar-count-sessions" class="text-sm font-bold text-brand">0</div>
-                    <div class="text-[10px] text-text-muted uppercase font-medium">Sessions</div>
-                </div>
-                <div class="bg-dark-bg rounded-lg p-2 border border-dark-border/60">
-                    <div id="sidebar-count-projects" class="text-sm font-bold text-blue-400">0</div>
-                    <div class="text-[10px] text-text-muted uppercase font-medium">Projects</div>
-                </div>
-            </div>
-
-            <button onclick="app.openDataModal()" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-dark-bg hover:bg-dark-hover border border-dark-border text-xs font-medium text-text-muted hover:text-white transition-colors">
-                <i class="ph-bold ph-database text-sm text-brand"></i>
-                <span>Sync / Manage Data</span>
-            </button>
-        </div>
-
-        <!-- Recent Conversations -->
-        <div>
-            <div class="flex items-center justify-between px-1 mb-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-text-faint">Recent Chats</span>
-                <button onclick="app.confirmClearChats()" class="text-[11px] text-text-faint hover:text-red-400 transition-colors" title="Clear all chats">Clear</button>
-            </div>
-            <div id="recent-chats-list" class="space-y-1">
-                <div class="text-xs text-text-faint px-2 py-3 text-center italic">No recent conversations yet.</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bottom User Profile & StackBase Credit -->
-    <div class="p-3.5 border-t border-dark-border shrink-0 space-y-2.5 bg-dark-sidebar">
-        <div class="flex items-center gap-2.5 p-2 rounded-xl bg-dark-card border border-dark-border/70">
-            <div id="user-avatar" class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand to-red-700 flex items-center justify-center text-xs font-bold text-white shrink-0">TT</div>
-            <div class="min-w-0 flex-1">
-                <div id="user-display-name" class="text-xs font-semibold text-white truncate">TimeTrekker User</div>
-                <div id="user-uid-display" class="text-[10px] text-text-faint font-mono truncate">Authenticating...</div>
-            </div>
-        </div>
-        <div class="text-[11px] text-text-faint text-center font-semibold tracking-wider opacity-60">StackBase</div>
-    </div>
-</aside>
-
-<!-- ==================== MAIN CHAT WORKSPACE ==================== -->
-<main class="flex-1 flex flex-col relative min-w-0 bg-dark-bg h-full">
-    <!-- Top Header -->
-    <header class="h-16 flex-shrink-0 flex items-center justify-between px-4 sm:px-6 border-b border-dark-border bg-dark-sidebar/80 backdrop-blur-md z-20">
-        <div class="flex items-center gap-3 min-w-0">
-            <button onclick="app.toggleSidebar(true)" class="lg:hidden text-text-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover">
-                <i class="ph-bold ph-list text-xl"></i>
-            </button>
-            <div class="flex items-center gap-2 min-w-0">
-                <span class="text-sm sm:text-base font-semibold text-white truncate">TimeTrekker Intelligence</span>
-                <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-dark-card border border-dark-border text-text-muted">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
-                    1.0 • Local Analytics Engine
-                </span>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-            <button onclick="app.submitPrompt('Give me my Daily Brief')" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/20 text-brand border border-brand/20 text-xs font-semibold transition-all">
-                <i class="ph-fill ph-sun text-sm"></i>
-                <span>Daily Brief</span>
-            </button>
-            <button onclick="app.openQuestionsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-card hover:bg-dark-hover text-white border border-dark-border text-xs font-medium transition-all">
-                <i class="ph-fill ph-sparkle text-brand text-sm"></i>
-                <span>All Questions</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Chat Scrollable Container -->
-    <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-36 scroll-smooth">
-        <div class="max-w-4xl mx-auto w-full">
-            
-            <!-- EMPTY / WELCOME STATE (Gemini-style) -->
-            <div id="welcome-state" class="py-6 sm:py-10 flex flex-col items-center text-center animate-fade-up">
-                <div class="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mb-5 sparkle-glow">
-                    <i class="ph-fill ph-sparkle text-3xl"></i>
-                </div>
-                <h1 id="welcome-greeting" class="text-2xl sm:text-4xl font-bold tracking-tight brand-gradient-text mb-2">
-                    Hello, ready to optimize your focus?
-                </h1>
-                <p class="text-sm sm:text-base text-text-muted max-w-xl mb-7">
-                    Ask anything about your tasks, Pomodoro sessions, projects, or peak productivity hours—or explore the guided Prompt Library.
-                </p>
-
-                <!-- Live Mini-KPI Strip -->
-                <div class="grid grid-cols-3 gap-3 w-full max-w-2xl mb-8">
-                    <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted mb-1">
-                            <i class="ph-fill ph-timer text-brand"></i> Today's Focus
-                        </div>
-                        <div id="kpi-today-focus" class="text-lg sm:text-xl font-bold text-white">0m</div>
+                <div class="flex items-center gap-2.5">
+                    <div class="relative w-9 h-9 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand">
+                        <i class="ph-fill ph-mountains text-xl"></i>
+                        <i class="ph-fill ph-sparkle text-[10px] absolute -top-1 -right-1 text-brand bg-dark-sidebar rounded-full p-0.5"></i>
                     </div>
-                    <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted mb-1">
-                            <i class="ph-fill ph-check-square text-blue-400"></i> Due Today
-                        </div>
-                        <div id="kpi-due-today" class="text-lg sm:text-xl font-bold text-white">0</div>
-                    </div>
-                    <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
-                        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted mb-1">
-                            <i class="ph-fill ph-flame text-yellow-500"></i> Active Streak
-                        </div>
-                        <div id="kpi-streak" class="text-lg sm:text-xl font-bold text-white">0 Days</div>
+                    <div class="leading-tight">
+                        <div class="font-bold text-sm text-white tracking-tight">TimeTrekker</div>
+                        <div class="text-[11px] font-semibold text-brand tracking-wider uppercase">Intelligence</div>
                     </div>
                 </div>
-
-                <!-- 4 Clickable Starter Prompt Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
-                    <button onclick="app.submitPrompt('Give me my Daily Brief')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            <i class="ph-fill ph-sun text-lg"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Give me my Daily Brief</div>
-                            <div class="text-xs text-text-muted mt-0.5">Summary of today's tasks, overdue items & focus plan</div>
-                        </div>
-                    </button>
-
-                    <button onclick="app.submitPrompt('When is my peak productivity hour?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            <i class="ph-fill ph-chart-bar text-lg"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Peak Productivity Hour</div>
-                            <div class="text-xs text-text-muted mt-0.5">Visualize your hourly focus chart & prime time</div>
-                        </div>
-                    </button>
-
-                    <button onclick="app.submitPrompt('What should I focus on next?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            <i class="ph-fill ph-lightning text-lg"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">What should I focus on next?</div>
-                            <div class="text-xs text-text-muted mt-0.5">Smart priority ranking for overdue & urgent tasks</div>
-                        </div>
-                    </button>
-
-                    <button onclick="app.submitPrompt('How is my time distributed across projects?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                            <i class="ph-fill ph-chart-donut text-lg"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Project Time Distribution</div>
-                            <div class="text-xs text-text-muted mt-0.5">Doughnut breakdown of focus hours by project</div>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- CHAT MESSAGES STREAM -->
-            <div id="chat-messages" class="space-y-6 hidden"></div>
-        </div>
-    </div>
-
-    <!-- ==================== BOTTOM FLOATING COMPOSER ==================== -->
-    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-dark-bg via-dark-bg/95 to-transparent pt-6 pb-4 px-4 sm:px-6 z-20">
-        <div class="max-w-4xl mx-auto">
-            <!-- Autocomplete / Slash Command Hints -->
-            <div id="composer-hints" class="hidden mb-2 bg-dark-card border border-dark-border rounded-xl p-1.5 shadow-xl max-h-48 overflow-y-auto"></div>
-
-            <!-- Input Pill -->
-            <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="relative flex items-center gap-2 bg-dark-card border border-dark-border focus-within:border-brand/60 rounded-2xl p-2 shadow-2xl transition-colors">
-                <button type="button" onclick="app.openQuestionsModal()" title="Open Prompt Library" class="w-10 h-10 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border flex items-center justify-center text-brand shrink-0 transition-colors">
-                    <i class="ph-fill ph-sparkle text-lg"></i>
+                <button onclick="app.toggleSidebar(false)" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-text-muted hover:text-white rounded-xl hover:bg-dark-hover" aria-label="Close sidebar">
+                    <i class="ph-bold ph-x text-xl"></i>
                 </button>
-                <input type="text" id="chat-input" placeholder="Ask TimeTrekker Intelligence... (or type '/' for commands)" autocomplete="off"
-                    class="flex-1 bg-transparent text-sm sm:text-base text-white placeholder-text-faint outline-none px-2 py-2 min-w-0">
-                <button type="submit" id="send-btn" class="w-10 h-10 rounded-xl bg-brand hover:bg-brand-hover text-white flex items-center justify-center shrink-0 transition-all active:scale-95 shadow-md">
-                    <i class="ph-bold ph-paper-plane-right text-lg"></i>
-                </button>
-            </form>
-            <p class="text-[11px] text-text-faint text-center mt-2">
-                TimeTrekker Intelligence analyzes your live Firestore workspace data.
-            </p>
-        </div>
-    </div>
-</main>
+            </div>
 
-<!-- ==================== PREDEFINED QUESTIONS MODAL ("PROMPT LIBRARY") ==================== -->
-<div id="questions-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[120] hidden flex items-center justify-center p-3 sm:p-6 opacity-0 transition-opacity duration-200">
-    <div id="questions-panel" class="bg-dark-card border border-dark-border w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden transform scale-95 transition-transform duration-200">
-        <!-- Header -->
-        <div class="px-5 py-4 border-b border-dark-border flex items-center justify-between bg-dark-sidebar shrink-0">
+            <div class="grid grid-cols-1 gap-2 mt-1">
+                <button onclick="app.startNewChat()" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm transition-all shadow-sm active:scale-[0.98]">
+                    <i class="ph-bold ph-plus text-base"></i>
+                    <span>New Chat</span>
+                </button>
+                <button onclick="app.openQuestionsModal()" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-dark-card hover:bg-dark-hover text-white border border-dark-border font-medium text-xs transition-all">
+                    <i class="ph-fill ph-sparkle text-brand text-base"></i>
+                    <span>Browse All Questions</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Middle Scrollable Area: Live Snapshot + Recent Chats -->
+        <div class="flex-1 overflow-y-auto p-3.5 space-y-5">
+            <!-- Live Workspace Snapshot -->
+            <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-text-muted">Live Snapshot</span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                        Synced
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
+                        <div class="text-[10px] text-text-muted uppercase font-semibold">Today Tasks</div>
+                        <div id="snap-today-tasks" class="text-sm font-bold text-white mt-0.5">0</div>
+                    </div>
+                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
+                        <div class="text-[10px] text-text-muted uppercase font-semibold">Overdue</div>
+                        <div id="snap-overdue" class="text-sm font-bold text-red-400 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
+                        <div class="text-[10px] text-text-muted uppercase font-semibold">Focus Today</div>
+                        <div id="snap-focus-today" class="text-sm font-bold text-brand mt-0.5">0m</div>
+                    </div>
+                    <div class="bg-dark-bg rounded-lg p-2.5 border border-dark-border/60">
+                        <div class="text-[10px] text-text-muted uppercase font-semibold">Streak</div>
+                        <div id="snap-streak" class="text-sm font-bold text-yellow-400 mt-0.5">0 Days</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Chats -->
+            <div>
+                <div class="flex items-center justify-between px-1 mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-text-faint">Recent Chats</span>
+                    <button onclick="app.confirmClearChats()" class="text-[11px] text-text-faint hover:text-red-400 transition-colors px-1.5 py-0.5">Clear</button>
+                </div>
+                <div id="recent-chats-list" class="space-y-1">
+                    <div class="text-xs text-text-faint px-2 py-3 text-center italic">No recent conversations yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Footer: Back to App + User Profile + Sign Out -->
+        <div class="p-3.5 border-t border-dark-border shrink-0 space-y-2 bg-dark-sidebar">
+            <a href="./application.html" class="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white hover:bg-dark-hover transition-colors">
+                <i class="ph-bold ph-arrow-left text-sm"></i>
+                <span>Back to TimeTrekker</span>
+            </a>
+
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-dark-card border border-dark-border/70">
+                <div id="user-avatar" class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand to-red-700 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">U</div>
+                <div class="min-w-0 flex-1">
+                    <div id="user-display-name" class="text-xs font-semibold text-white truncate">User</div>
+                    <div id="user-email-display" class="text-[11px] text-text-muted truncate">...</div>
+                </div>
+                <button onclick="app.signOutUser()" title="Sign Out" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                    <i class="ph-bold ph-sign-out text-base"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CHAT WORKSPACE ==================== -->
+    <main class="flex-1 flex flex-col relative min-w-0 bg-dark-bg h-full">
+        <!-- Top Header -->
+        <header class="pt-safe flex-shrink-0 border-b border-dark-border bg-dark-sidebar/85 backdrop-blur-md z-20">
+            <div class="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6 gap-2">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <button onclick="app.toggleSidebar(true)" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-text-muted hover:text-white rounded-xl hover:bg-dark-hover" aria-label="Open menu">
+                        <i class="ph-bold ph-list text-xl"></i>
+                    </button>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-sm sm:text-base font-semibold text-white truncate">TimeTrekker Intelligence</span>
+                        <span class="w-2 h-2 rounded-full bg-green-400 shrink-0" title="Live Firestore Sync Active"></span>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions: Live Timer Pill + Prompts Button -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Live Ticking Pomodoro Pill (Shown when timer.status === 'running') -->
+                    <button id="live-timer-pill" onclick="app.submitPrompt('Check my active Pomodoro timer status')" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-brand/15 border border-brand/35 text-brand text-xs font-mono font-bold animate-pulse">
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
+                        <span id="live-timer-text">25:00</span>
+                    </button>
+
+                    <button onclick="app.openQuestionsModal()" class="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-card hover:bg-dark-hover text-white border border-dark-border text-xs font-medium transition-all">
+                        <i class="ph-fill ph-sparkle text-brand text-sm"></i>
+                        <span>Prompts</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Scrollable Area -->
+        <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-3 sm:px-6 pt-5 pb-36 scroll-smooth">
+            <div class="max-w-4xl mx-auto w-full">
+
+                <!-- WELCOME STATE (Empty Chat) -->
+                <div id="welcome-state" class="py-4 sm:py-8 flex flex-col items-center text-center animate-fade-up">
+                    <div class="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mb-4 sparkle-glow">
+                        <i class="ph-fill ph-sparkle text-3xl"></i>
+                    </div>
+                    <h1 id="welcome-greeting" class="text-2xl sm:text-4xl font-bold tracking-tight brand-gradient-text mb-2 px-2">
+                        Good evening!
+                    </h1>
+                    <p class="text-xs sm:text-sm text-text-muted max-w-lg mb-6 px-2">
+                        Your real-time productivity assistant synced directly with TimeTrekker. Ask about your tasks, focus trends, or workload.
+                    </p>
+
+                    <!-- Live 4-Stat KPI Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-2xl mb-6">
+                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
+                                <i class="ph-fill ph-sun text-brand"></i> Today's Tasks
+                            </div>
+                            <div id="kpi-today-tasks" class="text-lg sm:text-xl font-bold text-white">0</div>
+                        </div>
+                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
+                                <i class="ph-fill ph-warning-circle text-red-400"></i> Overdue
+                            </div>
+                            <div id="kpi-overdue" class="text-lg sm:text-xl font-bold text-white">0</div>
+                        </div>
+                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
+                                <i class="ph-fill ph-timer text-blue-400"></i> Focus Today
+                            </div>
+                            <div id="kpi-today-focus" class="text-lg sm:text-xl font-bold text-white">0m</div>
+                        </div>
+                        <div class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-left">
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1">
+                                <i class="ph-fill ph-flame text-yellow-500"></i> Active Streak
+                            </div>
+                            <div id="kpi-streak" class="text-lg sm:text-xl font-bold text-white">0 Days</div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Clickable Starter Prompt Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-2xl text-left mb-5">
+                        <button onclick="app.submitPrompt('Give me my complete Daily Brief')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-sun text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Complete Daily Brief</div>
+                                <div class="text-xs text-text-muted mt-0.5">Today's tasks, overdue items & focus plan</div>
+                            </div>
+                        </button>
+
+                        <button onclick="app.submitPrompt('What are my peak productivity hours?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-chart-bar text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Peak Productivity Hours</div>
+                                <div class="text-xs text-text-muted mt-0.5">24-hour focus chart & prime work window</div>
+                            </div>
+                        </button>
+
+                        <button onclick="app.submitPrompt('What should I work on right now?')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-yellow-500/10 text-yellow-400 flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-lightning text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">What should I work on right now?</div>
+                                <div class="text-xs text-text-muted mt-0.5">Smart priority ranking of your active queue</div>
+                            </div>
+                        </button>
+
+                        <button onclick="app.submitPrompt('Break down my focus time by project')" class="group p-4 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-chart-donut text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Focus Time by Project</div>
+                                <div class="text-xs text-text-muted mt-0.5">Doughnut breakdown across your projects</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <button onclick="app.openQuestionsModal()" class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/50 text-xs sm:text-sm font-semibold text-white transition-all shadow-sm">
+                        <i class="ph-fill ph-sparkle text-brand"></i>
+                        <span>Browse All Questions</span>
+                    </button>
+                </div>
+
+                <!-- CHAT MESSAGES STREAM -->
+                <div id="chat-messages" class="space-y-6 hidden"></div>
+            </div>
+        </div>
+
+        <!-- ==================== BOTTOM FLOATING COMPOSER ==================== -->
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-dark-bg via-dark-bg/95 to-transparent pt-5 px-3 sm:px-6 pb-safe-composer z-20">
+            <div class="max-w-4xl mx-auto">
+                <!-- Slash Command Autocomplete Popover -->
+                <div id="composer-hints" class="hidden mb-2 bg-dark-card border border-dark-border rounded-xl p-1.5 shadow-2xl max-h-56 overflow-y-auto"></div>
+
+                <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-dark-card border border-dark-border focus-within:border-brand/60 rounded-2xl p-2 shadow-2xl transition-colors">
+                    <button type="button" onclick="app.openQuestionsModal()" title="Prompt Library" class="min-w-[44px] min-h-[44px] rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border flex items-center justify-center text-brand shrink-0 transition-colors">
+                        <i class="ph-fill ph-sparkle text-lg"></i>
+                    </button>
+                    <textarea id="chat-input" rows="1" placeholder="Ask TimeTrekker Intelligence... (type / for prompts)"
+                        class="flex-1 bg-transparent text-base md:text-sm text-white placeholder-text-faint outline-none px-1.5 py-2.5 resize-none max-h-32 leading-snug min-w-0"></textarea>
+                    <button type="submit" id="send-btn" class="min-w-[44px] min-h-[44px] rounded-xl bg-brand hover:bg-brand-hover text-white flex items-center justify-center shrink-0 transition-all active:scale-95 shadow-md" aria-label="Send message">
+                        <i class="ph-bold ph-paper-plane-right text-lg"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== PREDEFINED QUESTIONS MODAL (Bottom Sheet on Mobile, Centered on Desktop) ==================== -->
+<div id="questions-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[120] hidden flex items-end md:items-center justify-center md:p-6 opacity-0 transition-opacity duration-200">
+    <div id="questions-panel" class="bg-dark-card border-t md:border border-dark-border w-full md:max-w-3xl max-h-[88dvh] md:max-h-[85vh] rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-250 pb-safe">
+        <!-- Mobile Drag Handle -->
+        <div class="md:hidden shrink-0"><div class="sheet-handle"></div></div>
+
+        <!-- Modal Header -->
+        <div class="px-5 py-3.5 border-b border-dark-border flex items-center justify-between bg-dark-sidebar shrink-0">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center">
                     <i class="ph-fill ph-sparkle text-lg"></i>
                 </div>
                 <div>
                     <h2 class="text-base font-bold text-white">Prompt Library</h2>
-                    <p class="text-xs text-text-muted">Select any question to analyze your live Firestore data</p>
+                    <p class="text-xs text-text-muted">Tap any question to analyze your live TimeTrekker data</p>
                 </div>
             </div>
-            <button onclick="app.closeQuestionsModal()" class="w-8 h-8 rounded-lg text-text-muted hover:text-white hover:bg-dark-hover flex items-center justify-center transition-colors">
+            <button onclick="app.closeQuestionsModal()" class="min-w-[44px] min-h-[44px] rounded-xl text-text-muted hover:text-white hover:bg-dark-hover flex items-center justify-center transition-colors">
                 <i class="ph-bold ph-x text-lg"></i>
             </button>
         </div>
 
-        <!-- Search & Category Tabs -->
+        <!-- Search & Category Pills -->
         <div class="p-4 border-b border-dark-border bg-dark-bg/60 space-y-3 shrink-0">
             <div class="relative">
                 <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-text-faint"></i>
-                <input type="text" id="question-search" oninput="app.renderQuestionsList()" placeholder="Search questions (e.g., overdue, streak, peak hour, projects)..."
-                    class="w-full bg-dark-card border border-dark-border focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-text-faint outline-none transition-colors">
+                <input type="text" id="question-search" oninput="app.renderQuestionsList()" placeholder="Search questions..."
+                    class="w-full bg-dark-card border border-dark-border focus:border-brand rounded-xl pl-10 pr-4 py-2.5 text-base md:text-sm text-white placeholder-text-faint outline-none transition-colors">
             </div>
             <div id="question-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
         <!-- Questions List -->
-        <div id="questions-list-container" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-dark-bg"></div>
-    </div>
-</div>
-
-<!-- ==================== DATA MANAGER MODAL (FIRESTORE SYNC & SEED) ==================== -->
-<div id="data-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[125] hidden flex items-center justify-center p-3 sm:p-6 opacity-0 transition-opacity duration-200">
-    <div id="data-panel" class="bg-dark-card border border-dark-border w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden transform scale-95 transition-transform duration-200">
-        <div class="px-5 py-4 border-b border-dark-border flex items-center justify-between bg-dark-sidebar shrink-0">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center">
-                    <i class="ph-fill ph-database text-lg"></i>
-                </div>
-                <div>
-                    <h2 class="text-base font-bold text-white">Firestore Data Manager</h2>
-                    <p class="text-xs text-text-muted">Seed realistic TimeTrekker data or add live records to test reactivity</p>
-                </div>
-            </div>
-            <button onclick="app.closeDataModal()" class="w-8 h-8 rounded-lg text-text-muted hover:text-white hover:bg-dark-hover flex items-center justify-center transition-colors">
-                <i class="ph-bold ph-x text-lg"></i>
-            </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-5 space-y-6 bg-dark-bg">
-            <!-- Quick Actions -->
-            <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-dark-card border border-dark-border">
-                <div>
-                    <div class="text-sm font-semibold text-white">Sample TimeTrekker Dataset</div>
-                    <div class="text-xs text-text-muted mt-0.5">Populates 14 tasks, 28 focus sessions & 5 projects into Firestore.</div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="app.seedDemoData(true)" class="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
-                        <i class="ph-bold ph-sparkle"></i> Seed Sample Data
-                    </button>
-                    <button onclick="app.confirmClearWorkspace()" class="px-3.5 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold transition-colors">
-                        Clear All
-                    </button>
-                </div>
-            </div>
-
-            <!-- Add Quick Task Form -->
-            <form onsubmit="app.handleQuickAddTask(event)" class="p-4 rounded-xl bg-dark-card border border-dark-border space-y-3">
-                <div class="text-sm font-semibold text-white flex items-center gap-2">
-                    <i class="ph-fill ph-plus-circle text-brand"></i> Add Quick Task
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input type="text" id="qt-title" required placeholder="Task title (e.g., Ship v2.0 Analytics)" class="sm:col-span-2 bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                    <select id="qt-project" class="bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                        <option value="Engineering">Engineering</option>
-                        <option value="Design">Design</option>
-                        <option value="Study">Study</option>
-                        <option value="Personal">Personal</option>
-                        <option value="Inbox">Inbox</option>
-                    </select>
-                    <select id="qt-priority" class="bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                        <option value="high">High Priority</option>
-                        <option value="med" selected>Medium Priority</option>
-                        <option value="low">Low Priority</option>
-                        <option value="none">No Priority</option>
-                    </select>
-                    <input type="date" id="qt-date" class="bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                    <input type="number" id="qt-pomos" min="1" max="12" value="2" placeholder="Est. Pomos" class="bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                </div>
-                <button type="submit" class="w-full py-2 rounded-lg bg-dark-hover hover:bg-brand text-white text-xs font-semibold transition-colors">
-                    Save Task to Firestore
-                </button>
-            </form>
-
-            <!-- Log Quick Focus Session Form -->
-            <form onsubmit="app.handleQuickAddSession(event)" class="p-4 rounded-xl bg-dark-card border border-dark-border space-y-3">
-                <div class="text-sm font-semibold text-white flex items-center gap-2">
-                    <i class="ph-fill ph-timer text-blue-400"></i> Log Quick Focus Session
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input type="text" id="qs-task" required placeholder="Task focused on..." class="sm:col-span-2 bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                    <input type="number" id="qs-duration" min="5" max="120" value="25" placeholder="Minutes" class="bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <select id="qs-project" class="bg-dark-bg border border-dark-border focus:border-brand rounded-lg px-3 py-2 text-sm text-white outline-none">
-                        <option value="Engineering">Engineering</option>
-                        <option value="Design">Design</option>
-                        <option value="Study">Study</option>
-                        <option value="Personal">Personal</option>
-                        <option value="Inbox">Inbox</option>
-                    </select>
-                    <button type="submit" class="py-2 rounded-lg bg-dark-hover hover:bg-blue-600 text-white text-xs font-semibold transition-colors">
-                        Log Focus Session
-                    </button>
-                </div>
-            </form>
-        </div>
+        <div id="questions-list-container" class="flex-1 overflow-y-auto p-4 space-y-2 bg-dark-bg"></div>
     </div>
 </div>
 
@@ -463,955 +454,1001 @@
 <div id="confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[140] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
     <div class="bg-dark-card border border-dark-border w-full max-w-sm rounded-2xl p-6 shadow-2xl">
         <h3 id="confirm-title" class="text-base font-bold text-white mb-2">Confirm Action</h3>
-        <p id="confirm-desc" class="text-sm text-text-muted mb-6">Are you sure you want to proceed?</p>
+        <p id="confirm-desc" class="text-sm text-text-muted mb-6">Are you sure?</p>
         <div class="flex justify-end gap-2.5">
-            <button onclick="app.closeConfirmModal()" class="px-4 py-2 rounded-lg bg-dark-bg border border-dark-border text-text-muted hover:text-white text-xs font-medium">Cancel</button>
-            <button id="confirm-action-btn" class="px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Confirm</button>
+            <button onclick="app.closeConfirmModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-dark-bg border border-dark-border text-text-muted hover:text-white text-xs font-medium">Cancel</button>
+            <button id="confirm-action-btn" class="min-h-[44px] px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Confirm</button>
         </div>
     </div>
 </div>
 
-<!-- ==================== APPLICATION LOGIC (ES MODULE + FIREBASE) ==================== -->
+<!-- ==================== PRODUCTION APPLICATION LOGIC ==================== -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, addDoc, deleteDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy, limit, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-// Chart.js Global Defaults
-Chart.defaults.color = '#a1a1aa';
-Chart.defaults.font.family = "'Inter', sans-serif";
-Chart.defaults.font.size = 12;
-
-// ==================== PREDEFINED QUESTIONS CATALOG ====================
-const QUESTION_CATEGORIES = [
-    { id: 'all', label: 'All Questions', icon: 'ph-squares-four' },
-    { id: 'daily', label: 'Daily Brief & Schedule', icon: 'ph-sun' },
-    { id: 'focus', label: 'Focus & Deep Work', icon: 'ph-timer' },
-    { id: 'tasks', label: 'Task & Priority Audit', icon: 'ph-check-square' },
-    { id: 'projects', label: 'Projects & Tags', icon: 'ph-folder' },
-    { id: 'coaching', label: 'Smart Coaching', icon: 'ph-sparkle' }
-];
-
-const PREDEFINED_QUESTIONS = [
-    // 1. Daily Brief & Schedule
-    { id: 'daily_brief', category: 'daily', text: 'Give me my Daily Brief', desc: 'Full executive overview of today, overdue items & upcoming schedule' },
-    { id: 'due_today', category: 'daily', text: 'What tasks are due today?', desc: 'List all active tasks scheduled for today' },
-    { id: 'overdue', category: 'daily', text: 'What overdue tasks need my attention?', desc: 'Find past-due incomplete tasks' },
-    { id: 'upcoming_week', category: 'daily', text: 'What is coming up this week?', desc: 'Preview tasks due over the next 7 days' },
-    { id: 'est_today', category: 'daily', text: 'How much estimated focus time do I need today?', desc: 'Calculate remaining Pomodoros & total duration for today' },
-
-    // 2. Focus & Deep Work Analytics
-    { id: 'focus_summary', category: 'focus', text: 'Summarize my total focus time and stats', desc: 'All-time, weekly, and today focus KPIs' },
-    { id: 'peak_hour', category: 'focus', text: 'When is my peak productivity hour?', desc: 'Hourly Productivity bar chart & biological prime time' },
-    { id: 'weekly_trend', category: 'focus', text: 'Show my weekly focus trend', desc: '7-day focus minutes trend chart' },
-    { id: 'morning_night', category: 'focus', text: 'Am I a Morning Bird or a Night Owl?', desc: 'Compare focus logged before 12 PM vs after 8 PM' },
-    { id: 'streak_avg', category: 'focus', text: 'What is my current focus streak and average session length?', desc: 'Consecutive focus days & average Pomodoro duration' },
-
-    // 3. Task & Priority Audit
-    { id: 'high_priority', category: 'tasks', text: 'Show all High Priority urgent tasks', desc: 'Filter all active high-urgency tasks' },
-    { id: 'completion_rate', category: 'tasks', text: 'What is my overall task completion rate?', desc: 'Completed vs active tasks ratio' },
-    { id: 'priority_breakdown', category: 'tasks', text: 'Break down my tasks by priority', desc: 'Priority distribution doughnut chart' },
-    { id: 'most_pomos', category: 'tasks', text: 'Which tasks have the most remaining Pomodoros?', desc: 'Identify your heaviest upcoming work items' },
-    { id: 'recently_completed', category: 'tasks', text: 'Show my recently completed tasks', desc: 'Review your latest finished tasks' },
-
-    // 4. Projects & Tags
-    { id: 'project_dist', category: 'projects', text: 'How is my time distributed across projects?', desc: 'Project focus distribution doughnut chart' },
-    { id: 'project_pending', category: 'projects', text: 'Which project has the most pending work?', desc: 'Rank projects by remaining tasks and Pomodoros' },
-    { id: 'top_tags', category: 'projects', text: 'What are my top tags?', desc: 'Most frequently used task contexts & categories' },
-
-    // 5. Smart Coaching & Planning
-    { id: 'focus_next', category: 'coaching', text: 'What should I focus on next?', desc: 'Smart algorithm ranking overdue, urgent & quick-win tasks' },
-    { id: 'bottlenecks', category: 'coaching', text: 'Analyze my productivity bottlenecks & give advice', desc: 'Diagnose overdue pileups, priority balance & focus habits' },
-    { id: 'plan_schedule', category: 'coaching', text: 'Help me plan a Pomodoro schedule for today', desc: 'Time-blocked Pomodoro roadmap based on today\'s tasks' }
-];
-
-// ==================== APPLICATION STATE ====================
-const state = {
-    db: null,
-    auth: null,
-    appId: typeof __app_id !== 'undefined' ? __app_id : 'timetrekker-intelligence',
-    user: null,
-    isFirestoreMode: false,
-    tasks: [],
-    sessions: [],
-    projects: [],
-    chats: [],
-    currentChatId: null,
-    selectedQuestionCategory: 'all',
-    activeCharts: [],
-    hasCheckedInitialSeed: false,
-    unsubscribers: []
+// ==================== EXACT PRODUCTION FIREBASE CONFIG ====================
+const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDkKhb8m0znWyC2amv6uGpA8KmbkuW-j1U",
+    authDomain: "timetrekker-app.firebaseapp.com",
+    projectId: "timetrekker-app",
+    storageBucket: "timetrekker-app.firebasestorage.app",
+    messagingSenderId: "83185163190",
+    appId: "1:83185163190:web:e2974c5d0f0274fe5e3f17",
+    measurementId: "G-FLZ02E1Y5L"
 };
 
-// ==================== DATE & FORMAT HELPERS ====================
-function getTodayStr(offsetDays = 0) {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+const APP_ID = 'timetrekker-v1';
+const ORION_ID = "oxnHr84lGgOkLQuxSouJaXJDx1I3";
+
+const fb = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+try {
+    enableIndexedDbPersistence(db).catch(() => {});
+} catch (e) {}
+
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const VIEW_AS_UID = URL_PARAMS.get('uid');
+
+// Chart.js Dark Defaults
+if (typeof Chart !== 'undefined') {
+    Chart.defaults.color = '#a1a1aa';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
 }
 
-function formatDuration(minutes) {
+// ==================== IST TIMEZONE HELPERS (Exact Match to script_desktop.js) ====================
+const parseDate = (val) => {
+    if (!val) return null;
+    let d;
+    if (typeof val === 'number') d = new Date(val);
+    else if (val.seconds !== undefined) d = new Date(val.seconds * 1000);
+    else if (typeof val === 'string') d = new Date(val);
+    else if (val instanceof Date) d = val;
+    else return null;
+    if (isNaN(d.getTime())) return null;
+    return new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+};
+
+const getISTNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+
+const getDayStr = (dParam) => {
+    const d = dParam ? parseDate(dParam) : getISTNow();
+    if (!d) return '';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+
+const formatDuration = (minutes) => {
     const mins = Math.round(minutes || 0);
     if (mins < 60) return `${mins}m`;
     const h = Math.floor(mins / 60);
     const m = mins % 60;
     return m > 0 ? `${h}h ${m}m` : `${h}h`;
+};
+
+const esc = (str) => {
+    if (str === null || str === undefined) return '';
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+};
+
+// ==================== PREDEFINED QUESTIONS CATALOG (23 QUESTIONS) ====================
+const QUESTION_CATEGORIES = [
+    { id: 'all', label: 'All', icon: 'ph-squares-four' },
+    { id: 'daily', label: 'Daily Brief', icon: 'ph-sun' },
+    { id: 'focus', label: 'Focus Analytics', icon: 'ph-timer' },
+    { id: 'tasks', label: 'Task Audit', icon: 'ph-check-square' },
+    { id: 'projects', label: 'Projects & Tags', icon: 'ph-folder' },
+    { id: 'coaching', label: 'Smart Coaching', icon: 'ph-sparkle' }
+];
+
+const PREDEFINED_QUESTIONS = [
+    // Daily Brief
+    { id: 'daily_brief', category: 'daily', text: 'Give me my complete Daily Brief', desc: 'Overview of today\'s tasks, overdue items, focus time & recommendations' },
+    { id: 'due_today', category: 'daily', text: 'What tasks are due today?', desc: 'All active tasks scheduled for today (IST)' },
+    { id: 'overdue', category: 'daily', text: 'Which overdue tasks need my attention?', desc: 'Past-due incomplete tasks' },
+    { id: 'upcoming', category: 'daily', text: 'Preview tomorrow and upcoming tasks', desc: 'Look ahead at tomorrow and future scheduled tasks' },
+    { id: 'timer_status', category: 'daily', text: 'Check my active Pomodoro timer status', desc: 'Live status, remaining time & settings from your timer' },
+
+    // Focus Analytics
+    { id: 'trend_7d', category: 'focus', text: 'Show my 7-day focus trend chart', desc: 'Daily focus minutes over the past 7 days' },
+    { id: 'trend_30d', category: 'focus', text: 'Show my 30-day focus trend chart', desc: 'Monthly focus consistency over the last 30 days' },
+    { id: 'peak_hours', category: 'focus', text: 'What are my peak productivity hours?', desc: '24-hour focus bar chart & biological prime time' },
+    { id: 'best_weekday', category: 'focus', text: 'Which day of the week am I most productive?', desc: 'Monday–Sunday focus distribution chart' },
+    { id: 'chronotype', category: 'focus', text: 'Am I a Morning Person or Night Owl?', desc: 'Compare focus logged before 12 PM vs after 8 PM' },
+    { id: 'streak_avg', category: 'focus', text: 'Analyze my focus streak & average session', desc: 'Consecutive focus days & average session duration' },
+    { id: 'today_timeline', category: 'focus', text: 'Show today\'s focus timeline', desc: 'Hour-by-hour breakdown of today\'s logged focus sessions' },
+
+    // Task Audit
+    { id: 'high_priority', category: 'tasks', text: 'Show all high-priority & urgent tasks', desc: 'Filter all active high-urgency tasks' },
+    { id: 'pomo_accuracy', category: 'tasks', text: 'Audit my Pomodoro estimation accuracy', desc: 'Compare estimated vs completed Pomodoros on finished tasks' },
+    { id: 'completion_rate', category: 'tasks', text: 'What is my task completion rate?', desc: 'Completed vs active tasks ratio' },
+    { id: 'reminders_recurring', category: 'tasks', text: 'List tasks with reminders or recurring schedules', desc: 'Active tasks with repeat rules or timed reminders' },
+    { id: 'recently_completed', category: 'tasks', text: 'Show my recently completed tasks', desc: 'Your latest completed tasks sorted by finish time' },
+
+    // Projects & Tags
+    { id: 'project_focus', category: 'projects', text: 'Break down my focus time by project', desc: 'Doughnut chart of focus minutes per project' },
+    { id: 'project_remaining', category: 'projects', text: 'Which projects have the most remaining work?', desc: 'Rank projects by pending tasks & remaining Pomodoros' },
+    { id: 'top_tags', category: 'projects', text: 'What are my top tags?', desc: 'Most frequently used task tags across your workspace' },
+
+    // Smart Coaching
+    { id: 'work_now', category: 'coaching', text: 'What should I work on right now?', desc: 'Smart priority ranking of overdue, urgent & today tasks' },
+    { id: 'burnout_risk', category: 'coaching', text: 'Check my workload & burnout risk today', desc: 'Evaluate today\'s estimated hours & overdue load' },
+    { id: 'quick_wins', category: 'coaching', text: 'Find quick wins I can finish in under 30 mins', desc: 'Active tasks with 30 minutes or less remaining' }
+];
+
+// ==================== APPLICATION STATE ====================
+const state = {
+    user: null,
+    effectiveUid: null,
+    userFirstName: '',
+    tasks: [],
+    logs: [],
+    projects: new Set(['Inbox', 'Work', 'Personal', 'Study']),
+    timer: { status: 'idle', mode: 'focus', remaining: 1500, totalDuration: 1500, endTime: null, taskId: null },
+    timerTickInterval: null,
+    chats: [],
+    currentChatId: null,
+    selectedCategory: 'all',
+    activeCharts: [],
+    slashIndex: 0,
+    slashMatches: [],
+    redirectTimer: null,
+    unsubscribers: []
+};
+
+// ==================== FIREBASE AUTH & SUBSCRIPTIONS ====================
+onAuthStateChanged(auth, async (u) => {
+    const loadingEl = document.getElementById('auth-loading-screen');
+    const gateEl = document.getElementById('auth-gate-screen');
+    const shellEl = document.getElementById('app-shell');
+
+    if (!u) {
+        loadingEl.classList.add('hidden');
+        shellEl.classList.add('hidden');
+        gateEl.classList.remove('hidden');
+        gateEl.classList.add('flex');
+
+        // Auto-redirect after 2s when hosted on stack-base.github.io
+        if (window.location.hostname.includes('stack-base.github.io')) {
+            const notice = document.getElementById('auto-redirect-notice');
+            const countdownEl = document.getElementById('redirect-countdown');
+            notice.classList.remove('hidden');
+            let secs = 2;
+            countdownEl.textContent = secs;
+            state.redirectTimer = setInterval(() => {
+                secs--;
+                if (secs <= 0) {
+                    clearInterval(state.redirectTimer);
+                    window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
+                } else {
+                    countdownEl.textContent = secs;
+                }
+            }, 1000);
+        }
+        return;
+    }
+
+    // Authenticated!
+    state.user = u;
+    const isOrionViewing = Boolean(VIEW_AS_UID && u.uid === ORION_ID);
+    state.effectiveUid = isOrionViewing ? VIEW_AS_UID : u.uid;
+
+    if (isOrionViewing) {
+        const banner = document.getElementById('orion-banner');
+        document.getElementById('orion-banner-text').textContent = `Orion : ${VIEW_AS_UID}`;
+        banner.classList.remove('hidden');
+    }
+
+    loadingEl.classList.add('hidden');
+    gateEl.classList.add('hidden');
+    shellEl.classList.remove('hidden');
+
+    // Load local chat history for this user
+    loadChatsFromStorage();
+    renderRecentChats();
+
+    // Fetch User Profile from Firestore
+    try {
+        const userSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid));
+        const d = userSnap.exists() ? userSnap.data() : {};
+        const name = d.displayName || d.name || (!isOrionViewing && (u.displayName || (u.email ? u.email.split('@')[0] : 'User'))) || 'User';
+        const email = d.email || (!isOrionViewing ? u.email : VIEW_AS_UID) || '';
+        const pic = d.photoURL || (!isOrionViewing ? u.photoURL : null);
+
+        state.userFirstName = name.split(' ')[0];
+        document.getElementById('user-display-name').textContent = name;
+        document.getElementById('user-email-display').textContent = email;
+
+        const avatarEl = document.getElementById('user-avatar');
+        if (pic) {
+            avatarEl.innerHTML = `<img src="${esc(pic)}" alt="Profile" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${esc(name.charAt(0).toUpperCase())}'">`;
+        } else {
+            avatarEl.textContent = name.charAt(0).toUpperCase();
+        }
+    } catch (e) {
+        console.warn('Profile fetch error:', e);
+    }
+
+    updateGreeting();
+    attachFirestoreListeners(state.effectiveUid);
+});
+
+function attachFirestoreListeners(uid) {
+    state.unsubscribers.forEach(fn => fn());
+    state.unsubscribers = [];
+
+    // 1. Tasks Listener
+    const tasksRef = collection(db, 'artifacts', APP_ID, 'users', uid, 'tasks');
+    state.unsubscribers.push(onSnapshot(tasksRef, (snap) => {
+        const tasks = [];
+        const projects = new Set(['Inbox', 'Work', 'Personal', 'Study']);
+        snap.forEach(d => {
+            const data = d.data();
+            tasks.push({ id: d.id, ...data });
+            if (data.project && data.project !== 'Inbox') projects.add(data.project);
+        });
+        state.tasks = tasks;
+        state.projects = projects;
+        refreshLiveMetricsUI();
+    }, (err) => {
+        console.error('Tasks sync error:', err);
+        showToast('Error syncing tasks from Firestore', 'error');
+    }));
+
+    // 2. Monthly Focus Logs Listener
+    const logsQuery = query(
+        collection(db, 'artifacts', APP_ID, 'users', uid, 'monthly_logs'),
+        orderBy('month', 'desc'),
+        limit(12)
+    );
+    state.unsubscribers.push(onSnapshot(logsQuery, (snap) => {
+        let allSessions = [];
+        snap.docs.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data.sessions && Array.isArray(data.sessions)) {
+                allSessions = allSessions.concat(data.sessions);
+            }
+        });
+        allSessions.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+        state.logs = allSessions;
+        refreshLiveMetricsUI();
+    }, (err) => console.error('Logs sync error:', err)));
+
+    // 3. Active Timer Listener
+    const timerRef = doc(db, 'artifacts', APP_ID, 'users', uid, 'timer', 'active');
+    state.unsubscribers.push(onSnapshot(timerRef, (snap) => {
+        if (snap.exists()) {
+            const d = snap.data();
+            state.timer = {
+                status: d.status || 'idle',
+                mode: d.mode || 'focus',
+                remaining: d.remaining ?? 1500,
+                totalDuration: d.totalDuration ?? 1500,
+                endTime: d.endTime && d.endTime.toMillis ? d.endTime.toMillis() : null,
+                taskId: d.taskId || null,
+                strictMode: Boolean(d.strictMode),
+                focus: d.focus || 25,
+                short: d.short || 5,
+                long: d.long || 15
+            };
+        } else {
+            state.timer = { status: 'idle', mode: 'focus', remaining: 1500, totalDuration: 1500, endTime: null, taskId: null };
+        }
+        updateLiveTimerPill();
+    }, (err) => console.error('Timer sync error:', err)));
 }
 
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+function updateLiveTimerPill() {
+    const pill = document.getElementById('live-timer-pill');
+    const textEl = document.getElementById('live-timer-text');
+    if (state.timerTickInterval) {
+        clearInterval(state.timerTickInterval);
+        state.timerTickInterval = null;
+    }
+
+    if (state.timer.status === 'running' && state.timer.endTime) {
+        pill.classList.remove('hidden');
+        pill.classList.add('flex');
+        const tick = () => {
+            const secs = Math.max(0, Math.ceil((state.timer.endTime - Date.now()) / 1000));
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            textEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            if (secs <= 0 && state.timerTickInterval) clearInterval(state.timerTickInterval);
+        };
+        tick();
+        state.timerTickInterval = setInterval(tick, 1000);
+    } else {
+        pill.classList.add('hidden');
+        pill.classList.remove('flex');
+    }
 }
 
+// ==================== CORE ANALYTICS ENGINE (IST ACCURATE) ====================
+function computeAnalytics() {
+    const now = getISTNow();
+    const todayStr = getDayStr(now);
+    const tmDate = new Date(now);
+    tmDate.setDate(tmDate.getDate() + 1);
+    const tomorrowStr = getDayStr(tmDate);
+
+    const startOfWeek = new Date(now);
+    const dayOfWeek = startOfWeek.getDay() || 7;
+    if (dayOfWeek !== 1) startOfWeek.setDate(now.getDate() - (dayOfWeek - 1));
+    startOfWeek.setHours(0, 0, 0, 0);
+
+    const todoTasks = state.tasks.filter(t => t.status !== 'done');
+    const doneTasks = state.tasks.filter(t => t.status === 'done');
+
+    const todayTasks = todoTasks.filter(t => t.dueDate === todayStr);
+    const overdueTasks = todoTasks.filter(t => t.dueDate && t.dueDate < todayStr);
+    const tomorrowTasks = todoTasks.filter(t => t.dueDate === tomorrowStr);
+    const upcomingTasks = todoTasks
+        .filter(t => t.dueDate && t.dueDate > todayStr)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+    const logsToday = state.logs.filter(l => {
+        const d = parseDate(l.completedAt);
+        return d && getDayStr(d) === todayStr;
+    });
+    const logsWeek = state.logs.filter(l => {
+        const d = parseDate(l.completedAt);
+        return d && d >= startOfWeek;
+    });
+
+    const totalFocusMins = state.logs.reduce((a, b) => a + (Number(b.duration) || 25), 0);
+    const weekFocusMins = logsWeek.reduce((a, b) => a + (Number(b.duration) || 25), 0);
+    const todayFocusMins = logsToday.reduce((a, b) => a + (Number(b.duration) || 25), 0);
+
+    // Hourly & Weekday aggregations
+    const hourlyBuckets = Array(24).fill(0);
+    const todayHourly = Array(24).fill(0);
+    const weekdayBuckets = Array(7).fill(0); // Mon=0 .. Sun=6
+    const projectFocusMap = {};
+    let morningMins = 0;
+    let nightMins = 0;
+
+    state.logs.forEach(l => {
+        const dur = Number(l.duration) || 25;
+        const proj = l.project || 'Inbox';
+        projectFocusMap[proj] = (projectFocusMap[proj] || 0) + dur;
+
+        const d = parseDate(l.completedAt);
+        if (d) {
+            const h = d.getHours();
+            hourlyBuckets[h] += dur;
+            if (h < 12) morningMins += dur;
+            if (h >= 20) nightMins += dur;
+            if (getDayStr(d) === todayStr) todayHourly[h] += dur;
+            const wd = d.getDay();
+            weekdayBuckets[wd === 0 ? 6 : wd - 1] += dur;
+        }
+    });
+
+    // Streak calculation (matching script_desktop.js)
+    let streak = 0;
+    for (let i = 0; i < 365; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const dStr = getDayStr(d);
+        if (state.logs.some(l => { const ld = parseDate(l.completedAt); return ld && getDayStr(ld) === dStr; })) {
+            streak++;
+        } else if (i > 0) {
+            break;
+        }
+    }
+
+    const peakHour = hourlyBuckets.indexOf(Math.max(...hourlyBuckets));
+    const peakHourMins = hourlyBuckets[peakHour] || 0;
+    const avgSession = state.logs.length > 0 ? Math.round(totalFocusMins / state.logs.length) : 0;
+    const completionRate = state.tasks.length > 0 ? Math.round((doneTasks.length / state.tasks.length) * 100) : 0;
+
+    // Helper for N-day trend
+    const getNDaysTrend = (numDays) => {
+        const labels = [];
+        const values = [];
+        for (let i = numDays - 1; i >= 0; i--) {
+            const d = new Date(now);
+            d.setDate(now.getDate() - i);
+            const dStr = getDayStr(d);
+            labels.push(d.toLocaleDateString('en-US', numDays <= 7 ? { weekday: 'short' } : { month: 'short', day: 'numeric' }));
+            const dayMins = state.logs
+                .filter(l => { const ld = parseDate(l.completedAt); return ld && getDayStr(ld) === dStr; })
+                .reduce((a, b) => a + (Number(b.duration) || 25), 0);
+            values.push(Math.round(dayMins));
+        }
+        return { labels, values };
+    };
+
+    return {
+        todayStr, tomorrowStr, todoTasks, doneTasks, todayTasks, overdueTasks, tomorrowTasks, upcomingTasks,
+        logsToday, logsWeek, totalFocusMins, weekFocusMins, todayFocusMins,
+        hourlyBuckets, todayHourly, weekdayBuckets, projectFocusMap,
+        morningMins, nightMins, streak, peakHour, peakHourMins, avgSession, completionRate,
+        getNDaysTrend
+    };
+}
+
+// ==================== RICH RESPONSE BUILDERS ====================
 function getPriorityBadge(priority) {
     const map = {
         high: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-red-500/25">High</span>`,
         med: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-yellow-500/15 text-yellow-400 border border-yellow-500/25">Med</span>`,
         low: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/15 text-blue-400 border border-blue-500/25">Low</span>`,
-        none: `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-zinc-500/15 text-zinc-400 border border-zinc-500/25">None</span>`
+        none: ''
     };
-    return map[priority] || map.none;
+    return map[priority] || '';
 }
 
-// ==================== SAMPLE DATASET GENERATOR ====================
-function buildSampleDataset() {
-    const today = getTodayStr(0);
-    const yesterday = getTodayStr(-1);
-    const twoDaysAgo = getTodayStr(-2);
-    const tomorrow = getTodayStr(1);
-    const in3Days = getTodayStr(3);
-    const in5Days = getTodayStr(5);
-
-    const projects = [
-        { id: 'proj_eng', name: 'Engineering', color: '#ff5757' },
-        { id: 'proj_des', name: 'Design', color: '#3b82f6' },
-        { id: 'proj_stu', name: 'Study', color: '#eab308' },
-        { id: 'proj_per', name: 'Personal', color: '#22c55e' },
-        { id: 'proj_inb', name: 'Inbox', color: '#a855f7' }
-    ];
-
-    const tasks = [
-        { id: 't1', title: 'Refactor Firestore real-time sync layer', note: 'Ensure clean listener teardown', estPomos: 4, completedPomos: 2, pomoDuration: 25, dueDate: today, project: 'Engineering', priority: 'high', tags: ['Work', 'Backend', 'Firebase'], completed: false, completedAt: null },
-        { id: 't2', title: 'Finalize TimeTrekker Intelligence UI polish', note: 'Check mobile responsiveness', estPomos: 3, completedPomos: 1, pomoDuration: 25, dueDate: today, project: 'Design', priority: 'high', tags: ['UI', 'Design'], completed: false, completedAt: null },
-        { id: 't3', title: 'Review Q4 sprint metrics & velocity', note: 'Prepare slides for standup', estPomos: 2, completedPomos: 0, pomoDuration: 25, dueDate: today, project: 'Engineering', priority: 'med', tags: ['Work', 'Analytics'], completed: false, completedAt: null },
-        { id: 't4', title: 'Read System Design chapter on Sharding', note: 'Take summary notes', estPomos: 2, completedPomos: 0, pomoDuration: 25, dueDate: today, project: 'Study', priority: 'low', tags: ['Study', 'Architecture'], completed: false, completedAt: null },
-        { id: 't5', title: 'Fix Chart.js tooltip overflow on Safari', note: 'Reported by beta tester', estPomos: 2, completedPomos: 0, pomoDuration: 25, dueDate: yesterday, project: 'Engineering', priority: 'high', tags: ['Bug', 'Frontend'], completed: false, completedAt: null },
-        { id: 't6', title: 'Pay monthly cloud hosting invoice', note: 'Verify billing alerts', estPomos: 1, completedPomos: 0, pomoDuration: 25, dueDate: twoDaysAgo, project: 'Personal', priority: 'med', tags: ['Finance'], completed: false, completedAt: null },
-        { id: 't7', title: 'Design dark-mode empty state illustrations', note: 'Use Phosphor icon style', estPomos: 3, completedPomos: 0, pomoDuration: 25, dueDate: tomorrow, project: 'Design', priority: 'med', tags: ['Design', 'UI'], completed: false, completedAt: null },
-        { id: 't8', title: 'Write unit tests for intent matching engine', note: 'Cover edge cases & typos', estPomos: 4, completedPomos: 0, pomoDuration: 25, dueDate: in3Days, project: 'Engineering', priority: 'high', tags: ['Work', 'Testing'], completed: false, completedAt: null },
-        { id: 't9', title: 'Plan weekend hiking route & gear', note: 'Check weather forecast', estPomos: 1, completedPomos: 0, pomoDuration: 25, dueDate: in5Days, project: 'Personal', priority: 'low', tags: ['Health', 'Personal'], completed: false, completedAt: null },
-        { id: 't10', title: 'Organize Inbox bookmarks & reading list', note: '', estPomos: 1, completedPomos: 0, pomoDuration: 25, dueDate: tomorrow, project: 'Inbox', priority: 'none', tags: ['Admin'], completed: false, completedAt: null },
-        // Completed tasks
-        { id: 't11', title: 'Set up Tailwind custom Zinc color palette', note: '', estPomos: 2, completedPomos: 2, pomoDuration: 25, dueDate: today, project: 'Design', priority: 'med', tags: ['Design', 'UI'], completed: true, completedAt: new Date(Date.now() - 3600000 * 2).toISOString() },
-        { id: 't12', title: 'Implement Pomodoro timer WebAudio chimes', note: '', estPomos: 3, completedPomos: 3, pomoDuration: 25, dueDate: yesterday, project: 'Engineering', priority: 'high', tags: ['Work', 'Frontend'], completed: true, completedAt: new Date(Date.now() - 86400000).toISOString() },
-        { id: 't13', title: 'Complete TypeScript generics practice set', note: '', estPomos: 2, completedPomos: 2, pomoDuration: 25, dueDate: twoDaysAgo, project: 'Study', priority: 'low', tags: ['Study'], completed: true, completedAt: new Date(Date.now() - 86400000 * 2).toISOString() },
-        { id: 't14', title: 'Weekly grocery & meal prep checklist', note: '', estPomos: 1, completedPomos: 1, pomoDuration: 25, dueDate: twoDaysAgo, project: 'Personal', priority: 'none', tags: ['Personal'], completed: true, completedAt: new Date(Date.now() - 86400000 * 2.5).toISOString() }
-    ];
-
-    // Generate 28 realistic focus sessions across the last 10 days
-    const sessionTemplates = [
-        { dayOffset: 0, hour: 9, duration: 25, taskTitle: 'Refactor Firestore real-time sync layer', project: 'Engineering' },
-        { dayOffset: 0, hour: 10, duration: 25, taskTitle: 'Refactor Firestore real-time sync layer', project: 'Engineering' },
-        { dayOffset: 0, hour: 11, duration: 25, taskTitle: 'Set up Tailwind custom Zinc color palette', project: 'Design' },
-        { dayOffset: 0, hour: 14, duration: 25, taskTitle: 'Finalize TimeTrekker Intelligence UI polish', project: 'Design' },
-        { dayOffset: -1, hour: 9, duration: 25, taskTitle: 'Implement Pomodoro timer WebAudio chimes', project: 'Engineering' },
-        { dayOffset: -1, hour: 10, duration: 25, taskTitle: 'Implement Pomodoro timer WebAudio chimes', project: 'Engineering' },
-        { dayOffset: -1, hour: 11, duration: 30, taskTitle: 'Implement Pomodoro timer WebAudio chimes', project: 'Engineering' },
-        { dayOffset: -1, hour: 15, duration: 25, taskTitle: 'Finalize TimeTrekker Intelligence UI polish', project: 'Design' },
-        { dayOffset: -1, hour: 21, duration: 25, taskTitle: 'Read System Design chapter on Sharding', project: 'Study' },
-        { dayOffset: -2, hour: 10, duration: 25, taskTitle: 'Complete TypeScript generics practice set', project: 'Study' },
-        { dayOffset: -2, hour: 11, duration: 25, taskTitle: 'Complete TypeScript generics practice set', project: 'Study' },
-        { dayOffset: -2, hour: 14, duration: 25, taskTitle: 'Weekly grocery & meal prep checklist', project: 'Personal' },
-        { dayOffset: -2, hour: 16, duration: 25, taskTitle: 'Refactor Firestore real-time sync layer', project: 'Engineering' },
-        { dayOffset: -3, hour: 9, duration: 25, taskTitle: 'API schema planning', project: 'Engineering' },
-        { dayOffset: -3, hour: 10, duration: 50, taskTitle: 'Deep work: Dashboard layout', project: 'Design' },
-        { dayOffset: -3, hour: 20, duration: 25, taskTitle: 'Evening algorithms review', project: 'Study' },
-        { dayOffset: -4, hour: 10, duration: 25, taskTitle: 'Component library audit', project: 'Design' },
-        { dayOffset: -4, hour: 11, duration: 25, taskTitle: 'Component library audit', project: 'Design' },
-        { dayOffset: -4, hour: 15, duration: 25, taskTitle: 'Database indexing research', project: 'Engineering' },
-        { dayOffset: -5, hour: 9, duration: 25, taskTitle: 'Sprint retrospective notes', project: 'Inbox' },
-        { dayOffset: -5, hour: 10, duration: 25, taskTitle: 'Auth token flow debugging', project: 'Engineering' },
-        { dayOffset: -5, hour: 14, duration: 25, taskTitle: 'Auth token flow debugging', project: 'Engineering' },
-        { dayOffset: -6, hour: 11, duration: 25, taskTitle: 'Personal budget review', project: 'Personal' },
-        { dayOffset: -6, hour: 16, duration: 25, taskTitle: 'Study distributed systems', project: 'Study' },
-        { dayOffset: -7, hour: 10, duration: 25, taskTitle: 'Wireframe analytics cards', project: 'Design' },
-        { dayOffset: -7, hour: 21, duration: 25, taskTitle: 'Late night bug triage', project: 'Engineering' },
-        { dayOffset: -8, hour: 9, duration: 25, taskTitle: 'Write release notes', project: 'Engineering' },
-        { dayOffset: -9, hour: 10, duration: 25, taskTitle: 'Design system typography', project: 'Design' }
-    ];
-
-    const sessions = sessionTemplates.map((tpl, idx) => {
-        const d = new Date();
-        d.setDate(d.getDate() + tpl.dayOffset);
-        d.setHours(tpl.hour, (idx * 7) % 50, 0, 0);
-        return {
-            id: `s${idx + 1}`,
-            taskTitle: tpl.taskTitle,
-            project: tpl.project,
-            duration: tpl.duration,
-            timestamp: d.toISOString()
-        };
-    });
-
-    return { projects, tasks, sessions };
-}
-
-// ==================== FIREBASE INITIALIZATION & SYNC ====================
-async function initFirebase() {
-    try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-            activateLocalDemoMode();
-            return;
-        }
-
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const fbApp = initializeApp(firebaseConfig);
-        state.db = getFirestore(fbApp);
-        state.auth = getAuth(fbApp);
-
-        // RULE 3: Authenticate FIRST before any Firestore queries
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(state.auth, __initial_auth_token);
-        } else {
-            await signInAnonymously(state.auth);
-        }
-
-        onAuthStateChanged(state.auth, (user) => {
-            if (!user) return;
-            state.user = user;
-            state.isFirestoreMode = true;
-            updateUserProfileUI(user.uid);
-            updateSyncBadge('live');
-            attachFirestoreListeners(user.uid);
-        });
-    } catch (err) {
-        console.warn('Firebase init fallback to Demo Mode:', err);
-        activateLocalDemoMode();
-    }
-}
-
-function activateLocalDemoMode() {
-    state.isFirestoreMode = false;
-    state.user = { uid: 'demo-local-user' };
-    updateUserProfileUI('demo-local-user');
-    updateSyncBadge('demo');
-    const sample = buildSampleDataset();
-    state.projects = sample.projects;
-    state.tasks = sample.tasks;
-    state.sessions = sample.sessions;
-    refreshAllMetricsUI();
-}
-
-function attachFirestoreListeners(uid) {
-    if (!state.db || !state.user) return;
-
-    // Clean up any existing listeners
-    state.unsubscribers.forEach(unsub => unsub());
-    state.unsubscribers = [];
-
-    // RULE 1: Strict Paths under /artifacts/{appId}/users/{userId}/{collectionName}
-    // RULE 2: Simple collection() queries only, sort/filter in JS memory
-    const tasksRef = collection(state.db, 'artifacts', state.appId, 'users', uid, 'tasks');
-    const sessionsRef = collection(state.db, 'artifacts', state.appId, 'users', uid, 'sessions');
-    const projectsRef = collection(state.db, 'artifacts', state.appId, 'users', uid, 'projects');
-    const chatsRef = collection(state.db, 'artifacts', state.appId, 'users', uid, 'chats');
-
-    let tasksLoaded = false;
-    let sessionsLoaded = false;
-
-    const checkAutoSeed = () => {
-        if (tasksLoaded && sessionsLoaded && !state.hasCheckedInitialSeed) {
-            state.hasCheckedInitialSeed = true;
-            if (state.tasks.length === 0 && state.sessions.length === 0) {
-                app.seedDemoData(false);
-            }
-        }
-    };
-
-    state.unsubscribers.push(onSnapshot(tasksRef, (snap) => {
-        state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        tasksLoaded = true;
-        refreshAllMetricsUI();
-        checkAutoSeed();
-    }, (err) => console.error('Tasks listener error:', err)));
-
-    state.unsubscribers.push(onSnapshot(sessionsRef, (snap) => {
-        state.sessions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        sessionsLoaded = true;
-        refreshAllMetricsUI();
-        checkAutoSeed();
-    }, (err) => console.error('Sessions listener error:', err)));
-
-    state.unsubscribers.push(onSnapshot(projectsRef, (snap) => {
-        state.projects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        refreshAllMetricsUI();
-    }, (err) => console.error('Projects listener error:', err)));
-
-    state.unsubscribers.push(onSnapshot(chatsRef, (snap) => {
-        state.chats = snap.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        renderRecentChats();
-    }, (err) => console.error('Chats listener error:', err)));
-}
-
-// ==================== CORE ANALYTICS CALCULATIONS ====================
-function computeAnalytics() {
-    const today = getTodayStr(0);
-    const weekAgoDate = new Date();
-    weekAgoDate.setDate(weekAgoDate.getDate() - 6);
-    weekAgoDate.setHours(0, 0, 0, 0);
-
-    const activeTasks = state.tasks.filter(t => !t.completed);
-    const completedTasks = state.tasks.filter(t => t.completed);
-
-    const todayTasks = activeTasks.filter(t => t.dueDate === today);
-    const overdueTasks = activeTasks.filter(t => t.dueDate && t.dueDate < today);
-    const upcomingTasks = activeTasks.filter(t => {
-        if (!t.dueDate || t.dueDate <= today) return false;
-        const limit = getTodayStr(7);
-        return t.dueDate <= limit;
-    });
-
-    // Focus time metrics
-    let totalFocusMins = 0;
-    let weekFocusMins = 0;
-    let todayFocusMins = 0;
-    let morningMins = 0;
-    let nightMins = 0;
-
-    const hourlyBuckets = Array(24).fill(0);
-    const projectFocusMap = {};
-    const focusDaysSet = new Set();
-
-    // Last 7 days trend
-    const last7Labels = [];
-    const last7Map = {};
-    for (let i = 6; i >= 0; i--) {
-        const dStr = getTodayStr(-i);
-        const dObj = new Date(dStr + 'T12:00:00');
-        const label = dObj.toLocaleDateString('en-US', { weekday: 'short' });
-        last7Labels.push(label);
-        last7Map[dStr] = 0;
-    }
-
-    state.sessions.forEach(s => {
-        const dur = Number(s.duration) || 25;
-        totalFocusMins += dur;
-
-        const ts = s.timestamp ? new Date(s.timestamp) : new Date();
-        if (!isNaN(ts.getTime())) {
-            const y = ts.getFullYear();
-            const m = String(ts.getMonth() + 1).padStart(2, '0');
-            const d = String(ts.getDate()).padStart(2, '0');
-            const dateStr = `${y}-${m}-${d}`;
-            focusDaysSet.add(dateStr);
-
-            if (dateStr === today) todayFocusMins += dur;
-            if (ts >= weekAgoDate) weekFocusMins += dur;
-            if (last7Map[dateStr] !== undefined) last7Map[dateStr] += dur;
-
-            const hr = ts.getHours();
-            hourlyBuckets[hr] += dur;
-            if (hr < 12) morningMins += dur;
-            if (hr >= 20) nightMins += dur;
-        }
-
-        const proj = s.project || 'Inbox';
-        projectFocusMap[proj] = (projectFocusMap[proj] || 0) + dur;
-    });
-
-    // Calculate current streak
-    let streak = 0;
-    let checkOffset = 0;
-    if (!focusDaysSet.has(getTodayStr(0)) && focusDaysSet.has(getTodayStr(-1))) {
-        checkOffset = -1;
-    }
-    while (focusDaysSet.has(getTodayStr(checkOffset))) {
-        streak++;
-        checkOffset--;
-    }
-
-    // Peak productivity hour
-    let peakHour = 9;
-    let peakHourMins = 0;
-    hourlyBuckets.forEach((mins, hr) => {
-        if (mins > peakHourMins) {
-            peakHourMins = mins;
-            peakHour = hr;
-        }
-    });
-
-    const avgSession = state.sessions.length > 0 ? Math.round(totalFocusMins / state.sessions.length) : 0;
-    const completionRate = state.tasks.length > 0 ? Math.round((completedTasks.length / state.tasks.length) * 100) : 0;
-
-    return {
-        today,
-        activeTasks,
-        completedTasks,
-        todayTasks,
-        overdueTasks,
-        upcomingTasks,
-        totalFocusMins,
-        weekFocusMins,
-        todayFocusMins,
-        morningMins,
-        nightMins,
-        hourlyBuckets,
-        peakHour,
-        peakHourMins,
-        projectFocusMap,
-        last7Labels,
-        last7Values: Object.values(last7Map),
-        streak,
-        avgSession,
-        completionRate
-    };
-}
-
-// ==================== RICH RESPONSE BUILDERS ====================
-function renderTaskRowsHtml(tasks, emptyText = 'No tasks match this filter.') {
+function renderInteractiveTaskList(tasks, emptyMsg = 'No tasks found.') {
     if (!tasks || tasks.length === 0) {
-        return `<div class="p-3 rounded-xl bg-dark-bg border border-dark-border text-xs text-text-muted italic">${emptyText}</div>`;
+        return `<div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border text-xs text-text-muted italic">${esc(emptyMsg)}</div>`;
     }
-    return `<div class="space-y-2 mt-2">${tasks.slice(0, 8).map(t => {
-        const rem = Math.max(0, (t.estPomos || 1) - (t.completedPomos || 0));
+    return `<div class="space-y-2 mt-2">${tasks.slice(0, 10).map(t => {
+        const compCount = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
+        const est = Number(t.estimatedPomos) || 1;
+        const dur = Number(t.pomoDuration) || 25;
+        const isDone = t.status === 'done';
         return `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border/80">
+        <div class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border/80 hover:border-dark-hover transition-colors">
+            <label class="mt-0.5 cursor-pointer shrink-0">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="app.toggleTaskInFirestore('${esc(t.id)}', this.checked)"
+                    class="w-4 h-4 accent-[#ff5757] rounded cursor-pointer">
+            </label>
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-medium text-white ${t.completed ? 'line-through text-text-muted' : ''}">${escapeHtml(t.title)}</span>
+                    <span class="text-sm font-medium ${isDone ? 'line-through text-text-muted' : 'text-white'}">${esc(t.title)}</span>
                     ${getPriorityBadge(t.priority)}
                 </div>
-                <div class="flex items-center gap-3 mt-1 text-[11px] text-text-muted">
-                    <span class="inline-flex items-center gap-1"><i class="ph-fill ph-folder text-brand"></i> ${escapeHtml(t.project || 'Inbox')}</span>
-                    ${t.dueDate ? `<span class="inline-flex items-center gap-1"><i class="ph-regular ph-calendar"></i> ${t.dueDate}</span>` : ''}
-                    <span class="inline-flex items-center gap-1"><i class="ph-regular ph-timer"></i> ${t.completedPomos || 0}/${t.estPomos || 1} pomos (${rem * (t.pomoDuration || 25)}m left)</span>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-text-muted">
+                    <span class="inline-flex items-center gap-1"><i class="ph-fill ph-folder text-brand"></i> ${esc(t.project || 'Inbox')}</span>
+                    ${t.dueDate ? `<span class="inline-flex items-center gap-1"><i class="ph-regular ph-calendar"></i> ${esc(t.dueDate)}</span>` : ''}
+                    <span class="inline-flex items-center gap-1"><i class="ph-regular ph-timer"></i> ${compCount}/${est} pomos (${est * dur}m)</span>
+                    ${t.reminder ? `<span class="inline-flex items-center gap-1 text-blue-400"><i class="ph-bold ph-bell"></i> ${esc(t.reminder)}</span>` : ''}
+                    ${t.repeat && t.repeat !== 'none' ? `<span class="inline-flex items-center gap-1 text-purple-400"><i class="ph-bold ph-arrows-clockwise"></i> ${esc(t.repeat)}</span>` : ''}
                 </div>
             </div>
         </div>`;
     }).join('')}</div>`;
 }
 
-function renderKpiGridHtml(items) {
+function renderKpiGrid(items) {
     return `<div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 4)} gap-2.5 my-3">
         ${items.map(i => `
             <div class="p-3 rounded-xl bg-dark-bg border border-dark-border">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-text-muted">${i.label}</div>
-                <div class="text-lg font-bold mt-0.5 ${i.color || 'text-white'}">${i.value}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-text-muted">${esc(i.label)}</div>
+                <div class="text-lg font-bold mt-0.5 ${i.color || 'text-white'}">${esc(i.value)}</div>
             </div>
         `).join('')}
     </div>`;
 }
 
-// ==================== ANALYTICAL INTENT HANDLERS ====================
-function generateResponseForPrompt(rawQuery) {
+// ==================== INTELLIGENT QUERY ENGINE ====================
+function generateResponse(rawQuery) {
     const q = rawQuery.trim();
     const ql = q.toLowerCase();
     const stats = computeAnalytics();
 
-    // 1. Check for Dynamic Project Query: "tasks in [project]" or mentioning a project name
-    const matchedProject = state.projects.find(p => ql.includes(p.name.toLowerCase()));
-    if (matchedProject && (ql.includes('task') || ql.includes('show') || ql.includes('in ') || ql.includes('project')) && !ql.includes('distribut') && !ql.includes('most pending')) {
-        const pTasks = state.tasks.filter(t => (t.project || '').toLowerCase() === matchedProject.name.toLowerCase());
-        const pActive = pTasks.filter(t => !t.completed);
-        const pMins = stats.projectFocusMap[matchedProject.name] || 0;
+    // 1. Dynamic Project Match (e.g., "How much time did I spend on Study?", "Show Work tasks")
+    const matchedProj = Array.from(state.projects).find(p => ql.includes(p.toLowerCase()));
+    if (matchedProj && !ql.includes('by project') && !ql.includes('most remaining work') && !ql.includes('all projects')) {
+        const pTasks = state.tasks.filter(t => (t.project || 'Inbox').toLowerCase() === matchedProj.toLowerCase());
+        const pTodo = pTasks.filter(t => t.status !== 'done');
+        const pDone = pTasks.filter(t => t.status === 'done');
+        const pMins = stats.projectFocusMap[matchedProj] || 0;
         return {
             html: `
-                <p>Here is the live breakdown for your <strong>${escapeHtml(matchedProject.name)}</strong> project:</p>
-                ${renderKpiGridHtml([
-                    { label: 'Active Tasks', value: pActive.length, color: 'text-white' },
-                    { label: 'Completed', value: pTasks.length - pActive.length, color: 'text-green-400' },
+                <p>Here is the live breakdown for your <strong>${esc(matchedProj)}</strong> project:</p>
+                ${renderKpiGrid([
+                    { label: 'Active Tasks', value: pTodo.length },
+                    { label: 'Completed', value: pDone.length, color: 'text-green-400' },
                     { label: 'Focus Logged', value: formatDuration(pMins), color: 'text-brand' }
                 ])}
-                ${renderTaskRowsHtml(pActive, `No active tasks remaining in ${matchedProject.name}.`)}
+                ${renderInteractiveTaskList(pTodo, `No active tasks remaining in ${matchedProj}.`)}
             `,
-            followUps: ['How is my time distributed across projects?', 'What should I focus on next?', 'Give me my Daily Brief']
+            followUps: ['Break down my focus time by project', 'Which projects have the most remaining work?', 'Give me my complete Daily Brief']
         };
     }
 
-    // 2. Check for Search Query: "search [keyword]" or "find [keyword]"
-    const searchMatch = ql.match(/^(?:search|find)\s+(.+)/i);
-    if (searchMatch) {
-        const term = searchMatch[1].trim();
-        const found = state.tasks.filter(t =>
-            (t.title || '').toLowerCase().includes(term) ||
-            (t.note || '').toLowerCase().includes(term) ||
-            (t.project || '').toLowerCase().includes(term) ||
-            (Array.isArray(t.tags) ? t.tags.join(' ') : (t.tags || '')).toLowerCase().includes(term)
-        );
+    // 2. Dynamic Tag Match (if user asks about a specific tag)
+    const allTags = new Set();
+    state.tasks.forEach(t => { if (Array.isArray(t.tags)) t.tags.forEach(tg => allTags.add(tg)); });
+    const matchedTag = Array.from(allTags).find(tg => tg.length > 2 && ql.includes(tg.toLowerCase()));
+    if (matchedTag && !ql.includes('top tags')) {
+        const tagged = state.tasks.filter(t => Array.isArray(t.tags) && t.tags.some(x => x.toLowerCase() === matchedTag.toLowerCase()));
         return {
-            html: `<p>Found <strong>${found.length}</strong> task(s) matching <strong>"${escapeHtml(term)}"</strong>:</p>${renderTaskRowsHtml(found, 'No tasks matched your search keyword.')}`,
-            followUps: ['Show all High Priority urgent tasks', 'Give me my Daily Brief']
+            html: `<p>Found <strong>${tagged.length}</strong> task(s) tagged with <strong>#${esc(matchedTag)}</strong>:</p>${renderInteractiveTaskList(tagged)}`,
+            followUps: ['What are my top tags?', 'Give me my complete Daily Brief']
         };
     }
 
-    // 3. Intent Scoring Engine
+    // 3. Deterministic Intent Scoring
     const intents = [
-        { id: 'daily_brief', keywords: ['daily brief', 'brief', 'today summary', 'overview', 'catch me up', 'morning brief'] },
-        { id: 'due_today', keywords: ['due today', 'tasks today', 'for today', 'today\'s tasks', 'what do i have today'] },
-        { id: 'overdue', keywords: ['overdue', 'past due', 'late', 'missed', 'needs attention', 'behind'] },
-        { id: 'upcoming_week', keywords: ['upcoming', 'this week', 'next 7 days', 'coming up', 'tomorrow'] },
-        { id: 'est_today', keywords: ['estimated', 'how much time', 'how long', 'duration today', 'pomodoros today'] },
-        { id: 'focus_summary', keywords: ['total focus', 'focus summary', 'focus stats', 'how much did i work', 'how much focus'] },
-        { id: 'peak_hour', keywords: ['peak', 'best hour', 'best time', 'hourly', 'prime time', 'most productive hour'] },
-        { id: 'weekly_trend', keywords: ['weekly trend', 'focus trend', 'last 7 days', 'week chart', 'weekly focus'] },
-        { id: 'morning_night', keywords: ['morning', 'night owl', 'early bird', 'chronotype', 'evening'] },
-        { id: 'streak_avg', keywords: ['streak', 'average session', 'avg session', 'consecutive'] },
-        { id: 'high_priority', keywords: ['high priority', 'urgent', 'important', 'critical'] },
-        { id: 'completion_rate', keywords: ['completion rate', 'completion %', 'how many completed', 'efficiency'] },
-        { id: 'priority_breakdown', keywords: ['by priority', 'priority breakdown', 'priorities chart', 'priority distribution'] },
-        { id: 'most_pomos', keywords: ['most remaining', 'heaviest', 'biggest task', 'most pomodoros'] },
-        { id: 'recently_completed', keywords: ['recently completed', 'finished', 'done tasks', 'completed tasks'] },
-        { id: 'project_dist', keywords: ['distributed across projects', 'project distribution', 'time by project', 'my projects', 'projects chart'] },
-        { id: 'project_pending', keywords: ['most pending', 'busiest project', 'project workload'] },
-        { id: 'top_tags', keywords: ['top tags', 'tags', 'categories', 'contexts'] },
-        { id: 'focus_next', keywords: ['focus on next', 'what next', 'what\'s next', 'recommend', 'do next', 'start with'] },
-        { id: 'bottlenecks', keywords: ['bottleneck', 'advice', 'improve', 'coach', 'diagnose', 'struggling'] },
-        { id: 'plan_schedule', keywords: ['plan', 'schedule', 'roadmap', 'time block', 'pomodoro schedule'] },
-        { id: 'greeting', keywords: ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening'] },
-        { id: 'help', keywords: ['help', 'what can you do', 'capabilities', 'commands'] },
-        { id: 'thanks', keywords: ['thank', 'thanks', 'awesome', 'great', 'cool'] }
+        { id: 'daily_brief', kw: ['daily brief', 'brief', 'summary', 'overview', 'catch me up'] },
+        { id: 'due_today', kw: ['due today', 'tasks today', 'for today', 'today\'s tasks'] },
+        { id: 'overdue', kw: ['overdue', 'past due', 'late', 'missed', 'needs attention', 'behind'] },
+        { id: 'upcoming', kw: ['upcoming', 'tomorrow', 'next week', 'coming up', 'future'] },
+        { id: 'timer_status', kw: ['timer', 'pomodoro status', 'running', 'active session'] },
+        { id: 'trend_30d', kw: ['30-day', '30 day', 'month trend', 'monthly focus', 'last 30'] },
+        { id: 'trend_7d', kw: ['7-day', '7 day', 'weekly trend', 'focus trend', 'week chart', 'chart'] },
+        { id: 'peak_hours', kw: ['peak', 'best hour', 'hourly', 'prime time', 'productivity hours'] },
+        { id: 'best_weekday', kw: ['day of the week', 'weekday', 'best day', 'most productive day'] },
+        { id: 'chronotype', kw: ['morning person', 'night owl', 'early bird', 'chronotype'] },
+        { id: 'streak_avg', kw: ['streak', 'average session', 'avg session'] },
+        { id: 'today_timeline', kw: ['today\'s focus timeline', 'today timeline', 'timeline'] },
+        { id: 'high_priority', kw: ['high-priority', 'high priority', 'urgent', 'important'] },
+        { id: 'pomo_accuracy', kw: ['estimation accuracy', 'accuracy', 'estimated vs', 'audit my pomodoro'] },
+        { id: 'completion_rate', kw: ['completion rate', 'completion %', 'how many completed'] },
+        { id: 'reminders_recurring', kw: ['reminder', 'recurring', 'repeat'] },
+        { id: 'recently_completed', kw: ['recently completed', 'finished', 'completed tasks'] },
+        { id: 'project_focus', kw: ['focus time by project', 'by project', 'project distribution', 'projects'] },
+        { id: 'project_remaining', kw: ['most remaining work', 'busiest project', 'pending work'] },
+        { id: 'top_tags', kw: ['top tags', 'tags'] },
+        { id: 'work_now', kw: ['work on right now', 'focus on next', 'next task', 'what next', 'do next'] },
+        { id: 'burnout_risk', kw: ['burnout', 'workload', 'overwhelmed', 'too much'] },
+        { id: 'quick_wins', kw: ['quick win', 'under 30', 'short task', 'easy task'] },
+        { id: 'greeting', kw: ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening'] },
+        { id: 'help', kw: ['help', 'what can you do', 'commands'] }
     ];
 
     let bestIntent = null;
     let bestScore = 0;
-
-    for (const intent of intents) {
+    for (const item of intents) {
         let score = 0;
-        for (const kw of intent.keywords) {
-            if (ql.includes(kw)) score += kw.length;
+        for (const k of item.kw) {
+            if (ql.includes(k)) score += k.length;
         }
         if (score > bestScore) {
             bestScore = score;
-            bestIntent = intent.id;
+            bestIntent = item.id;
         }
     }
 
-    return executeIntentHandler(bestIntent, stats, q);
+    return executeIntent(bestIntent, stats, q);
 }
 
-function executeIntentHandler(intentId, stats, rawQuery) {
-    switch (intentId) {
+function executeIntent(id, s, rawQuery) {
+    switch (id) {
         case 'daily_brief': {
-            const estMinsToday = stats.todayTasks.reduce((acc, t) => acc + Math.max(0, (t.estPomos || 1) - (t.completedPomos || 0)) * (t.pomoDuration || 25), 0);
+            const estMinsToday = s.todayTasks.reduce((a, t) => {
+                const rem = Math.max(0, (Number(t.estimatedPomos) || 1) - (t.completedSessionIds ? t.completedSessionIds.length : 0));
+                return a + rem * (Number(t.pomoDuration) || 25);
+            }, 0);
             return {
                 html: `
-                    <p>Here is your <strong>Daily Brief</strong> synthesized from your live Firestore workspace:</p>
-                    ${renderKpiGridHtml([
-                        { label: 'Focus Today', value: formatDuration(stats.todayFocusMins), color: 'text-brand' },
-                        { label: 'Due Today', value: stats.todayTasks.length, color: 'text-white' },
-                        { label: 'Overdue', value: stats.overdueTasks.length, color: stats.overdueTasks.length > 0 ? 'text-red-400' : 'text-green-400' },
+                    <p>Here is your live <strong>Daily Brief</strong> for <strong>${s.todayStr}</strong>:</p>
+                    ${renderKpiGrid([
+                        { label: 'Focus Today', value: formatDuration(s.todayFocusMins), color: 'text-brand' },
+                        { label: 'Due Today', value: s.todayTasks.length },
+                        { label: 'Overdue', value: s.overdueTasks.length, color: s.overdueTasks.length > 0 ? 'text-red-400' : 'text-green-400' },
                         { label: 'Est. Remaining', value: formatDuration(estMinsToday), color: 'text-blue-400' }
                     ])}
-                    <div class="text-xs font-bold uppercase tracking-wider text-text-muted mt-4 mb-1">Priority Focus for Today</div>
-                    ${renderTaskRowsHtml(stats.todayTasks, 'You have no remaining tasks due today!')}
-                    ${stats.overdueTasks.length > 0 ? `<div class="text-xs font-bold uppercase tracking-wider text-red-400 mt-4 mb-1">Needs Attention (Overdue)</div>${renderTaskRowsHtml(stats.overdueTasks)}` : ''}
+                    <div class="text-xs font-bold uppercase tracking-wider text-text-muted mt-4 mb-1">Today's Tasks</div>
+                    ${renderInteractiveTaskList(s.todayTasks, 'No active tasks scheduled for today.')}
+                    ${s.overdueTasks.length > 0 ? `<div class="text-xs font-bold uppercase tracking-wider text-red-400 mt-4 mb-1">Needs Attention (Overdue)</div>${renderInteractiveTaskList(s.overdueTasks)}` : ''}
                 `,
-                followUps: ['What should I focus on next?', 'Help me plan a Pomodoro schedule for today', 'When is my peak productivity hour?']
+                followUps: ['What should I work on right now?', 'Check my workload & burnout risk today', 'Show today\'s focus timeline']
             };
         }
 
         case 'due_today':
             return {
-                html: `<p>You have <strong>${stats.todayTasks.length}</strong> active task(s) due today (${stats.today}):</p>${renderTaskRowsHtml(stats.todayTasks, 'All tasks for today are complete!')}`,
-                followUps: ['How much estimated focus time do I need today?', 'What overdue tasks need my attention?']
+                html: `<p>You have <strong>${s.todayTasks.length}</strong> active task(s) due today (${s.todayStr}):</p>${renderInteractiveTaskList(s.todayTasks, 'All tasks for today are done!')}`,
+                followUps: ['Check my workload & burnout risk today', 'Which overdue tasks need my attention?']
             };
 
         case 'overdue':
             return {
-                html: `<p>You currently have <strong>${stats.overdueTasks.length}</strong> overdue task(s) that need attention:</p>${renderTaskRowsHtml(stats.overdueTasks, 'Great job! You have zero overdue tasks.')}`,
-                followUps: ['What should I focus on next?', 'Analyze my productivity bottlenecks & give advice']
+                html: `<p>You have <strong>${s.overdueTasks.length}</strong> overdue task(s):</p>${renderInteractiveTaskList(s.overdueTasks, 'Awesome! Zero overdue tasks.')}`,
+                followUps: ['What should I work on right now?', 'Give me my complete Daily Brief']
             };
 
-        case 'upcoming_week':
+        case 'upcoming':
             return {
-                html: `<p>Here are the <strong>${stats.upcomingTasks.length}</strong> task(s) coming up over the next 7 days:</p>${renderTaskRowsHtml(stats.upcomingTasks, 'No upcoming tasks scheduled for the next 7 days.')}`,
-                followUps: ['Give me my Daily Brief', 'Which project has the most pending work?']
+                html: `<p>You have <strong>${s.tomorrowTasks.length}</strong> task(s) due tomorrow and <strong>${s.upcomingTasks.length}</strong> total upcoming task(s):</p>${renderInteractiveTaskList(s.upcomingTasks, 'No upcoming tasks scheduled.')}`,
+                followUps: ['What tasks are due today?', 'Which projects have the most remaining work?']
             };
 
-        case 'est_today': {
-            const remPomos = stats.todayTasks.reduce((acc, t) => acc + Math.max(0, (t.estPomos || 1) - (t.completedPomos || 0)), 0);
-            const remMins = stats.todayTasks.reduce((acc, t) => acc + Math.max(0, (t.estPomos || 1) - (t.completedPomos || 0)) * (t.pomoDuration || 25), 0);
+        case 'timer_status': {
+            const t = state.timer;
+            const activeTask = t.taskId ? state.tasks.find(x => x.id === t.taskId) : null;
+            const remSecs = (t.status === 'running' && t.endTime) ? Math.max(0, Math.ceil((t.endTime - Date.now()) / 1000)) : (t.remaining || 0);
+            const remStr = `${Math.floor(remSecs / 60)}:${String(remSecs % 60).padStart(2, '0')}`;
             return {
                 html: `
-                    <p>To finish all remaining tasks due today, you need approximately <strong>${formatDuration(remMins)}</strong> of focused work across <strong>${remPomos} Pomodoro(s)</strong>.</p>
-                    ${renderKpiGridHtml([
-                        { label: 'Active Today', value: stats.todayTasks.length },
-                        { label: 'Remaining Pomos', value: remPomos, color: 'text-brand' },
-                        { label: 'Est. Duration', value: formatDuration(remMins), color: 'text-blue-400' }
+                    <p>Your Pomodoro timer is currently <strong class="uppercase text-brand">${esc(t.status)}</strong> in <strong>${esc(t.mode)}</strong> mode.</p>
+                    ${renderKpiGrid([
+                        { label: 'Status', value: t.status.toUpperCase(), color: t.status === 'running' ? 'text-green-400' : 'text-white' },
+                        { label: 'Remaining', value: remStr, color: 'text-brand' },
+                        { label: 'Strict Mode', value: t.strictMode ? 'ON' : 'OFF' }
                     ])}
+                    ${activeTask ? `<p class="text-xs text-text-muted">Active Task: <strong class="text-white">${esc(activeTask.title)}</strong></p>` : `<p class="text-xs text-text-muted">No task is currently attached to the timer.</p>`}
                 `,
-                followUps: ['Help me plan a Pomodoro schedule for today', 'What tasks are due today?']
+                followUps: ['What should I work on right now?', 'Show today\'s focus timeline']
             };
         }
 
-        case 'focus_summary':
+        case 'trend_7d': {
+            const trend = s.getNDaysTrend(7);
             return {
-                html: `
-                    <p>Here is a complete summary of your <strong>Focus & Deep Work</strong> performance:</p>
-                    ${renderKpiGridHtml([
-                        { label: 'Total Focus', value: formatDuration(stats.totalFocusMins), color: 'text-brand' },
-                        { label: 'This Week', value: formatDuration(stats.weekFocusMins), color: 'text-white' },
-                        { label: 'Today', value: formatDuration(stats.todayFocusMins), color: 'text-blue-400' },
-                        { label: 'Sessions', value: state.sessions.length, color: 'text-green-400' }
-                    ])}
-                    <p class="text-xs text-text-muted mt-2">Your average focus session lasts <strong>${stats.avgSession} minutes</strong>, and your current active streak is <strong>${stats.streak} day(s)</strong>.</p>
-                `,
-                followUps: ['Show my weekly focus trend', 'When is my peak productivity hour?', 'Am I a Morning Bird or a Night Owl?']
+                html: `<p>Over the last 7 days, you logged <strong>${formatDuration(trend.values.reduce((a, b) => a + b, 0))}</strong> of focus time:</p>`,
+                chart: {
+                    type: 'bar',
+                    title: '7-Day Focus Trend (Minutes)',
+                    data: {
+                        labels: trend.labels,
+                        datasets: [{ label: 'Minutes', data: trend.values, backgroundColor: '#ff5757', borderRadius: 6 }]
+                    }
+                },
+                followUps: ['Show my 30-day focus trend chart', 'What are my peak productivity hours?']
             };
+        }
 
-        case 'peak_hour': {
-            const hrLabel = `${String(stats.peakHour).padStart(2, '0')}:00`;
-            const labels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+        case 'trend_30d': {
+            const trend = s.getNDaysTrend(30);
             return {
-                html: `
-                    <p>Your biological prime time is around <strong>${hrLabel}</strong>, where you have logged <strong>${formatDuration(stats.peakHourMins)}</strong> of deep work.</p>
-                `,
+                html: `<p>Over the last 30 days, you logged <strong>${formatDuration(trend.values.reduce((a, b) => a + b, 0))}</strong> of focus time:</p>`,
+                chart: {
+                    type: 'line',
+                    title: '30-Day Focus Trend (Minutes)',
+                    data: {
+                        labels: trend.labels,
+                        datasets: [{ label: 'Minutes', data: trend.values, borderColor: '#ff5757', backgroundColor: 'rgba(255,87,87,0.15)', fill: true, tension: 0.35, pointRadius: 2 }]
+                    }
+                },
+                followUps: ['Analyze my focus streak & average session', 'Which day of the week am I most productive?']
+            };
+        }
+
+        case 'peak_hours':
+            return {
+                html: s.peakHourMins > 0
+                    ? `<p>Your peak productivity hour is <strong>${String(s.peakHour).padStart(2, '0')}:00</strong> with <strong>${formatDuration(s.peakHourMins)}</strong> logged.</p>`
+                    : `<p>You don't have enough logged focus sessions yet to determine a peak hour.</p>`,
                 chart: {
                     type: 'bar',
                     title: 'Hourly Productivity (Minutes)',
                     data: {
-                        labels,
+                        labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
                         datasets: [{
-                            label: 'Focus Minutes',
-                            data: stats.hourlyBuckets,
-                            backgroundColor: stats.hourlyBuckets.map((_, i) => i === stats.peakHour ? '#ff5757' : 'rgba(255, 87, 87, 0.35)'),
+                            label: 'Minutes',
+                            data: s.hourlyBuckets,
+                            backgroundColor: s.hourlyBuckets.map((_, i) => i === s.peakHour && s.peakHourMins > 0 ? '#ff5757' : 'rgba(255,87,87,0.35)'),
                             borderRadius: 4
                         }]
                     }
                 },
-                followUps: ['Am I a Morning Bird or a Night Owl?', 'Show my weekly focus trend']
+                followUps: ['Am I a Morning Person or Night Owl?', 'Show today\'s focus timeline']
+            };
+
+        case 'best_weekday': {
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const maxVal = Math.max(...s.weekdayBuckets);
+            const bestDay = days[s.weekdayBuckets.indexOf(maxVal)];
+            return {
+                html: maxVal > 0
+                    ? `<p>Your most productive day of the week is <strong>${bestDay}</strong> (${formatDuration(maxVal)} total).</p>`
+                    : `<p>No focus sessions logged yet to rank weekdays.</p>`,
+                chart: {
+                    type: 'bar',
+                    title: 'Weekly Performance (Minutes)',
+                    data: {
+                        labels: days,
+                        datasets: [{ label: 'Minutes', data: s.weekdayBuckets, backgroundColor: '#f59e0b', borderRadius: 6 }]
+                    }
+                },
+                followUps: ['Show my 7-day focus trend chart', 'What are my peak productivity hours?']
             };
         }
 
-        case 'weekly_trend':
-            return {
-                html: `<p>Over the last 7 days, you logged <strong>${formatDuration(stats.weekFocusMins)}</strong> of total focus time. Here is your daily trend:</p>`,
-                chart: {
-                    type: 'line',
-                    title: '7-Day Focus Trend (Minutes)',
-                    data: {
-                        labels: stats.last7Labels,
-                        datasets: [{
-                            label: 'Focus Minutes',
-                            data: stats.last7Values,
-                            borderColor: '#ff5757',
-                            backgroundColor: 'rgba(255, 87, 87, 0.15)',
-                            fill: true,
-                            tension: 0.35,
-                            pointBackgroundColor: '#ff5757'
-                        }]
-                    }
-                },
-                followUps: ['What is my current focus streak and average session length?', 'How is my time distributed across projects?']
-            };
-
-        case 'morning_night': {
-            const verdict = stats.morningMins >= stats.nightMins ? 'Morning Bird' : 'Night Owl';
+        case 'chronotype': {
+            const label = s.morningMins === 0 && s.nightMins === 0 ? 'Balanced / No Data Yet' : (s.morningMins >= s.nightMins ? 'Morning Person' : 'Night Owl');
             return {
                 html: `
-                    <p>Based on your session timestamps, you lean toward being a <strong>${verdict}</strong>!</p>
-                    ${renderKpiGridHtml([
-                        { label: 'Morning (< 12 PM)', value: formatDuration(stats.morningMins), color: 'text-yellow-400' },
-                        { label: 'Night (> 8 PM)', value: formatDuration(stats.nightMins), color: 'text-indigo-400' }
+                    <p>Based on your focus timestamps, you are a <strong>${label}</strong>.</p>
+                    ${renderKpiGrid([
+                        { label: 'Morning (< 12 PM)', value: formatDuration(s.morningMins), color: 'text-yellow-400' },
+                        { label: 'Night (> 8 PM)', value: formatDuration(s.nightMins), color: 'text-indigo-400' }
                     ])}
-                    <p class="text-xs text-text-muted">Tip: Schedule your highest-priority creative or engineering tasks during your ${verdict === 'Morning Bird' ? 'morning' : 'evening'} peak window.</p>
                 `,
-                followUps: ['When is my peak productivity hour?', 'Help me plan a Pomodoro schedule for today']
+                followUps: ['What are my peak productivity hours?', 'Analyze my focus streak & average session']
             };
         }
 
         case 'streak_avg':
             return {
                 html: `
-                    <p>Consistency is key! Here are your streak and session length metrics:</p>
-                    ${renderKpiGridHtml([
-                        { label: 'Current Streak', value: `${stats.streak} Days`, color: 'text-yellow-400' },
-                        { label: 'Avg. Session', value: `${stats.avgSession}m`, color: 'text-brand' },
-                        { label: 'Total Sessions', value: state.sessions.length, color: 'text-white' }
+                    <p>Here is your focus consistency and session duration summary:</p>
+                    ${renderKpiGrid([
+                        { label: 'Current Streak', value: `${s.streak} Days`, color: 'text-yellow-400' },
+                        { label: 'Avg. Session', value: `${s.avgSession}m`, color: 'text-brand' },
+                        { label: 'Total Focus', value: formatDuration(s.totalFocusMins), color: 'text-blue-400' },
+                        { label: 'Total Sessions', value: state.logs.length }
                     ])}
                 `,
-                followUps: ['Show my weekly focus trend', 'Summarize my total focus time and stats']
+                followUps: ['Show my 7-day focus trend chart', 'Audit my Pomodoro estimation accuracy']
+            };
+
+        case 'today_timeline':
+            return {
+                html: `<p>You have logged <strong>${formatDuration(s.todayFocusMins)}</strong> across <strong>${s.logsToday.length}</strong> session(s) today:</p>`,
+                chart: {
+                    type: 'line',
+                    title: 'Today\'s Focus Timeline (Minutes per Hour)',
+                    data: {
+                        labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
+                        datasets: [{ label: 'Minutes', data: s.todayHourly, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.18)', fill: true, tension: 0.35 }]
+                    }
+                },
+                followUps: ['Give me my complete Daily Brief', 'Check my active Pomodoro timer status']
             };
 
         case 'high_priority': {
-            const highTasks = stats.activeTasks.filter(t => t.priority === 'high');
+            const high = s.todoTasks.filter(t => t.priority === 'high');
             return {
-                html: `<p>You have <strong>${highTasks.length}</strong> active <strong>High Priority</strong> urgent task(s):</p>${renderTaskRowsHtml(highTasks, 'No urgent high-priority tasks pending!')}`,
-                followUps: ['Break down my tasks by priority', 'What should I focus on next?']
+                html: `<p>You have <strong>${high.length}</strong> active <strong>High Priority</strong> task(s):</p>${renderInteractiveTaskList(high, 'No active high-priority tasks!')}`,
+                followUps: ['What should I work on right now?', 'Check my workload & burnout risk today']
+            };
+        }
+
+        case 'pomo_accuracy': {
+            const tracked = s.doneTasks.filter(t => (Number(t.estimatedPomos) || 0) > 0 && Array.isArray(t.completedSessionIds) && t.completedSessionIds.length > 0);
+            if (tracked.length === 0) {
+                return { html: `<p>Complete a few tasks with logged Pomodoro sessions to audit your estimation accuracy.</p>`, followUps: ['What is my task completion rate?'] };
+            }
+            const totalEst = tracked.reduce((a, t) => a + (Number(t.estimatedPomos) || 1), 0);
+            const totalAct = tracked.reduce((a, t) => a + t.completedSessionIds.length, 0);
+            const ratio = Math.round((totalAct / totalEst) * 100);
+            return {
+                html: `
+                    <p>Across <strong>${tracked.length}</strong> completed tasks with logged sessions, you used <strong>${totalAct}</strong> Pomodoros vs <strong>${totalEst}</strong> estimated (<strong>${ratio}%</strong>).</p>
+                    ${renderKpiGrid([
+                        { label: 'Estimated', value: `${totalEst} pomos` },
+                        { label: 'Actual', value: `${totalAct} pomos`, color: 'text-brand' },
+                        { label: 'Ratio', value: `${ratio}%`, color: ratio <= 110 ? 'text-green-400' : 'text-yellow-400' }
+                    ])}
+                `,
+                followUps: ['What is my task completion rate?', 'Show my recently completed tasks']
             };
         }
 
         case 'completion_rate':
             return {
                 html: `
-                    <p>Your overall task completion rate is <strong>${stats.completionRate}%</strong>.</p>
-                    ${renderKpiGridHtml([
-                        { label: 'Completion Rate', value: `${stats.completionRate}%`, color: 'text-green-400' },
-                        { label: 'Completed', value: stats.completedTasks.length, color: 'text-white' },
-                        { label: 'Active', value: stats.activeTasks.length, color: 'text-brand' }
+                    <p>Your overall task completion rate is <strong>${s.completionRate}%</strong>.</p>
+                    ${renderKpiGrid([
+                        { label: 'Completion Rate', value: `${s.completionRate}%`, color: 'text-green-400' },
+                        { label: 'Completed', value: s.doneTasks.length },
+                        { label: 'Active Todo', value: s.todoTasks.length, color: 'text-brand' }
                     ])}
                 `,
-                followUps: ['Show my recently completed tasks', 'Break down my tasks by priority']
+                followUps: ['Show my recently completed tasks', 'Audit my Pomodoro estimation accuracy']
             };
 
-        case 'priority_breakdown': {
-            const counts = { high: 0, med: 0, low: 0, none: 0 };
-            stats.activeTasks.forEach(t => { counts[t.priority || 'none'] = (counts[t.priority || 'none'] || 0) + 1; });
+        case 'reminders_recurring': {
+            const special = s.todoTasks.filter(t => (t.reminder && t.reminder.trim() !== '') || (t.repeat && t.repeat !== 'none'));
             return {
-                html: `<p>Here is how your <strong>${stats.activeTasks.length}</strong> active tasks are distributed by priority:</p>`,
-                chart: {
-                    type: 'doughnut',
-                    title: 'Active Tasks by Priority',
-                    data: {
-                        labels: ['High', 'Medium', 'Low', 'None'],
-                        datasets: [{
-                            data: [counts.high, counts.med, counts.low, counts.none],
-                            backgroundColor: ['#ef4444', '#eab308', '#3b82f6', '#71717a'],
-                            borderWidth: 0
-                        }]
-                    }
-                },
-                followUps: ['Show all High Priority urgent tasks', 'Which tasks have the most remaining Pomodoros?']
-            };
-        }
-
-        case 'most_pomos': {
-            const sorted = [...stats.activeTasks].sort((a, b) => ((b.estPomos || 1) - (b.completedPomos || 0)) - ((a.estPomos || 1) - (a.completedPomos || 0)));
-            return {
-                html: `<p>Here are your heaviest active tasks ranked by remaining Pomodoros:</p>${renderTaskRowsHtml(sorted.slice(0, 5), 'No active tasks found.')}`,
-                followUps: ['What should I focus on next?', 'Which project has the most pending work?']
+                html: `<p>Found <strong>${special.length}</strong> active task(s) with reminders or recurring schedules:</p>${renderInteractiveTaskList(special, 'No active tasks have reminders or repeat schedules.')}`,
+                followUps: ['Preview tomorrow and upcoming tasks', 'What tasks are due today?']
             };
         }
 
         case 'recently_completed': {
-            const sortedDone = [...stats.completedTasks].sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0));
+            const recent = [...s.doneTasks].sort((a, b) => (parseDate(b.completedAt)?.getTime() || 0) - (parseDate(a.completedAt)?.getTime() || 0));
             return {
-                html: `<p>Here are your most recently completed tasks (<strong>${sortedDone.length}</strong> total):</p>${renderTaskRowsHtml(sortedDone.slice(0, 6), 'No completed tasks yet.')}`,
-                followUps: ['What is my overall task completion rate?', 'Give me my Daily Brief']
+                html: `<p>Your most recently completed tasks (<strong>${recent.length}</strong> total):</p>${renderInteractiveTaskList(recent.slice(0, 8), 'No completed tasks yet.')}`,
+                followUps: ['What is my task completion rate?', 'Give me my complete Daily Brief']
             };
         }
 
-        case 'project_dist': {
-            const entries = Object.entries(stats.projectFocusMap).sort((a, b) => b[1] - a[1]);
-            const palette = ['#ff5757', '#3b82f6', '#eab308', '#22c55e', '#a855f7', '#06b6d4'];
-            const topProj = entries[0] ? `${entries[0][0]} (${formatDuration(entries[0][1])})` : 'None';
+        case 'project_focus': {
+            const entries = Object.entries(s.projectFocusMap).sort((a, b) => b[1] - a[1]);
+            const palette = ['#ff5757', '#3b82f6', '#eab308', '#10b981', '#8b5cf6', '#06b6d4'];
+            if (entries.length === 0) {
+                return { html: `<p>No focus sessions logged across projects yet.</p>`, followUps: ['Which projects have the most remaining work?'] };
+            }
             return {
-                html: `<p>Your top focus investment is in <strong>${escapeHtml(topProj)}</strong>. Here is your full project breakdown:</p>`,
+                html: `<p>Your top focus investment is <strong>${esc(entries[0][0])}</strong> (${formatDuration(entries[0][1])}):</p>`,
                 chart: {
                     type: 'doughnut',
                     title: 'Focus Time by Project (Minutes)',
                     data: {
                         labels: entries.map(e => e[0]),
-                        datasets: [{
-                            data: entries.map(e => e[1]),
-                            backgroundColor: entries.map((_, i) => palette[i % palette.length]),
-                            borderWidth: 0
-                        }]
+                        datasets: [{ data: entries.map(e => Math.round(e[1])), backgroundColor: entries.map((_, i) => palette[i % palette.length]), borderWidth: 0 }]
                     }
                 },
-                followUps: ['Which project has the most pending work?', 'What are my top tags?']
+                followUps: ['Which projects have the most remaining work?', 'What are my top tags?']
             };
         }
 
-        case 'project_pending': {
-            const projMap = {};
-            stats.activeTasks.forEach(t => {
+        case 'project_remaining': {
+            const map = {};
+            s.todoTasks.forEach(t => {
                 const p = t.project || 'Inbox';
-                if (!projMap[p]) projMap[p] = { tasks: 0, pomos: 0 };
-                projMap[p].tasks++;
-                projMap[p].pomos += Math.max(0, (t.estPomos || 1) - (t.completedPomos || 0));
+                if (!map[p]) map[p] = { tasks: 0, pomos: 0 };
+                map[p].tasks++;
+                const doneP = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
+                map[p].pomos += Math.max(0, (Number(t.estimatedPomos) || 1) - doneP);
             });
-            const ranked = Object.entries(projMap).sort((a, b) => b[1].pomos - a[1].pomos);
-            const listHtml = ranked.map(([name, info]) => `
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-dark-bg border border-dark-border text-sm">
-                    <span class="font-medium text-white">${escapeHtml(name)}</span>
+            const ranked = Object.entries(map).sort((a, b) => b[1].pomos - a[1].pomos);
+            const rows = ranked.map(([name, info]) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-dark-bg border border-dark-border text-sm">
+                    <span class="font-medium text-white">${esc(name)}</span>
                     <span class="text-xs text-text-muted"><strong class="text-brand">${info.tasks}</strong> tasks • <strong>${info.pomos}</strong> pomos left</span>
                 </div>
             `).join('');
             return {
-                html: `<p>Projects ranked by pending workload:</p><div class="space-y-2 mt-2">${listHtml || '<p class="text-xs text-text-muted">No pending work!</p>'}</div>`,
-                followUps: ['How is my time distributed across projects?', 'Show all High Priority urgent tasks']
+                html: `<p>Projects ranked by remaining workload:</p><div class="space-y-2 mt-2">${rows || '<p class="text-xs text-text-muted italic">No remaining tasks!</p>'}</div>`,
+                followUps: ['Break down my focus time by project', 'Show all high-priority & urgent tasks']
             };
         }
 
         case 'top_tags': {
             const tagMap = {};
             state.tasks.forEach(t => {
-                const tags = Array.isArray(t.tags) ? t.tags : String(t.tags || '').split(',').map(s => s.trim()).filter(Boolean);
-                tags.forEach(tag => { tagMap[tag] = (tagMap[tag] || 0) + 1; });
+                if (Array.isArray(t.tags)) t.tags.forEach(tg => { if (tg) tagMap[tg] = (tagMap[tg] || 0) + 1; });
             });
-            const ranked = Object.entries(tagMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
-            const pills = ranked.map(([tag, count]) => `
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-bg border border-dark-border text-xs font-medium text-white">
-                    <span class="text-brand">#</span>${escapeHtml(tag)} <span class="text-text-faint">(${count})</span>
-                </span>
+            const ranked = Object.entries(tagMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            const pills = ranked.map(([tg, cnt]) => `
+                <button onclick="app.submitPrompt('Show tasks tagged ${tg.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-dark-bg hover:bg-dark-hover border border-dark-border text-xs font-medium text-white transition-colors">
+                    <span class="text-brand">#</span>${esc(tg)} <span class="text-text-faint">(${cnt})</span>
+                </button>
             `).join('');
             return {
-                html: `<p>Your most frequently used task tags across your workspace:</p><div class="flex flex-wrap gap-2 mt-3">${pills || '<span class="text-xs text-text-muted italic">No tags found yet.</span>'}</div>`,
-                followUps: ['How is my time distributed across projects?', 'Give me my Daily Brief']
+                html: `<p>Your most used tags:</p><div class="flex flex-wrap gap-2 mt-2">${pills || '<span class="text-xs text-text-muted italic">No tags found on your tasks yet.</span>'}</div>`,
+                followUps: ['Break down my focus time by project', 'Give me my complete Daily Brief']
             };
         }
 
-        case 'focus_next': {
-            // Smart ranking: Overdue (+50), High Priority (+35), Due Today (+25), Quick Win <= 1 pomo (+15)
-            const scored = stats.activeTasks.map(t => {
+        case 'work_now': {
+            const scored = s.todoTasks.map(t => {
                 let score = 0;
                 const reasons = [];
-                if (t.dueDate && t.dueDate < stats.today) { score += 50; reasons.push('Overdue'); }
+                if (t.dueDate && t.dueDate < s.todayStr) { score += 50; reasons.push('Overdue'); }
                 if (t.priority === 'high') { score += 35; reasons.push('High Priority'); }
                 else if (t.priority === 'med') { score += 15; }
-                if (t.dueDate === stats.today) { score += 25; reasons.push('Due Today'); }
-                const rem = Math.max(1, (t.estPomos || 1) - (t.completedPomos || 0));
-                if (rem <= 1) { score += 15; reasons.push('Quick Win'); }
-                return { task: t, score, reasons };
+                if (t.dueDate === s.todayStr) { score += 25; reasons.push('Due Today'); }
+                const rem = Math.max(1, (Number(t.estimatedPomos) || 1) - (Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0));
+                if (rem <= 1) { score += 10; reasons.push('Quick Win'); }
+                return { t, score, reasons };
             }).sort((a, b) => b.score - a.score);
 
             if (scored.length === 0) {
-                return { html: `<p>You have <strong>no active tasks</strong> right now! Enjoy your break or add a new task in the Data Manager.</p>`, followUps: ['Summarize my total focus time and stats'] };
+                return { html: `<p>You have <strong>no active tasks</strong> right now! Enjoy your free time.</p>`, followUps: ['Show my 7-day focus trend chart'] };
             }
             const top = scored[0];
             return {
                 html: `
-                    <p>Based on urgency, due dates, and momentum, you should focus on <strong>${escapeHtml(top.task.title)}</strong> next.</p>
-                    <div class="text-xs text-brand font-medium mt-1 mb-2">Why: ${top.reasons.join(' • ') || 'Next in queue'}</div>
-                    ${renderTaskRowsHtml(scored.slice(0, 3).map(s => s.task))}
+                    <p>I recommend starting with <strong>${esc(top.t.title)}</strong> right now.</p>
+                    <div class="text-xs text-brand font-semibold mt-1 mb-2">Why: ${top.reasons.join(' • ') || 'Top of your queue'}</div>
+                    ${renderInteractiveTaskList(scored.slice(0, 3).map(x => x.t))}
                 `,
-                followUps: ['Help me plan a Pomodoro schedule for today', 'What overdue tasks need my attention?']
+                followUps: ['Find quick wins I can finish in under 30 mins', 'Check my workload & burnout risk today']
             };
         }
 
-        case 'bottlenecks': {
-            const insights = [];
-            if (stats.overdueTasks.length > 0) {
-                insights.push(`<li><strong>Overdue Pileup:</strong> You have ${stats.overdueTasks.length} overdue task(s). Reschedule or tackle the smallest one first to clear mental friction.</li>`);
-            }
-            const highCount = stats.activeTasks.filter(t => t.priority === 'high').length;
-            if (highCount > 3) {
-                insights.push(`<li><strong>Priority Inflation:</strong> ${highCount} active tasks are marked High Priority. Limit daily urgent items to 2–3 max.</li>`);
-            }
-            if (stats.todayFocusMins < 50) {
-                insights.push(`<li><strong>Warm-Up Needed:</strong> You've logged ${formatDuration(stats.todayFocusMins)} today. Start a single 25-minute Pomodoro to build momentum.</li>`);
-            } else {
-                insights.push(`<li><strong>Strong Momentum:</strong> You've already logged ${formatDuration(stats.todayFocusMins)} today—great execution!</li>`);
+        case 'burnout_risk': {
+            const estTodayMins = s.todayTasks.reduce((a, t) => {
+                const rem = Math.max(0, (Number(t.estimatedPomos) || 1) - (Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0));
+                return a + rem * (Number(t.pomoDuration) || 25);
+            }, 0);
+            let level = 'Low', color = 'text-green-400', advice = 'Your workload today is healthy and sustainable.';
+            if (estTodayMins > 300 || s.overdueTasks.length >= 5) {
+                level = 'High'; color = 'text-red-400'; advice = 'Heavy workload detected. Consider deferring low-priority tasks to tomorrow and taking full breaks.';
+            } else if (estTodayMins > 180 || s.overdueTasks.length >= 2) {
+                level = 'Moderate'; color = 'text-yellow-400'; advice = 'Busy day ahead. Protect your peak hours for high-priority work.';
             }
             return {
                 html: `
-                    <p>Here is my diagnostic audit of your current productivity patterns:</p>
-                    <ul class="list-disc pl-5 space-y-2 mt-2 text-sm text-text-muted">${insights.join('')}</ul>
+                    <p>Your burnout risk today is <strong class="${color}">${level}</strong>. ${advice}</p>
+                    ${renderKpiGrid([
+                        { label: 'Risk Level', value: level, color },
+                        { label: 'Est. Today', value: formatDuration(estTodayMins) },
+                        { label: 'Overdue Load', value: s.overdueTasks.length, color: s.overdueTasks.length > 0 ? 'text-red-400' : 'text-green-400' }
+                    ])}
                 `,
-                followUps: ['What should I focus on next?', 'When is my peak productivity hour?']
+                followUps: ['Find quick wins I can finish in under 30 mins', 'What should I work on right now?']
             };
         }
 
-        case 'plan_schedule': {
-            const queue = [...stats.overdueTasks, ...stats.todayTasks].slice(0, 4);
-            if (queue.length === 0) {
-                return { html: `<p>You have no overdue or today tasks to schedule! Try pulling a task from your Upcoming list.</p>`, followUps: ['What is coming up this week?'] };
-            }
-            let blockNum = 1;
-            const blocks = queue.map(t => {
-                const pomos = Math.min(2, Math.max(1, (t.estPomos || 1) - (t.completedPomos || 0)));
-                const html = `<div class="p-2.5 rounded-lg bg-dark-bg border border-dark-border flex items-center justify-between text-sm">
-                    <span><strong class="text-brand">Block ${blockNum++}:</strong> ${escapeHtml(t.title)}</span>
-                    <span class="text-xs text-text-muted">${pomos}x ${t.pomoDuration || 25}m + 5m break</span>
-                </div>`;
-                return html;
-            }).join('');
+        case 'quick_wins': {
+            const wins = s.todoTasks.filter(t => {
+                const doneP = Array.isArray(t.completedSessionIds) ? t.completedSessionIds.length : 0;
+                const remMins = Math.max(0, (Number(t.estimatedPomos) || 1) - doneP) * (Number(t.pomoDuration) || 25);
+                return remMins > 0 && remMins <= 30;
+            });
             return {
-                html: `<p>Here is an optimized <strong>Pomodoro Schedule</strong> for your next few focus blocks:</p><div class="space-y-2 mt-2">${blocks}</div>`,
-                followUps: ['Give me my Daily Brief', 'When is my peak productivity hour?']
+                html: `<p>Found <strong>${wins.length}</strong> quick win(s) you can knock out in 30 minutes or less:</p>${renderInteractiveTaskList(wins, 'No tasks under 30 minutes remaining.')}`,
+                followUps: ['What should I work on right now?', 'Give me my complete Daily Brief']
             };
         }
 
         case 'greeting':
             return {
-                html: `<p>Hello! I'm <strong>TimeTrekker Intelligence</strong>. I'm synced with your workspace (<strong>${state.tasks.length} tasks</strong> and <strong>${state.sessions.length} focus sessions</strong>). How can I help you optimize your day?</p>`,
-                followUps: ['Give me my Daily Brief', 'What should I focus on next?', 'When is my peak productivity hour?']
+                html: `<p>Hello${state.userFirstName ? ', <strong>' + esc(state.userFirstName) + '</strong>' : ''}! I'm synced with your live TimeTrekker data (<strong>${state.tasks.length} tasks</strong>, <strong>${state.logs.length} focus sessions</strong>). What would you like to analyze?</p>`,
+                followUps: ['Give me my complete Daily Brief', 'What should I work on right now?', 'Show my 7-day focus trend chart']
             };
 
         case 'help':
             return {
-                html: `<p>I can analyze your live Firestore tasks, projects, and Pomodoro sessions! You can ask me about your <strong>Daily Brief</strong>, <strong>peak productivity hours</strong>, <strong>overdue tasks</strong>, <strong>project time distribution</strong>, or type <code>search [keyword]</code> or mention any project name (like <em>"tasks in Engineering"</em>).</p>`,
-                followUps: ['Give me my Daily Brief', 'Summarize my total focus time and stats', 'Break down my tasks by priority']
-            };
-
-        case 'thanks':
-            return {
-                html: `<p>You're welcome! Stay in flow and let me know whenever you need another productivity check-in.</p>`,
-                followUps: ['What should I focus on next?', 'Show my weekly focus trend']
+                html: `<p>I can analyze your live Firestore tasks, projects, tags, active timer, and focus logs. Ask about your <strong>Daily Brief</strong>, <strong>peak hours</strong>, <strong>burnout risk</strong>, <strong>any project name</strong>, or tap <strong>Prompts</strong> to browse all 23 built-in analytics queries.</p>`,
+                followUps: ['Give me my complete Daily Brief', 'Break down my focus time by project', 'Analyze my focus streak & average session']
             };
 
         default:
             return {
                 html: `
-                    <p>I didn't quite catch an exact analytics command for <em>"${escapeHtml(rawQuery)}"</em>, but I can still help! Try one of these suggested questions or browse the full Prompt Library:</p>
+                    <p>I couldn't match <em>"${esc(rawQuery)}"</em> to a specific analytics query, but you can ask about any project name, tag, overdue tasks, focus trends, or browse all questions below:</p>
                     <div class="mt-3">
-                        <button onclick="app.openQuestionsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand border border-brand/25 text-xs font-semibold transition-colors">
+                        <button onclick="app.openQuestionsModal()" class="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand/15 hover:bg-brand/25 text-brand border border-brand/25 text-xs font-semibold transition-colors">
                             <i class="ph-fill ph-sparkle"></i> Open Prompt Library
                         </button>
                     </div>
                 `,
-                followUps: ['Give me my Daily Brief', 'Summarize my total focus time and stats', 'What should I focus on next?']
+                followUps: ['Give me my complete Daily Brief', 'What should I work on right now?', 'Show my 7-day focus trend chart']
             };
     }
 }
 
-// ==================== UI RENDERING & CHAT MANAGEMENT ====================
-function updateSyncBadge(mode) {
-    const el = document.getElementById('sync-status-badge');
-    if (mode === 'live') {
-        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20';
-        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Live Synced`;
-    } else {
-        el.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20';
-        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Demo Mode`;
+// ==================== UI UPDATES & CHAT PERSISTENCE ====================
+function updateGreeting() {
+    const hr = getISTNow().getHours();
+    const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+    const namePart = state.userFirstName ? `, ${state.userFirstName}` : '';
+    document.getElementById('welcome-greeting').textContent = `${greet}${namePart}!`;
+}
+
+function refreshLiveMetricsUI() {
+    const s = computeAnalytics();
+    document.getElementById('snap-today-tasks').textContent = s.todayTasks.length;
+    document.getElementById('snap-overdue').textContent = s.overdueTasks.length;
+    document.getElementById('snap-focus-today').textContent = formatDuration(s.todayFocusMins);
+    document.getElementById('snap-streak').textContent = `${s.streak} Days`;
+
+    document.getElementById('kpi-today-tasks').textContent = s.todayTasks.length;
+    document.getElementById('kpi-overdue').textContent = s.overdueTasks.length;
+    document.getElementById('kpi-today-focus').textContent = formatDuration(s.todayFocusMins);
+    document.getElementById('kpi-streak').textContent = `${s.streak} Days`;
+}
+
+function getChatStorageKey() {
+    return `timetrekker_intel_chats_${state.effectiveUid || 'default'}`;
+}
+
+function loadChatsFromStorage() {
+    try {
+        state.chats = JSON.parse(localStorage.getItem(getChatStorageKey()) || '[]');
+    } catch (e) {
+        state.chats = [];
     }
 }
 
-function updateUserProfileUI(uid) {
-    document.getElementById('user-uid-display').textContent = uid;
-    document.getElementById('user-avatar').textContent = uid.slice(0, 2).toUpperCase();
-}
-
-function refreshAllMetricsUI() {
-    const stats = computeAnalytics();
-    document.getElementById('sidebar-count-tasks').textContent = state.tasks.length;
-    document.getElementById('sidebar-count-sessions').textContent = state.sessions.length;
-    document.getElementById('sidebar-count-projects').textContent = state.projects.length;
-
-    document.getElementById('kpi-today-focus').textContent = formatDuration(stats.todayFocusMins);
-    document.getElementById('kpi-due-today').textContent = stats.todayTasks.length;
-    document.getElementById('kpi-streak').textContent = `${stats.streak} Days`;
-
-    // Time of day greeting
-    const hr = new Date().getHours();
-    const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-    document.getElementById('welcome-greeting').textContent = `${greet}, ready to optimize your focus?`;
+function saveChatsToStorage() {
+    try {
+        localStorage.setItem(getChatStorageKey(), JSON.stringify(state.chats.slice(0, 30)));
+    } catch (e) {}
 }
 
 function renderRecentChats() {
-    const container = document.getElementById('recent-chats-list');
+    const el = document.getElementById('recent-chats-list');
     if (state.chats.length === 0) {
-        container.innerHTML = `<div class="text-xs text-text-faint px-2 py-3 text-center italic">No recent conversations yet.</div>`;
+        el.innerHTML = `<div class="text-xs text-text-faint px-2 py-3 text-center italic">No recent conversations yet.</div>`;
         return;
     }
-    container.innerHTML = state.chats.map(c => {
+    el.innerHTML = state.chats.map(c => {
         const active = c.id === state.currentChatId;
         return `
-        <div onclick="app.loadChat('${c.id}')" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${active ? 'bg-dark-hover text-white' : 'text-text-muted hover:bg-dark-hover/60 hover:text-white'}">
+        <div onclick="app.loadChat('${esc(c.id)}')" class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${active ? 'bg-dark-hover text-white' : 'text-text-muted hover:bg-dark-hover/60 hover:text-white'}">
             <div class="flex items-center gap-2 min-w-0">
                 <i class="ph-regular ph-chat-circle-text text-sm shrink-0 ${active ? 'text-brand' : ''}"></i>
-                <span class="text-xs font-medium truncate">${escapeHtml(c.title || 'New Chat')}</span>
+                <span class="text-xs font-medium truncate">${esc(c.title || 'New Chat')}</span>
             </div>
-            <button onclick="event.stopPropagation(); app.deleteChat('${c.id}')" class="opacity-0 group-hover:opacity-100 text-text-faint hover:text-red-400 p-0.5 transition-opacity">
+            <button onclick="event.stopPropagation(); app.deleteChat('${esc(c.id)}')" class="opacity-70 lg:opacity-0 lg:group-hover:opacity-100 text-text-faint hover:text-red-400 p-1 transition-opacity" aria-label="Delete chat">
                 <i class="ph-bold ph-trash text-xs"></i>
             </button>
         </div>`;
@@ -1427,41 +1464,35 @@ function appendUserBubble(text) {
     const stream = document.getElementById('chat-messages');
     const div = document.createElement('div');
     div.className = 'flex justify-end animate-fade-up';
-    div.innerHTML = `
-        <div class="max-w-[85%] sm:max-w-[75%] bg-dark-card border border-dark-border text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm sm:text-base shadow-sm">
-            ${escapeHtml(text)}
-        </div>
-    `;
+    div.innerHTML = `<div class="max-w-[88%] sm:max-w-[75%] bg-dark-card border border-dark-border text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm sm:text-[15px] shadow-sm break-words">${esc(text)}</div>`;
     stream.appendChild(div);
     scrollToBottom();
 }
 
-function appendAiResponse(responseObj) {
+function appendAiBubble(res) {
     const stream = document.getElementById('chat-messages');
-    const msgId = `ai-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const chartId = responseObj.chart ? `chart-${msgId}` : null;
+    const uid = `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const chartId = res.chart ? `chart-${uid}` : null;
 
     const div = document.createElement('div');
-    div.className = 'flex items-start gap-3 animate-fade-up';
+    div.className = 'flex items-start gap-2.5 sm:gap-3 animate-fade-up';
     div.innerHTML = `
         <div class="w-8 h-8 rounded-xl bg-brand/15 border border-brand/25 text-brand flex items-center justify-center shrink-0 mt-0.5">
             <i class="ph-fill ph-sparkle text-base"></i>
         </div>
         <div class="flex-1 min-w-0 space-y-3">
-            <div class="text-sm sm:text-[15px] text-zinc-200 leading-relaxed space-y-2">
-                ${responseObj.html}
-            </div>
+            <div class="text-sm sm:text-[15px] text-zinc-200 leading-relaxed space-y-2">${res.html}</div>
             ${chartId ? `
-                <div class="p-4 rounded-xl bg-dark-card border border-dark-border max-w-xl">
-                    <div class="text-xs font-semibold text-text-muted mb-3">${escapeHtml(responseObj.chart.title)}</div>
+                <div class="p-3.5 sm:p-4 rounded-xl bg-dark-card border border-dark-border max-w-xl">
+                    <div class="text-xs font-semibold text-text-muted mb-3">${esc(res.chart.title)}</div>
                     <div class="h-52 w-full relative"><canvas id="${chartId}"></canvas></div>
                 </div>
             ` : ''}
-            ${responseObj.followUps && responseObj.followUps.length > 0 ? `
+            ${res.followUps && res.followUps.length ? `
                 <div class="flex flex-wrap gap-2 pt-1">
-                    ${responseObj.followUps.map(fu => `
-                        <button onclick="app.submitPrompt('${fu.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 text-xs text-text-muted hover:text-white transition-all">
-                            ${escapeHtml(fu)}
+                    ${res.followUps.map(fu => `
+                        <button onclick="app.submitPrompt('${fu.replace(/'/g, "\\'")}')" class="min-h-[36px] px-3 py-1.5 rounded-full bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 text-xs text-text-muted hover:text-white transition-all">
+                            ${esc(fu)}
                         </button>
                     `).join('')}
                 </div>
@@ -1470,40 +1501,50 @@ function appendAiResponse(responseObj) {
     `;
     stream.appendChild(div);
 
-    if (chartId && responseObj.chart) {
+    if (chartId && res.chart && typeof Chart !== 'undefined') {
         const ctx = document.getElementById(chartId).getContext('2d');
-        const chartInstance = new Chart(ctx, {
-            type: responseObj.chart.type,
-            data: responseObj.chart.data,
+        const chartObj = new Chart(ctx, {
+            type: res.chart.type,
+            data: res.chart.data,
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: responseObj.chart.type === 'doughnut', position: 'right', labels: { color: '#a1a1aa', boxWidth: 12 } }
+                    legend: { display: res.chart.type === 'doughnut', position: 'bottom', labels: { color: '#a1a1aa', boxWidth: 12 } }
                 },
-                scales: responseObj.chart.type === 'doughnut' ? {} : {
+                scales: res.chart.type === 'doughnut' ? {} : {
                     y: { beginAtZero: true, grid: { color: '#27272a' }, ticks: { color: '#a1a1aa' } },
                     x: { grid: { display: false }, ticks: { color: '#a1a1aa' } }
                 }
             }
         });
-        state.activeCharts.push(chartInstance);
+        state.activeCharts.push(chartObj);
     }
-
     scrollToBottom();
 }
 
-function showToast(message) {
-    const container = document.getElementById('toast-container');
+function showToast(msg, type = 'success') {
+    const c = document.getElementById('toast-container');
     const el = document.createElement('div');
-    el.className = 'px-4 py-2 rounded-xl bg-dark-card border border-brand/40 text-white text-xs font-medium shadow-xl animate-fade-up';
-    el.textContent = message;
-    container.appendChild(el);
+    el.className = `px-4 py-2.5 rounded-xl border text-white text-xs font-medium shadow-xl animate-fade-up ${type === 'error' ? 'bg-red-950/90 border-red-500/40' : 'bg-dark-card border-brand/40'}`;
+    el.textContent = msg;
+    c.appendChild(el);
     setTimeout(() => el.remove(), 3000);
 }
 
 // ==================== GLOBAL APP CONTROLLER ====================
 window.app = {
+    cancelAutoRedirect() {
+        if (state.redirectTimer) clearInterval(state.redirectTimer);
+        document.getElementById('auto-redirect-notice').classList.add('hidden');
+    },
+
+    signOutUser() {
+        signOut(auth).then(() => {
+            window.location.href = 'https://stack-base.github.io/account/login?app=timetrekker-desktop';
+        });
+    },
+
     toggleSidebar(open) {
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebar-overlay');
@@ -1540,26 +1581,32 @@ window.app = {
         stream.innerHTML = '';
 
         (chat.messages || []).forEach(m => {
-            if (m.role === 'user') {
-                appendUserBubble(m.text);
-            } else {
-                // Re-run live analytics for saved prompt so charts & data are always fresh
-                const fresh = generateResponseForPrompt(m.promptRef || m.text);
-                appendAiResponse(fresh);
-            }
+            if (m.role === 'user') appendUserBubble(m.text);
+            else appendAiBubble(generateResponse(m.promptRef || m.text));
         });
         renderRecentChats();
         this.toggleSidebar(false);
     },
 
-    async deleteChat(chatId) {
-        if (state.isFirestoreMode && state.user) {
-            await deleteDoc(doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'chats', chatId));
-        } else {
-            state.chats = state.chats.filter(c => c.id !== chatId);
-            renderRecentChats();
-        }
+    deleteChat(chatId) {
+        state.chats = state.chats.filter(c => c.id !== chatId);
+        saveChatsToStorage();
         if (state.currentChatId === chatId) this.startNewChat();
+        else renderRecentChats();
+    },
+
+    async toggleTaskInFirestore(taskId, isChecked) {
+        if (!state.effectiveUid) return;
+        try {
+            await updateDoc(doc(db, 'artifacts', APP_ID, 'users', state.effectiveUid, 'tasks', taskId), {
+                status: isChecked ? 'done' : 'todo',
+                completedAt: isChecked ? new Date().toISOString() : null
+            });
+            showToast(isChecked ? 'Task marked as done!' : 'Task reopened.');
+        } catch (e) {
+            console.error('Task update failed:', e);
+            showToast('Could not update task in Firestore', 'error');
+        }
     },
 
     handleFormSubmit(e) {
@@ -1568,62 +1615,52 @@ window.app = {
         const text = input.value.trim();
         if (!text) return;
         input.value = '';
+        input.style.height = 'auto';
         document.getElementById('composer-hints').classList.add('hidden');
         this.submitPrompt(text);
     },
 
-    async submitPrompt(text) {
+    submitPrompt(text) {
         document.getElementById('welcome-state').classList.add('hidden');
         const stream = document.getElementById('chat-messages');
         stream.classList.remove('hidden');
 
         appendUserBubble(text);
 
-        // Show realistic brief "Analyzing Firestore data..." shimmer
-        const thinkingEl = document.createElement('div');
-        thinkingEl.className = 'flex items-start gap-3 animate-fade-up';
-        thinkingEl.innerHTML = `
+        const thinking = document.createElement('div');
+        thinking.className = 'flex items-start gap-3 animate-fade-up';
+        thinking.innerHTML = `
             <div class="w-8 h-8 rounded-xl bg-brand/15 border border-brand/25 text-brand flex items-center justify-center shrink-0">
                 <i class="ph-fill ph-sparkle text-base animate-spin"></i>
             </div>
-            <div class="flex-1 max-w-md space-y-2 pt-1">
-                <div class="text-xs font-medium text-brand">Analyzing Firestore workspace data...</div>
+            <div class="flex-1 max-w-sm space-y-2 pt-1">
+                <div class="text-xs font-medium text-brand">Analyzing live Firestore data...</div>
                 <div class="h-3 rounded-full thinking-shimmer w-3/4"></div>
                 <div class="h-3 rounded-full thinking-shimmer w-1/2"></div>
             </div>
         `;
-        stream.appendChild(thinkingEl);
+        stream.appendChild(thinking);
         scrollToBottom();
 
-        setTimeout(async () => {
-            thinkingEl.remove();
-            const response = generateResponseForPrompt(text);
-            appendAiResponse(response);
-            await this.persistChatTurn(text);
-        }, 420);
+        setTimeout(() => {
+            thinking.remove();
+            appendAiBubble(generateResponse(text));
+            this.persistTurn(text);
+        }, 350);
     },
 
-    async persistChatTurn(userPrompt) {
+    persistTurn(userPrompt) {
         const now = Date.now();
         let chat = state.chats.find(c => c.id === state.currentChatId);
         if (!chat) {
-            const newId = `chat_${now}`;
-            chat = { id: newId, title: userPrompt.slice(0, 38), updatedAt: now, messages: [] };
-            state.currentChatId = newId;
-            if (!state.isFirestoreMode) state.chats.unshift(chat);
+            chat = { id: `chat_${now}`, title: userPrompt.slice(0, 42), updatedAt: now, messages: [] };
+            state.currentChatId = chat.id;
+            state.chats.unshift(chat);
         }
         chat.updatedAt = now;
-        chat.messages = [
-            ...(chat.messages || []),
-            { role: 'user', text: userPrompt },
-            { role: 'ai', promptRef: userPrompt }
-        ];
-
-        if (state.isFirestoreMode && state.user) {
-            await setDoc(doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'chats', chat.id), chat);
-        } else {
-            renderRecentChats();
-        }
+        chat.messages.push({ role: 'user', text: userPrompt }, { role: 'ai', promptRef: userPrompt });
+        saveChatsToStorage();
+        renderRecentChats();
     },
 
     // ==================== PREDEFINED QUESTIONS MODAL ====================
@@ -1631,61 +1668,58 @@ window.app = {
         const modal = document.getElementById('questions-modal');
         const panel = document.getElementById('questions-panel');
         modal.classList.remove('hidden');
-        setTimeout(() => {
+        requestAnimationFrame(() => {
             modal.classList.remove('opacity-0');
-            panel.classList.remove('scale-95');
-        }, 10);
-        this.renderQuestionCategories();
+            panel.classList.remove('translate-y-full', 'md:scale-95');
+            panel.classList.add('translate-y-0', 'md:scale-100');
+        });
+        this.renderCategories();
         this.renderQuestionsList();
-        document.getElementById('question-search').focus();
     },
 
     closeQuestionsModal() {
         const modal = document.getElementById('questions-modal');
         const panel = document.getElementById('questions-panel');
         modal.classList.add('opacity-0');
-        panel.classList.add('scale-95');
-        setTimeout(() => modal.classList.add('hidden'), 200);
+        panel.classList.add('translate-y-full', 'md:scale-95');
+        panel.classList.remove('translate-y-0', 'md:scale-100');
+        setTimeout(() => modal.classList.add('hidden'), 220);
     },
 
-    setQuestionCategory(catId) {
-        state.selectedQuestionCategory = catId;
-        this.renderQuestionCategories();
+    setCategory(catId) {
+        state.selectedCategory = catId;
+        this.renderCategories();
         this.renderQuestionsList();
     },
 
-    renderQuestionCategories() {
-        const container = document.getElementById('question-category-tabs');
-        container.innerHTML = QUESTION_CATEGORIES.map(c => {
-            const active = state.selectedQuestionCategory === c.id;
-            return `
-            <button onclick="app.setQuestionCategory('${c.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-brand text-white' : 'bg-dark-card text-text-muted hover:text-white border border-dark-border'}">
+    renderCategories() {
+        document.getElementById('question-category-tabs').innerHTML = QUESTION_CATEGORIES.map(c => {
+            const active = state.selectedCategory === c.id;
+            return `<button onclick="app.setCategory('${c.id}')" class="min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-brand text-white' : 'bg-dark-card text-text-muted hover:text-white border border-dark-border'}">
                 <i class="ph-bold ${c.icon}"></i> ${c.label}
             </button>`;
         }).join('');
     },
 
     renderQuestionsList() {
-        const search = (document.getElementById('question-search').value || '').toLowerCase();
-        const filtered = PREDEFINED_QUESTIONS.filter(q => {
-            const matchCat = state.selectedQuestionCategory === 'all' || q.category === state.selectedQuestionCategory;
-            const matchSearch = !search || q.text.toLowerCase().includes(search) || q.desc.toLowerCase().includes(search);
-            return matchCat && matchSearch;
+        const q = (document.getElementById('question-search').value || '').toLowerCase();
+        const filtered = PREDEFINED_QUESTIONS.filter(item => {
+            const matchCat = state.selectedCategory === 'all' || item.category === state.selectedCategory;
+            const matchQ = !q || item.text.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+            return matchCat && matchQ;
         });
-
         const container = document.getElementById('questions-list-container');
         if (filtered.length === 0) {
-            container.innerHTML = `<div class="text-center py-10 text-sm text-text-muted">No matching questions found. Try typing it directly in the chat!</div>`;
+            container.innerHTML = `<div class="text-center py-10 text-sm text-text-muted">No matching questions found.</div>`;
             return;
         }
-
-        container.innerHTML = filtered.map(q => `
-            <button onclick="app.selectPredefinedQuestion('${q.text.replace(/'/g, "\\'")}')" class="w-full text-left p-3.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-center justify-between gap-3 group">
+        container.innerHTML = filtered.map(item => `
+            <button onclick="app.selectPredefinedQuestion('${item.text.replace(/'/g, "\\'")}')" class="w-full text-left p-3.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border hover:border-brand/40 transition-all flex items-center justify-between gap-3 group">
                 <div>
-                    <div class="text-sm font-semibold text-white group-hover:text-brand transition-colors">${escapeHtml(q.text)}</div>
-                    <div class="text-xs text-text-muted mt-0.5">${escapeHtml(q.desc)}</div>
+                    <div class="text-sm font-semibold text-white group-hover:text-brand transition-colors">${esc(item.text)}</div>
+                    <div class="text-xs text-text-muted mt-0.5">${esc(item.desc)}</div>
                 </div>
-                <i class="ph-bold ph-arrow-right text-text-faint group-hover:text-brand shrink-0 transition-transform group-hover:translate-x-0.5"></i>
+                <i class="ph-bold ph-arrow-right text-text-faint group-hover:text-brand shrink-0"></i>
             </button>
         `).join('');
     },
@@ -1695,163 +1729,99 @@ window.app = {
         this.submitPrompt(text);
     },
 
-    // ==================== DATA MANAGER MODAL & FIRESTORE WRITES ====================
-    openDataModal() {
-        document.getElementById('qt-date').value = getTodayStr(0);
-        const modal = document.getElementById('data-modal');
-        const panel = document.getElementById('data-panel');
-        modal.classList.remove('hidden');
-        setTimeout(() => {
-            modal.classList.remove('opacity-0');
-            panel.classList.remove('scale-95');
-        }, 10);
-    },
-
-    closeDataModal() {
-        const modal = document.getElementById('data-modal');
-        const panel = document.getElementById('data-panel');
-        modal.classList.add('opacity-0');
-        panel.classList.add('scale-95');
-        setTimeout(() => modal.classList.add('hidden'), 200);
-    },
-
-    async seedDemoData(showNotification = true) {
-        const sample = buildSampleDataset();
-        if (state.isFirestoreMode && state.user) {
-            const batch = writeBatch(state.db);
-            const uid = state.user.uid;
-            sample.projects.forEach(p => batch.set(doc(state.db, 'artifacts', state.appId, 'users', uid, 'projects', p.id), p));
-            sample.tasks.forEach(t => batch.set(doc(state.db, 'artifacts', state.appId, 'users', uid, 'tasks', t.id), t));
-            sample.sessions.forEach(s => batch.set(doc(state.db, 'artifacts', state.appId, 'users', uid, 'sessions', s.id), s));
-            await batch.commit();
-        } else {
-            state.projects = sample.projects;
-            state.tasks = sample.tasks;
-            state.sessions = sample.sessions;
-            refreshAllMetricsUI();
-        }
-        if (showNotification) showToast('Sample TimeTrekker data seeded!');
-    },
-
-    async handleQuickAddTask(e) {
-        e.preventDefault();
-        const title = document.getElementById('qt-title').value.trim();
-        const project = document.getElementById('qt-project').value;
-        const priority = document.getElementById('qt-priority').value;
-        const dueDate = document.getElementById('qt-date').value || getTodayStr(0);
-        const estPomos = parseInt(document.getElementById('qt-pomos').value, 10) || 1;
-
-        const newTask = {
-            title, note: '', estPomos, completedPomos: 0, pomoDuration: 25,
-            dueDate, project, priority, tags: [project], completed: false, completedAt: null
+    // ==================== CUSTOM CONFIRM MODAL ====================
+    confirmClearChats() {
+        document.getElementById('confirm-title').textContent = 'Clear Chat History?';
+        document.getElementById('confirm-desc').textContent = 'This will remove all saved conversations on this device.';
+        document.getElementById('confirm-action-btn').onclick = () => {
+            this.closeConfirmModal();
+            state.chats = [];
+            saveChatsToStorage();
+            this.startNewChat();
+            showToast('Chat history cleared.');
         };
-
-        if (state.isFirestoreMode && state.user) {
-            await addDoc(collection(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'tasks'), newTask);
-        } else {
-            state.tasks.push({ id: `t_${Date.now()}`, ...newTask });
-            refreshAllMetricsUI();
-        }
-
-        document.getElementById('qt-title').value = '';
-        showToast(`Task "${title}" added!`);
-    },
-
-    async handleQuickAddSession(e) {
-        e.preventDefault();
-        const taskTitle = document.getElementById('qs-task').value.trim();
-        const duration = parseInt(document.getElementById('qs-duration').value, 10) || 25;
-        const project = document.getElementById('qs-project').value;
-
-        const newSession = { taskTitle, project, duration, timestamp: new Date().toISOString() };
-
-        if (state.isFirestoreMode && state.user) {
-            await addDoc(collection(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'sessions'), newSession);
-        } else {
-            state.sessions.push({ id: `s_${Date.now()}`, ...newSession });
-            refreshAllMetricsUI();
-        }
-
-        document.getElementById('qs-task').value = '';
-        showToast(`Logged ${duration}m focus session!`);
-    },
-
-    // ==================== CUSTOM CONFIRM DIALOG ====================
-    openConfirmModal(title, desc, onConfirm) {
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-desc').textContent = desc;
-        const btn = document.getElementById('confirm-action-btn');
-        btn.onclick = () => { this.closeConfirmModal(); onConfirm(); };
-        const modal = document.getElementById('confirm-modal');
-        modal.classList.remove('hidden');
-        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        const m = document.getElementById('confirm-modal');
+        m.classList.remove('hidden');
+        requestAnimationFrame(() => m.classList.remove('opacity-0'));
     },
 
     closeConfirmModal() {
-        const modal = document.getElementById('confirm-modal');
-        modal.classList.add('opacity-0');
-        setTimeout(() => modal.classList.add('hidden'), 200);
-    },
-
-    confirmClearChats() {
-        this.openConfirmModal('Clear Chat History?', 'This will permanently remove all saved conversations.', async () => {
-            if (state.isFirestoreMode && state.user) {
-                const batch = writeBatch(state.db);
-                state.chats.forEach(c => batch.delete(doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'chats', c.id)));
-                await batch.commit();
-            } else {
-                state.chats = [];
-            }
-            this.startNewChat();
-            showToast('Chat history cleared.');
-        });
-    },
-
-    confirmClearWorkspace() {
-        this.openConfirmModal('Clear Workspace Data?', 'This will delete all tasks and focus sessions from your workspace.', async () => {
-            if (state.isFirestoreMode && state.user) {
-                const batch = writeBatch(state.db);
-                const uid = state.user.uid;
-                state.tasks.forEach(t => batch.delete(doc(state.db, 'artifacts', state.appId, 'users', uid, 'tasks', t.id)));
-                state.sessions.forEach(s => batch.delete(doc(state.db, 'artifacts', state.appId, 'users', uid, 'sessions', s.id)));
-                await batch.commit();
-            } else {
-                state.tasks = [];
-                state.sessions = [];
-                refreshAllMetricsUI();
-            }
-            showToast('Workspace cleared.');
-        });
+        const m = document.getElementById('confirm-modal');
+        m.classList.add('opacity-0');
+        setTimeout(() => m.classList.add('hidden'), 200);
     }
 };
 
-// ==================== SLASH COMMANDS & AUTOCOMPLETE ====================
-document.getElementById('chat-input').addEventListener('input', (e) => {
-    const val = e.target.value.trim().toLowerCase();
-    const hints = document.getElementById('composer-hints');
-    if (!val || (!val.startsWith('/') && val.length < 3)) {
-        hints.classList.add('hidden');
+// ==================== AUTO-EXPANDING TEXTAREA & KEYBOARD SLASH COMMANDS ====================
+const chatInput = document.getElementById('chat-input');
+const hintsEl = document.getElementById('composer-hints');
+
+function renderSlashHints() {
+    if (state.slashMatches.length === 0) {
+        hintsEl.classList.add('hidden');
         return;
     }
-    const query = val.startsWith('/') ? val.slice(1) : val;
-    const matches = PREDEFINED_QUESTIONS.filter(q => q.text.toLowerCase().includes(query)).slice(0, 4);
-    if (matches.length === 0) {
-        hints.classList.add('hidden');
-        return;
-    }
-    hints.innerHTML = matches.map(m => `
-        <button type="button" onclick="app.submitPrompt('${m.text.replace(/'/g, "\\'")}'); document.getElementById('chat-input').value=''; document.getElementById('composer-hints').classList.add('hidden');"
-            class="w-full text-left px-3 py-2 rounded-lg hover:bg-dark-hover text-xs text-white flex items-center justify-between">
-            <span>${escapeHtml(m.text)}</span>
-            <span class="text-[10px] text-brand uppercase font-semibold">${m.category}</span>
+    hintsEl.innerHTML = state.slashMatches.map((m, idx) => `
+        <button type="button" onclick="app.submitPrompt('${m.text.replace(/'/g, "\\'")}'); document.getElementById('chat-input').value=''; document.getElementById('chat-input').style.height='auto'; document.getElementById('composer-hints').classList.add('hidden');"
+            class="w-full text-left px-3 py-2.5 rounded-lg text-xs flex items-center justify-between transition-colors ${idx === state.slashIndex ? 'bg-dark-hover text-white' : 'text-text-muted hover:bg-dark-hover hover:text-white'}">
+            <span class="truncate pr-2">${esc(m.text)}</span>
+            <span class="text-[10px] text-brand uppercase font-semibold shrink-0">${m.category}</span>
         </button>
     `).join('');
-    hints.classList.remove('hidden');
+    hintsEl.classList.remove('hidden');
+}
+
+chatInput.addEventListener('input', () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + 'px';
+
+    const val = chatInput.value.trim().toLowerCase();
+    if (!val.startsWith('/')) {
+        state.slashMatches = [];
+        hintsEl.classList.add('hidden');
+        return;
+    }
+    const query = val.slice(1);
+    state.slashMatches = PREDEFINED_QUESTIONS.filter(q => !query || q.text.toLowerCase().includes(query)).slice(0, 6);
+    state.slashIndex = 0;
+    renderSlashHints();
 });
 
-// Boot application
-window.addEventListener('DOMContentLoaded', () => {
-    initFirebase();
+chatInput.addEventListener('keydown', (e) => {
+    if (!hintsEl.classList.contains('hidden') && state.slashMatches.length > 0) {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            state.slashIndex = (state.slashIndex + 1) % state.slashMatches.length;
+            renderSlashHints();
+            return;
+        }
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.slashIndex = (state.slashIndex - 1 + state.slashMatches.length) % state.slashMatches.length;
+            renderSlashHints();
+            return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            const chosen = state.slashMatches[state.slashIndex];
+            if (chosen) {
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+                hintsEl.classList.add('hidden');
+                app.submitPrompt(chosen.text);
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
+            hintsEl.classList.add('hidden');
+            return;
+        }
+    }
+
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chat-form').requestSubmit();
+    }
 });
 </script>
 </body>
