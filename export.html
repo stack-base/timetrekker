@@ -1,83 +1,485 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compiling Report - TimeTrekker</title>
-    <meta name="theme-color" content="#09090b">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Exporting Report — TimeTrekker</title>
+    <meta name="theme-color" content="#131314">
+    <link rel="icon" href="https://stack-base.github.io/media/brand/timetrekker/timetrekker-icon.png" type="image/x-icon">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: { brand: '#ff5757', dark: { bg: '#09090b', card: '#18181b', border: '#27272a' } }
-                }
-            }
-        };
-    </script>
-</head>
-<body class="bg-dark-bg text-white h-screen flex flex-col items-center justify-center overflow-hidden font-sans selection:bg-brand/30">
+    <style>
+        :root {
+            --bg: #131314;
+            --surface: #1e1f20;
+            --surface-2: #282a2c;
+            --border: rgba(51, 53, 55, 0.65);
+            --text: #e3e3e3;
+            --muted: #9aa0a6;
+            --faint: #757b82;
+            --coral: #ff5757;
+            --coral-soft: #ff8a65;
+            --coral-light: #ffb49a;
+            --emerald: #10b981;
+        }
 
-    <div class="flex flex-col items-center justify-center space-y-6 z-10 relative">
-        <div class="relative flex items-center justify-center w-20 h-20">
-            <div class="absolute inset-0 bg-brand/20 rounded-full blur-xl animate-pulse"></div>
-            <div class="w-16 h-16 rounded-2xl bg-dark-card border border-white/10 shadow-2xl flex items-center justify-center relative overflow-hidden z-10 animate-bounce" style="animation-duration: 2s;">
-                <i class="ph-fill ph-files text-brand text-3xl relative z-10"></i>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            width: 100%;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+        }
+
+        /* Subtle ambient top-center glow (restrained, no harsh blur blobs) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            height: 360px;
+            background: radial-gradient(ellipse at center, rgba(255, 87, 87, 0.08) 0%, rgba(19, 19, 20, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .stage {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: enterStage 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes enterStage {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Minimalist A4 Document Preview */
+        .doc-wrap {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .doc-sheet {
+            width: 112px;
+            height: 144px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 12px 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            transition: border-color 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .doc-sheet::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--coral), var(--coral-soft), var(--coral-light));
+            transition: background 0.4s ease;
+        }
+
+        /* Soft diagonal light sweep across the document */
+        .doc-sheet::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                115deg,
+                transparent 20%,
+                rgba(255, 255, 255, 0.045) 48%,
+                rgba(255, 138, 101, 0.05) 52%,
+                transparent 80%
+            );
+            transform: translateX(-100%);
+            animation: sheetSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .is-done .doc-sheet {
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .is-done .doc-sheet::before {
+            background: var(--emerald);
+        }
+
+        .is-done .doc-sheet::after {
+            animation: none;
+            opacity: 0;
+        }
+
+        @keyframes sheetSweep {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(120%); }
+        }
+
+        /* Skeleton content mirroring the real PDF layout */
+        .skel {
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #26282b 20%, #34373b 50%, #26282b 80%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite linear;
+        }
+
+        .is-done .skel {
+            animation: none;
+            background: #2c2f33;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skel-title {
+            width: 56%;
+            height: 7px;
+            margin-bottom: 5px;
+        }
+
+        .skel-sub {
+            width: 38%;
+            height: 4px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .skel-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-bottom: 14px;
+        }
+
+        .skel-kpi {
+            height: 18px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .skel-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .skel-row {
+            height: 5px;
+        }
+
+        .skel-row:nth-child(1) { width: 100%; animation-delay: 0.05s; }
+        .skel-row:nth-child(2) { width: 84%; animation-delay: 0.15s; }
+        .skel-row:nth-child(3) { width: 92%; animation-delay: 0.25s; }
+        .skel-row:nth-child(4) { width: 64%; animation-delay: 0.35s; }
+
+        /* Floating Intelligence Sparkle / Check Badge */
+        .badge {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.35s ease;
+        }
+
+        .is-done .badge {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .sparkle-svg {
+            width: 18px;
+            height: 18px;
+            animation: sparkleSpinPulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        @keyframes sparkleSpinPulse {
+            0% { transform: rotate(0deg) scale(0.92); filter: drop-shadow(0 0 2px rgba(255, 87, 87, 0.25)); }
+            50% { transform: rotate(180deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 138, 101, 0.5)); }
+            100% { transform: rotate(360deg) scale(0.92); filter: drop-shadow(0 0 2px rgba(255, 87, 87, 0.25)); }
+        }
+
+        .check-svg {
+            position: absolute;
+            width: 17px;
+            height: 17px;
+            color: var(--emerald);
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .is-done .sparkle-svg {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .is-done .check-svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Typography */
+        .title {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 22px;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-align: center;
+            transition: opacity 0.2s ease;
+        }
+
+        .status {
+            margin-top: 6px;
+            font-size: 13.5px;
+            color: var(--muted);
+            text-align: center;
+            min-height: 20px;
+            transition: opacity 0.18s ease;
+        }
+
+        .status.is-fading {
+            opacity: 0;
+        }
+
+        /* Minimal 3px Progress Track */
+        .progress-track {
+            width: 180px;
+            height: 3px;
+            border-radius: 9999px;
+            background: var(--surface-2);
+            margin-top: 22px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 8%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, var(--coral), var(--coral-soft));
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+        }
+
+        .is-done .progress-fill {
+            width: 100% !important;
+            background: var(--emerald);
+        }
+
+        /* Subtle Brand Footer */
+        .footer {
+            position: fixed;
+            bottom: max(20px, env(safe-area-inset-bottom, 20px));
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--faint);
+            letter-spacing: 0.01em;
+        }
+
+        .footer span {
+            background: linear-gradient(90deg, var(--coral), var(--coral-soft));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Fallback Empty State */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px 24px;
+            max-width: 340px;
+            width: 100%;
+            animation: enterStage 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .empty-state.is-visible {
+            display: flex;
+        }
+
+        .empty-btn {
+            margin-top: 20px;
+            height: 40px;
+            padding: 0 20px;
+            border-radius: 9999px;
+            border: none;
+            background: var(--coral);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .empty-btn:hover { background: #e64949; }
+        .empty-btn:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+
+    <main id="export-stage" class="stage" aria-live="polite">
+        <div class="doc-wrap">
+            <div class="doc-sheet" aria-hidden="true">
+                <div class="skel skel-title"></div>
+                <div class="skel skel-sub"></div>
+                <div class="skel-kpis">
+                    <div class="skel-kpi"></div>
+                    <div class="skel-kpi"></div>
+                    <div class="skel-kpi"></div>
+                </div>
+                <div class="skel-rows">
+                    <div class="skel skel-row"></div>
+                    <div class="skel skel-row"></div>
+                    <div class="skel skel-row"></div>
+                    <div class="skel skel-row"></div>
+                </div>
             </div>
-            <svg class="animate-spin absolute w-24 h-24 text-brand/30" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+
+            <div class="badge" aria-hidden="true">
+                <svg class="sparkle-svg" viewBox="0 0 24 24" fill="none">
+                    <defs>
+                        <linearGradient id="ttSparkle" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff5757"/>
+                            <stop offset="100%" stop-color="#ff8a65"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#ttSparkle)"/>
+                </svg>
+                <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
         </div>
-        <div class="text-center">
-            <h2 class="text-xl font-bold tracking-tight text-white mb-1">Generating PDF</h2>
-            <p class="text-sm text-zinc-500 font-medium">Compiling data for PDF generation</p>
+
+        <h1 id="export-title" class="title">Preparing your report</h1>
+        <p id="export-status" class="status">Organizing tasks and priorities</p>
+
+        <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
         </div>
-    </div>
+    </main>
+
+    <section id="empty-state" class="empty-state">
+        <h2 class="title" style="font-size: 19px;">No export data found</h2>
+        <p class="status" style="margin-top: 8px;">Your task cache is empty. Start the export again from TimeTrekker.</p>
+        <button type="button" class="empty-btn" onclick="window.history.back()">Return to TimeTrekker</button>
+    </section>
+
+    <div class="footer"><span>TimeTrekker</span> Export</div>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+            const stage = document.getElementById('export-stage');
+            const titleEl = document.getElementById('export-title');
+            const statusEl = document.getElementById('export-status');
+            const progressFill = document.getElementById('progress-fill');
+            const emptyState = document.getElementById('empty-state');
+
+            const setStatus = (text, pct) => {
+                statusEl.classList.add('is-fading');
+                setTimeout(() => {
+                    statusEl.textContent = text;
+                    statusEl.classList.remove('is-fading');
+                }, 150);
+                if (pct !== undefined) progressFill.style.width = pct + '%';
+            };
+
             const rawData = localStorage.getItem('timetrekker_export_cache');
             if (!rawData) {
-                alert("No task data found in cache. Returning to app.");
-                window.history.back();
+                stage.style.display = 'none';
+                emptyState.classList.add('is-visible');
                 return;
             }
 
             const tasks = JSON.parse(rawData);
-            
+
             // Smart Sorting Logic
             const getDayStr = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
             const today = getDayStr(new Date());
-            
+
             const pending = tasks.filter(t => t.status === 'todo');
             const completed = tasks.filter(t => t.status === 'done');
-            
+
             const priMap = { high: 3, med: 2, low: 1, none: 0 };
-            
-            const urgentTasks = pending.filter(t => !t.dueDate || t.dueDate <= today)
+
+            const urgentTasks = pending
+                .filter(t => !t.dueDate || t.dueDate <= today)
                 .sort((a, b) => priMap[b.priority || 'none'] - priMap[a.priority || 'none']);
-            
-            const upcomingTasks = pending.filter(t => t.dueDate > today)
+
+            const upcomingTasks = pending
+                .filter(t => t.dueDate > today)
                 .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
             completed.sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0));
 
-            // Small delay to allow the loading animation to render smoothly
+            // Smooth staged progression
+            requestAnimationFrame(() => { progressFill.style.width = '38%'; });
+
+            setTimeout(() => {
+                setStatus('Formatting tables and summary', 76);
+            }, 480);
+
             setTimeout(() => {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-                
+
                 const margin = 14;
                 const pageWidth = doc.internal.pageSize.width;
                 const brandColor = [255, 87, 87];
@@ -86,12 +488,12 @@
                 // --- HEADER ---
                 doc.setFillColor(...brandColor);
                 doc.rect(0, 0, pageWidth, 4, 'F');
-                
+
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(22);
                 doc.setTextColor(15, 23, 42);
                 doc.text("TimeTrekker", margin, currentY);
-                
+
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(10);
                 doc.setTextColor(100, 116, 139);
@@ -105,12 +507,12 @@
                     doc.setDrawColor(226, 232, 240);
                     doc.setLineWidth(0.5);
                     doc.rect(x, y, w, 20, 'S');
-                    
+
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(7);
                     doc.setTextColor(100, 116, 139);
                     doc.text(title.toUpperCase(), x + 4, y + 6);
-                    
+
                     doc.setFontSize(14);
                     doc.setTextColor(15, 23, 42);
                     doc.text(val.toString(), x + 4, y + 15);
@@ -141,9 +543,9 @@
                 if (urgentTasks.length > 0) {
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(11);
-                    doc.setTextColor(239, 68, 68); // Red
+                    doc.setTextColor(239, 68, 68);
                     doc.text("ACTION REQUIRED (TODAY & OVERDUE)", margin, currentY);
-                    
+
                     doc.autoTable({
                         startY: currentY + 4,
                         head: [['Task Directive', 'Project', 'Due Date', 'Priority']],
@@ -158,9 +560,9 @@
                     if (currentY > 250) { doc.addPage(); currentY = 20; }
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(11);
-                    doc.setTextColor(59, 130, 246); // Blue
+                    doc.setTextColor(59, 130, 246);
                     doc.text("UPCOMING DIRECTIVES", margin, currentY);
-                    
+
                     doc.autoTable({
                         startY: currentY + 4,
                         head: [['Task Directive', 'Project', 'Due Date', 'Priority']],
@@ -175,9 +577,9 @@
                     if (currentY > 250) { doc.addPage(); currentY = 20; }
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(11);
-                    doc.setTextColor(16, 185, 129); // Green
+                    doc.setTextColor(16, 185, 129);
                     doc.text("RECENTLY COMPLETED (TOP 30)", margin, currentY);
-                    
+
                     doc.autoTable({
                         startY: currentY + 4,
                         head: [['Task Directive', 'Project', 'Completion Date', 'Priority']],
@@ -201,16 +603,19 @@
                     doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, doc.internal.pageSize.height - 10, { align: 'right' });
                 }
 
-                // --- SAVE AND ROUTE BACK ---
+                // --- SAVE AND TRANSITION TO DONE ---
                 doc.save(`TimeTrekker_PDF_${today}.pdf`);
-                
-                // Clear the cache to prevent memory bloat
                 localStorage.removeItem('timetrekker_report_cache');
-                
-                // Instantly bounce back to the app seamlessly
-                window.history.back();
 
-            }, 800); // 800ms delay ensures the loading UI renders and feels intentional
+                stage.classList.add('is-done');
+                titleEl.textContent = 'Report ready';
+                setStatus('Download started — returning to app', 100);
+
+                setTimeout(() => {
+                    window.history.back();
+                }, 550);
+
+            }, 1050);
         });
     </script>
 </body>
