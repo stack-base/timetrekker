@@ -588,6 +588,12 @@ const app = {
 
     customPrompt: { resolve: null, el: $('custom-prompt-modal'), input: $('prompt-input'), title: $('prompt-title') },
 
+    openIntelligence: () => {
+        haptic('light');
+        const uid = getUid();
+        if (uid) timetrekkerCache.save(uid, { tasks: state.tasks, logs: state.logs }, { immediate: true });
+        window.location.href = VIEW_AS_UID ? `./intelligence.html?uid=${encodeURIComponent(uid)}` : './intelligence.html';
+    },
     exportPDFReport: () => {
         app.showToast("Compiling data for PDF generation", "success");
         const uid = getUid();

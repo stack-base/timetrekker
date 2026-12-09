@@ -2877,15 +2877,18 @@ onAuthStateChanged(auth, async (u) => {
     }
 
     state.user = u;
+    const baseAppUrl = window.innerWidth <= 768 ? './application_mobile' : './application';
+    const backLink = document.getElementById('open-timetrekker-link');
+
     if (VIEW_AS_UID && u.uid === ORION_ID) {
         state.effectiveUid = VIEW_AS_UID;
         state.orionView = true;
-        const link = document.getElementById('open-timetrekker-link');
-        if (link) link.href = `./application.html?uid=${encodeURIComponent(VIEW_AS_UID)}`;
+        if (backLink) backLink.href = `${baseAppUrl}?uid=${encodeURIComponent(VIEW_AS_UID)}`;
     } else {
         state.effectiveUid = u.uid;
+        if (backLink) backLink.href = baseAppUrl;
     }
-
+    
     // Show the signed-in identity immediately (refined once the profile doc loads)
     state.profile = state.orionView
         ? { displayName: '', email: '', photoURL: null }

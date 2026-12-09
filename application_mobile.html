@@ -135,11 +135,17 @@
                     </div>
                 </div> <!-- The grid MUST safely close here! -->
 
-                <!-- 2. AI Summary Toggle Button -->
-                <button onclick="app.openBriefModal()" class="w-full mb-6 flex items-center justify-center gap-2 bg-dark-card border border-dark-border py-3 rounded-xl shadow-sm text-text-muted hover:text-white transition-colors active:scale-95">
-                    <i class="ph-fill ph-sparkle text-brand text-lg"></i>
-                    <span class="text-sm font-bold">Daily Brief</span>
-                </button>
+                <!-- 2. Daily Brief & Intelligence Row -->
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <button onclick="app.openBriefModal()" class="flex items-center justify-center gap-2 bg-dark-card border border-dark-border py-3 rounded-xl shadow-sm text-text-muted hover:text-white transition-colors active:scale-95">
+                        <i class="ph-fill ph-sun text-brand text-lg"></i>
+                        <span class="text-sm font-bold">Daily Brief</span>
+                    </button>
+                    <button onclick="app.openIntelligence()" class="flex items-center justify-center gap-2 bg-brand/10 border border-brand/25 py-3 rounded-xl shadow-sm text-white hover:bg-brand/20 transition-colors active:scale-95">
+                        <i class="ph-fill ph-sparkle text-brand text-lg"></i>
+                        <span class="text-sm font-bold">Intelligence</span>
+                    </button>
+                </div>
 
                 <!-- 4. Empty State -->
                 <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 opacity-50">
@@ -403,7 +409,7 @@
                          <div id="settings-name" class="font-bold text-white text-lg truncate">User Account</div>
                          <div id="settings-email" class="text-xs text-text-muted truncate">Loading...</div>
                      </div>
-                     <a href="https://stack-base.github.io/workspace/page?view=account-center" target="_blank" class="px-4 py-2 bg-dark-active hover:bg-dark-border rounded-lg border border-dark-border text-xs font-bold text-white active:scale-95 transition-transform text-center whitespace-nowrap">Manage</a>
+                     <a href="https://stack-base.github.io/workspace/page?view=account-center" class="px-4 py-2 bg-dark-active hover:bg-dark-border rounded-lg border border-dark-border text-xs font-bold text-white active:scale-95 transition-transform text-center whitespace-nowrap">Manage</a>
                 </div>
 
                 <div class="pt-1">
@@ -794,6 +800,11 @@
             <div class="pb-5 border-b border-dark-border/50 mb-8">
                 <h3 id="ai-greeting" class="text-2xl font-bold text-white mb-2 flex items-center tracking-tight"></h3>
                 <p id="ai-overview" class="text-sm text-text-muted leading-relaxed"></p>
+                <button onclick="app.openIntelligence()" class="mt-4 w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand/10 hover:bg-brand/20 border border-brand/25 text-sm font-bold text-white transition-all active:scale-95">
+                    <i class="ph-fill ph-sparkle text-brand text-base"></i>
+                    <span>Chat with Intelligence</span>
+                    <i class="ph-bold ph-arrow-right text-xs text-text-muted"></i>
+                </button>
             </div>
             
             <div class="flex flex-col gap-8 flex-1">
