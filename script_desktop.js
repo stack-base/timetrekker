@@ -37,7 +37,8 @@ window.addEventListener('appinstalled', () => {
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, query, where, getDocs, writeBatch, serverTimestamp, enableIndexedDbPersistence, arrayUnion, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, query, where, getDocs, writeBatch, serverTimestamp, arrayUnion, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { timetrekkerCache } from './timetrekker_cache.js';
 
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDkKhb8m0znWyC2amv6uGpA8KmbkuW-j1U",
@@ -54,14 +55,12 @@ const ORION_ID = "oxnHr84lGgOkLQuxSouJaXJDx1I3";
 
 const fb = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fb);
-const db = getFirestore(fb);
+const db = timetrekkerCache.initFirestore(fb, {
+    initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache
+});
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const VIEW_AS_UID = URL_PARAMS.get('uid');
-
-try {
-    enableIndexedDbPersistence(db).catch(() => {});
-} catch (e) {}
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -238,13 +237,21 @@ if (typeof Chart !== 'undefined') {
 async function syncUserProfile(u) {
     if (!u) return;
     if (VIEW_AS_UID && u.uid === ORION_ID) return;
+    if (!timetrekkerCache.shouldPingLogin(u.uid)) return;
 
     try {
         const userRef = doc(db, 'artifacts', APP_ID, 'users', u.uid);
-        const userSnap = await getDoc(userRef);
+        const cached = timetrekkerCache.load(u.uid);
 
+        if (cached && cached.profile) {
+            await updateDoc(userRef, { lastLogin: serverTimestamp() });
+            timetrekkerCache.markLoginPinged(u.uid);
+            return;
+        }
+
+        const userSnap = await getDoc(userRef);
         if (!userSnap.exists()) {
-            const newProfileData = {
+            await setDoc(userRef, {
                 displayName: u.displayName || u.email.split('@')[0],
                 email: u.email,
                 photoURL: u.photoURL,
@@ -252,13 +259,11 @@ async function syncUserProfile(u) {
                 lastLogin: serverTimestamp(),
                 createdAt: serverTimestamp(),
                 uid: u.uid
-            };
-            await setDoc(userRef, newProfileData);
-        } else {
-            await updateDoc(userRef, {
-                lastLogin: serverTimestamp()
             });
+        } else {
+            await updateDoc(userRef, { lastLogin: serverTimestamp() });
         }
+        timetrekkerCache.markLoginPinged(u.uid);
     } catch (e) {}
 }
 
@@ -309,60 +314,69 @@ onAuthStateChanged(auth, u => {
         }
 
         const effectiveUid = getUid();
+        timetrekkerCache.setActiveUid(effectiveUid);
+        const cached = timetrekkerCache.load(effectiveUid);
+
+        // Instant boot from unified cache before Firebase connects
+        if (cached) {
+            if (Array.isArray(cached.tasks)) {
+                state.tasks = cached.tasks;
+                const projSet = new Set(['Inbox', 'Work', 'Personal', 'Study']);
+                state.tasks.forEach(x => { if (x.project && x.project !== 'Inbox') projSet.add(x.project); });
+                state.projects = projSet;
+                updateProjectsUI();
+                updateCounts();
+                renderTasks();
+            }
+            if (Array.isArray(cached.logs)) {
+                state.logs = cached.logs;
+                if (state.view === 'analytics') updateAnalytics();
+            }
+        }
+
+        const applyProfileUI = (prof) => {
+            if (!prof) return;
+            const name = prof.displayName || 'User';
+            const email = prof.email || effectiveUid;
+            const pic = prof.photoURL;
+            $('user-name-text').textContent = name;
+            $('user-email-text').textContent = email;
+            if (els.settingsName) els.settingsName.textContent = name;
+            if (els.settingsEmail) els.settingsEmail.textContent = email;
+            if (pic) {
+                $('user-avatar-initials').innerHTML = `<img src="${pic}" alt="Profile" class="w-full h-full object-cover rounded">`;
+                if (els.settingsAvatar) els.settingsAvatar.innerHTML = `<img src="${pic}" alt="Profile" class="w-full h-full object-cover rounded-full">`;
+            } else {
+                const initial = name.charAt(0).toUpperCase();
+                $('user-avatar-initials').innerHTML = initial;
+                if (els.settingsAvatar) els.settingsAvatar.innerHTML = initial;
+            }
+        };
+
         const p = $('user-profile-display');
-        
         if (p) {
             p.classList.remove('hidden'); p.classList.add('flex');
-            
-            if (viewingAsUser) {
+            if (cached && cached.profile) {
+                applyProfileUI(cached.profile);
+            } else if (viewingAsUser) {
                 $('user-name-text').textContent = "Simulated User";
                 $('user-email-text').textContent = VIEW_AS_UID;
                 $('user-avatar-initials').textContent = "?";
-                
-                getDoc(doc(db, 'artifacts', APP_ID, 'users', VIEW_AS_UID)).then(snap => {
-                    if(snap.exists()) {
+            }
+
+            if (!timetrekkerCache.isProfileFresh(cached)) {
+                getDoc(doc(db, 'artifacts', APP_ID, 'users', effectiveUid)).then(snap => {
+                    if (snap.exists()) {
                         const d = snap.data();
-                        const name = d.displayName || d.name || 'User';
-                        $('user-name-text').textContent = name;
-                        $('user-email-text').textContent = d.email || VIEW_AS_UID;
-                        if(els.settingsName) els.settingsName.textContent = name;
-                        if(els.settingsEmail) els.settingsEmail.textContent = d.email || VIEW_AS_UID;
-                        
-                        if (d.photoURL) {
-                            $('user-avatar-initials').innerHTML = `<img src="${d.photoURL}" alt="Profile" class="w-full h-full object-cover rounded">`;
-                            if(els.settingsAvatar) els.settingsAvatar.innerHTML = `<img src="${d.photoURL}" alt="Profile" class="w-full h-full object-cover rounded-full">`;
-                        } else {
-                            const initial = name.charAt(0).toUpperCase();
-                            $('user-avatar-initials').innerHTML = initial;
-                            if(els.settingsAvatar) els.settingsAvatar.innerHTML = initial;
-                        }
-                    }
-                });
-            } else {
-                getDoc(doc(db, 'artifacts', APP_ID, 'users', effectiveUid)).then(s => {
-                    if (s.exists()) {
-                        const d = s.data();
-                        const name = d.displayName || u.displayName || u.email.split('@')[0];
-                        const email = d.email || u.email;
-                        const pic = d.photoURL;
-
-                        $('user-name-text').textContent = name;
-                        $('user-email-text').textContent = email;
-                        if(els.settingsName) els.settingsName.textContent = name;
-                        if(els.settingsEmail) els.settingsEmail.textContent = email;
-
-                        if (pic) {
-                            $('user-avatar-initials').innerHTML = `<img src="${pic}" alt="Profile" class="w-full h-full object-cover rounded">`;
-                            if(els.settingsAvatar) els.settingsAvatar.innerHTML = `<img src="${pic}" alt="Profile" class="w-full h-full object-cover rounded-full">`;
-                        } else {
-                            const initial = name.charAt(0).toUpperCase();
-                            $('user-avatar-initials').innerHTML = initial;
-                            if(els.settingsAvatar) els.settingsAvatar.innerHTML = initial;
-                        }
+                        const prof = viewingAsUser
+                            ? { displayName: d.displayName || d.name || 'User', email: d.email || VIEW_AS_UID, photoURL: d.photoURL || null }
+                            : { displayName: d.displayName || u.displayName || u.email.split('@')[0], email: d.email || u.email, photoURL: d.photoURL || null };
+                        applyProfileUI(prof);
+                        timetrekkerCache.save(effectiveUid, { profile: prof });
                     }
                 });
             }
-        } 
+        }
 
         subTasks(effectiveUid);
         subLogs(effectiveUid);
@@ -412,6 +426,7 @@ const subTasks = uid => onSnapshot(collection(db, 'artifacts', APP_ID, 'users', 
     const t = [], p = new Set(['Inbox', 'Work', 'Personal', 'Study']);
     s.forEach(d => { const x = d.data(); t.push({ id: d.id, ...x }); if (x.project && x.project !== 'Inbox') p.add(x.project); });
     state.tasks = t; state.projects = p;
+    timetrekkerCache.save(uid, { tasks: t });
     updateProjectsUI();
     updateCounts();
     renderTasks();
@@ -498,6 +513,7 @@ const subLogs = uid => {
 
         allSessions.sort((a, b) => b.completedAt - a.completedAt);
         state.logs = allSessions;
+        timetrekkerCache.save(uid, { logs: allSessions });
         updateCounts();
         if (state.view === 'analytics') updateAnalytics();
     });
@@ -550,9 +566,10 @@ const _saveSetting = debounce((k, v) => {
 const app = {
     exportPDFReport: () => {
         app.showToast("Compiling data for PDF generation", "success");
-        localStorage.setItem('timetrekker_export_cache', JSON.stringify(state.tasks));
+        const uid = getUid();
+        if (uid) timetrekkerCache.save(uid, { tasks: state.tasks, logs: state.logs }, { immediate: true });
         setTimeout(() => {
-            window.location.href = './export.html';
+            window.location.href = VIEW_AS_UID ? `./export.html?uid=${encodeURIComponent(uid)}` : './export.html';
         }, 600);
     },
     toggleBriefModal: (show = true) => {
