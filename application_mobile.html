@@ -16,13 +16,23 @@
     if (!window.location.search) {
         window.history.replaceState(null, '', '?view=today');
     }
-    function handleResizeRedirect() {
-        if (window.innerWidth > 768) {
-            window.location.href = './application' + window.location.search;
-        }
+
+    let resizeTimer;
+    let isRedirecting = false;
+    function handleResizeRedirect(immediate = false) {
+        if (isRedirecting) return;
+        const check = () => {
+            if (!isRedirecting && window.innerWidth > 768) {
+                isRedirecting = true;
+                window.location.replace('./application' + window.location.search);
+            }
+        };
+        clearTimeout(resizeTimer);
+        if (immediate) check();
+        else resizeTimer = setTimeout(check, 150);
     }
-    window.addEventListener('resize', handleResizeRedirect);
-    handleResizeRedirect();
+    window.addEventListener('resize', () => handleResizeRedirect(false));
+    handleResizeRedirect(true);
 </script>
 <title>TimeTrekker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -403,7 +413,7 @@
                 </div>
 
                 <div class="pt-2 mt-6">
-                    <button onclick="app.openReportPage()" class="w-full flex items-center justify-between p-4 bg-dark-card rounded-xl text-white font-medium border border-dark-border hover:border-brand/40 transition-all active:scale-[0.98]">
+                    <button onclick="app.exportPDFReport()" class="w-full flex items-center justify-between p-4 bg-dark-card rounded-xl text-white font-medium border border-dark-border hover:border-brand/40 transition-all active:scale-[0.98]">
                         <div class="flex items-center">
                             <i class="ph-bold ph-file-pdf text-xl mr-3 text-brand"></i>
                             <div>
