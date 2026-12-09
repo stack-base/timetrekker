@@ -245,7 +245,7 @@
 
                 <!-- WELCOME -->
                 <div id="welcome-state" class="my-auto py-8 sm:py-12 flex flex-col items-start animate-fade-up">
-                    <h1 id="welcome-greeting" class="font-display text-4xl sm:text-5xl font-medium tracking-tight coral-gradient-text leading-tight" style="line-height: 0.9;">
+                    <h1 id="welcome-greeting" class="font-display text-4xl sm:text-5xl font-medium tracking-tight coral-gradient-text leading-tight" style="line-height: 1.0;">
                         Hello
                     </h1>
                     <p class="font-display text-2xl sm:text-3xl font-normal text-gem-faint mt-1.5 tracking-tight">
@@ -2888,7 +2888,7 @@ onAuthStateChanged(auth, async (u) => {
         state.effectiveUid = u.uid;
         if (backLink) backLink.href = baseAppUrl;
     }
-    
+
     // Show the signed-in identity immediately (refined once the profile doc loads)
     state.profile = state.orionView
         ? { displayName: '', email: '', photoURL: null }
