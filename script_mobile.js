@@ -592,14 +592,14 @@ const app = {
         haptic('light');
         const uid = getUid();
         if (uid) timetrekkerCache.save(uid, { tasks: state.tasks, logs: state.logs }, { immediate: true });
-        window.location.href = VIEW_AS_UID ? `./intelligence.html?uid=${encodeURIComponent(uid)}` : './intelligence.html';
+        window.location.href = VIEW_AS_UID ? `./intelligence?uid=${encodeURIComponent(uid)}` : './intelligence';
     },
     exportPDFReport: () => {
         app.showToast("Compiling data for PDF generation", "success");
         const uid = getUid();
         if (uid) timetrekkerCache.save(uid, { tasks: state.tasks, logs: state.logs }, { immediate: true });
         setTimeout(() => {
-            window.location.href = VIEW_AS_UID ? `./export.html?uid=${encodeURIComponent(uid)}` : './export.html';
+            window.location.href = VIEW_AS_UID ? `./export?uid=${encodeURIComponent(uid)}` : './export';
         }, 600);
     },
     
