@@ -86,7 +86,7 @@ try {
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw_mobile.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
 }
 

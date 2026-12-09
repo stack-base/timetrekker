@@ -64,7 +64,7 @@ const VIEW_AS_UID = URL_PARAMS.get('uid');
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw_desktop.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
 }
 
