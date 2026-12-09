@@ -37,7 +37,8 @@ window.addEventListener('appinstalled', () => {
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, query, where, serverTimestamp, enableIndexedDbPersistence, writeBatch, getDocs, orderBy, arrayUnion, limit } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, query, where, serverTimestamp, writeBatch, getDocs, orderBy, arrayUnion, limit } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { timetrekkerCache } from './timetrekker_cache.js';
 
 const FIREBASE_CONFIG = { apiKey: "AIzaSyDkKhb8m0znWyC2amv6uGpA8KmbkuW-j1U", authDomain: "timetrekker-app.firebaseapp.com", projectId: "timetrekker-app", storageBucket: "timetrekker-app.firebasestorage.app", messagingSenderId: "83185163190", appId: "1:83185163190:web:e2974c5d0f0274fe5e3f17", measurementId: "G-FLZ02E1Y5L" };
 const APP_ID = 'timetrekker-v1';
@@ -53,7 +54,9 @@ const ASSETS = {
 
 const fb = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fb);
-const db = getFirestore(fb);
+const db = timetrekkerCache.initFirestore(fb, {
+    initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache
+});
 
 const ORION_ID = "oxnHr84lGgOkLQuxSouJaXJDx1I3";
 const URL_PARAMS = new URLSearchParams(window.location.search);
@@ -219,25 +222,33 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
 async function syncUserProfile(u) {
     if (!u) return;
     if (VIEW_AS_UID && u.uid === ORION_ID) return;
+    if (!timetrekkerCache.shouldPingLogin(u.uid)) return;
 
     try {
         const userRef = doc(db, 'artifacts', APP_ID, 'users', u.uid);
+        const cached = timetrekkerCache.load(u.uid);
+
+        if (cached && cached.profile) {
+            await updateDoc(userRef, { lastLogin: serverTimestamp() });
+            timetrekkerCache.markLoginPinged(u.uid);
+            return;
+        }
+
         const userSnap = await getDoc(userRef);
-        
         if (!userSnap.exists()) {
-            const newProfileData = { 
-                displayName: u.displayName || u.email.split('@')[0], 
-                email: u.email, 
-                photoURL: u.photoURL, 
+            await setDoc(userRef, {
+                displayName: u.displayName || u.email.split('@')[0],
+                email: u.email,
+                photoURL: u.photoURL,
                 providerId: u.providerData.length > 0 ? u.providerData[0].providerId : 'password',
-                lastLogin: serverTimestamp(), 
+                lastLogin: serverTimestamp(),
                 createdAt: serverTimestamp(),
-                uid: u.uid 
-            };
-            await setDoc(userRef, newProfileData);
+                uid: u.uid
+            });
         } else {
             await updateDoc(userRef, { lastLogin: serverTimestamp() });
         }
+        timetrekkerCache.markLoginPinged(u.uid);
     } catch (e) { console.error(e); }
 }
 
@@ -273,56 +284,61 @@ onAuthStateChanged(auth, u => {
         }
 
         const effectiveUid = getUid();
+        timetrekkerCache.setActiveUid(effectiveUid);
+        const cached = timetrekkerCache.load(effectiveUid);
 
-        if (viewingAsUser) {
-            if($('header-avatar')) $('header-avatar').textContent = "?";
-            if($('settings-avatar')) $('settings-avatar').textContent = "?";
-            if($('settings-name')) $('settings-name').textContent = "Simulated User";
-            if($('settings-email')) $('settings-email').textContent = VIEW_AS_UID;
-            
-            // Use getDoc for a single read to conserve Firebase quota
-            getDoc(doc(db, 'artifacts', APP_ID, 'users', VIEW_AS_UID)).then(snap => {
-                if(snap.exists()) {
+        // Instant boot from unified cache before Firebase connects
+        if (cached) {
+            if (Array.isArray(cached.tasks)) {
+                state.tasks = cached.tasks;
+                const p = new Set(['Inbox', 'Work', 'Personal', 'Study']);
+                state.tasks.forEach(t => { if (t.project && t.project !== 'Inbox') p.add(t.project); });
+                state.projects = p;
+                app.renderTasks();
+                app.renderMiniStats();
+            }
+            if (Array.isArray(cached.logs)) {
+                state.logs = cached.logs;
+                if (state.activeTab === 'analytics') app.renderAnalytics();
+            }
+        }
+
+        const applyProfileUI = (prof) => {
+            if (!prof) return;
+            const name = prof.displayName || 'User';
+            const email = prof.email || effectiveUid;
+            const pic = prof.photoURL;
+            if ($('header-avatar')) $('header-avatar').textContent = name.charAt(0).toUpperCase();
+            if ($('settings-avatar')) $('settings-avatar').textContent = name.charAt(0).toUpperCase();
+            if ($('settings-name')) $('settings-name').textContent = name;
+            if ($('settings-email')) $('settings-email').textContent = email;
+            if (pic) {
+                if ($('header-avatar-img')) { $('header-avatar-img').src = pic; $('header-avatar-img').classList.remove('hidden'); }
+                if ($('settings-avatar-img')) { $('settings-avatar-img').src = pic; $('settings-avatar-img').classList.remove('hidden'); }
+            } else {
+                if ($('header-avatar-img')) { $('header-avatar-img').src = ''; $('header-avatar-img').classList.add('hidden'); }
+                if ($('settings-avatar-img')) { $('settings-avatar-img').src = ''; $('settings-avatar-img').classList.add('hidden'); }
+            }
+        };
+
+        if (cached && cached.profile) {
+            applyProfileUI(cached.profile);
+        } else if (viewingAsUser) {
+            if ($('header-avatar')) $('header-avatar').textContent = "?";
+            if ($('settings-avatar')) $('settings-avatar').textContent = "?";
+            if ($('settings-name')) $('settings-name').textContent = "Simulated User";
+            if ($('settings-email')) $('settings-email').textContent = VIEW_AS_UID;
+        }
+
+        if (!timetrekkerCache.isProfileFresh(cached)) {
+            getDoc(doc(db, 'artifacts', APP_ID, 'users', effectiveUid)).then(snap => {
+                if (snap.exists()) {
                     const d = snap.data();
-                    const name = d.displayName || d.name || 'User';
-                    
-                    if($('header-avatar')) $('header-avatar').textContent = name.charAt(0).toUpperCase();
-                    if($('settings-avatar')) $('settings-avatar').textContent = name.charAt(0).toUpperCase();
-                    if($('settings-name')) $('settings-name').textContent = name;
-                    if($('settings-email')) $('settings-email').textContent = d.email || VIEW_AS_UID;
-                    
-                    if (d.photoURL) {
-                        if($('header-avatar-img')) { $('header-avatar-img').src = d.photoURL; $('header-avatar-img').classList.remove('hidden'); }
-                        if($('settings-avatar-img')) { $('settings-avatar-img').src = d.photoURL; $('settings-avatar-img').classList.remove('hidden'); }
-                    } else {
-                        // Hide image if reverted or empty
-                        if($('header-avatar-img')) { $('header-avatar-img').src = ''; $('header-avatar-img').classList.add('hidden'); }
-                        if($('settings-avatar-img')) { $('settings-avatar-img').src = ''; $('settings-avatar-img').classList.add('hidden'); }
-                    }
-                }
-            });
-        } else {
-            // Standard User - Also using getDoc to save reads
-            getDoc(doc(db, 'artifacts', APP_ID, 'users', effectiveUid)).then(s => {
-                if(s.exists()) {
-                    const d = s.data();
-                    const name = d.displayName || u.displayName || u.email.split('@')[0];
-                    const pic = d.photoURL;
-                    const email = d.email || u.email; // Uses d.email to pull edited emails correctly
-                    
-                    if($('header-avatar')) $('header-avatar').textContent = name.charAt(0).toUpperCase();
-                    if($('settings-avatar')) $('settings-avatar').textContent = name.charAt(0).toUpperCase();
-                    if($('settings-name')) $('settings-name').textContent = name;
-                    if($('settings-email')) $('settings-email').textContent = email;
-                    
-                    if (pic) {
-                        if($('header-avatar-img')) { $('header-avatar-img').src = pic; $('header-avatar-img').classList.remove('hidden'); }
-                        if($('settings-avatar-img')) { $('settings-avatar-img').src = pic; $('settings-avatar-img').classList.remove('hidden'); }
-                    } else {
-                        // Hide image if reverted or empty
-                        if($('header-avatar-img')) { $('header-avatar-img').src = ''; $('header-avatar-img').classList.add('hidden'); }
-                        if($('settings-avatar-img')) { $('settings-avatar-img').src = ''; $('settings-avatar-img').classList.add('hidden'); }
-                    }
+                    const prof = viewingAsUser
+                        ? { displayName: d.displayName || d.name || 'User', email: d.email || VIEW_AS_UID, photoURL: d.photoURL || null }
+                        : { displayName: d.displayName || u.displayName || u.email.split('@')[0], email: d.email || u.email, photoURL: d.photoURL || null };
+                    applyProfileUI(prof);
+                    timetrekkerCache.save(effectiveUid, { profile: prof });
                 }
             });
         }
@@ -334,7 +350,8 @@ onAuthStateChanged(auth, u => {
             const p = new Set(['Inbox', 'Work', 'Personal', 'Study']);
             state.tasks.forEach(t => { if(t.project && t.project !== 'Inbox') p.add(t.project); });
             state.projects = p;
-            
+            timetrekkerCache.save(effectiveUid, { tasks: state.tasks });
+
             app.renderTasks();
             app.renderMiniStats();
             
@@ -410,6 +427,7 @@ onAuthStateChanged(auth, u => {
             });
             allSessions.sort((a, b) => b.completedAt - a.completedAt);
             state.logs = allSessions;
+            timetrekkerCache.save(effectiveUid, { logs: allSessions });
             if(state.activeTab === 'analytics') app.renderAnalytics();
         });
 
@@ -572,9 +590,10 @@ const app = {
 
     exportPDFReport: () => {
         app.showToast("Compiling data for PDF generation", "success");
-        localStorage.setItem('timetrekker_export_cache', JSON.stringify(state.tasks));
+        const uid = getUid();
+        if (uid) timetrekkerCache.save(uid, { tasks: state.tasks, logs: state.logs }, { immediate: true });
         setTimeout(() => {
-            window.location.href = './export.html';
+            window.location.href = VIEW_AS_UID ? `./export.html?uid=${encodeURIComponent(uid)}` : './export.html';
         }, 600);
     },
     
