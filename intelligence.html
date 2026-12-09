@@ -363,7 +363,8 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-import { getFirestore, collection, doc, getDoc, getDocs, updateDoc, query, orderBy, limit, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, getDoc, getDocs, updateDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { timetrekkerCache } from './timetrekker_cache.js';
 
 // ==================== FIREBASE ====================
 const FIREBASE_CONFIG = {
@@ -382,9 +383,9 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // data is silently re-fetched when older th
 
 const fb = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fb);
-const db = getFirestore(fb);
-
-try { enableIndexedDbPersistence(db).catch(() => {}); } catch (e) {}
+const db = timetrekkerCache.initFirestore(fb, {
+    initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache
+});
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const VIEW_AS_UID = URL_PARAMS.get('uid');
@@ -474,28 +475,19 @@ const state = {
 };
 
 // ==================== CACHE & LOCAL CHAT STORAGE ====================
-const getCacheKey = (uid) => `tt_intel_cache_v1_${uid}`;
 const getChatsKey = (uid) => `tt_intel_chats_v1_${uid}`;
 
 function loadWorkspaceCache(uid) {
-    try {
-        const raw = localStorage.getItem(getCacheKey(uid));
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.timestamp) return null;
-        return parsed;
-    } catch (e) { return null; }
+    return timetrekkerCache.load(uid);
 }
 
 function saveWorkspaceCache(uid) {
-    try {
-        localStorage.setItem(getCacheKey(uid), JSON.stringify({
-            timestamp: state.cacheTimestamp || Date.now(),
-            profile: state.profile,
-            tasks: state.tasks,
-            logs: state.logs
-        }));
-    } catch (e) { console.warn('Cache write failed:', e); }
+    timetrekkerCache.save(uid, {
+        syncedAt: state.cacheTimestamp || Date.now(),
+        profile: state.profile,
+        tasks: state.tasks,
+        logs: state.logs
+    }, { immediate: true });
 }
 
 function loadChatsFromLocal(uid) {
@@ -2902,15 +2894,26 @@ onAuthStateChanged(auth, async (u) => {
 
     loadChatsFromLocal(state.effectiveUid);
 
+    timetrekkerCache.setActiveUid(state.effectiveUid);
     const cached = loadWorkspaceCache(state.effectiveUid);
     if (cached) {
         if (cached.profile) { state.profile = cached.profile; state.profileLoaded = true; }
         state.tasks = cached.tasks || [];
         state.logs = cached.logs || [];
-        state.cacheTimestamp = cached.timestamp;
+        state.cacheTimestamp = cached.syncedAt || 0;
         rebuildProjectsSet();
         renderUserIdentity();
     }
+
+    timetrekkerCache.onExternalUpdate(state.effectiveUid, (fresh) => {
+        if (Array.isArray(fresh.tasks)) state.tasks = fresh.tasks;
+        if (Array.isArray(fresh.logs)) state.logs = fresh.logs;
+        if (fresh.profile) { state.profile = fresh.profile; state.profileLoaded = true; }
+        state.cacheTimestamp = fresh.syncedAt || Date.now();
+        rebuildProjectsSet();
+        renderUserIdentity();
+        if (ins.view === 'insights') renderInsights();
+    });
 
     if (!cached || isStale()) await fetchWorkspaceFromFirebase(state.effectiveUid);
 

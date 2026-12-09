@@ -424,7 +424,9 @@
 
     <div class="footer"><span>TimeTrekker</span> Export</div>
 
-    <script>
+    <script type="module">
+        import { timetrekkerCache } from './timetrekker_cache.js';
+
         document.addEventListener("DOMContentLoaded", () => {
             const stage = document.getElementById('export-stage');
             const titleEl = document.getElementById('export-title');
@@ -441,14 +443,17 @@
                 if (pct !== undefined) progressFill.style.width = pct + '%';
             };
 
-            const rawData = localStorage.getItem('timetrekker_export_cache');
-            if (!rawData) {
+            const urlUid = new URLSearchParams(window.location.search).get('uid');
+            const activeUid = urlUid || timetrekkerCache.getActiveUid();
+            const cached = activeUid ? timetrekkerCache.load(activeUid) : null;
+
+            if (!cached || !Array.isArray(cached.tasks) || cached.tasks.length === 0) {
                 stage.style.display = 'none';
                 emptyState.classList.add('is-visible');
                 return;
             }
 
-            const tasks = JSON.parse(rawData);
+            const tasks = cached.tasks;
 
             // Smart Sorting Logic
             const getDayStr = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -605,7 +610,6 @@
 
                 // --- SAVE AND TRANSITION TO DONE ---
                 doc.save(`TimeTrekker_PDF_${today}.pdf`);
-                localStorage.removeItem('timetrekker_report_cache');
 
                 stage.classList.add('is-done');
                 titleEl.textContent = 'Report ready';
