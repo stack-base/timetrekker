@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="TimeTrekker Intelligence — Minimalist AI-style productivity assistant powered by your cached TimeTrekker workspace.">
-<meta name="theme-color" content="#131314">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TimeTrekker Intelligence</title>
@@ -29,10 +29,11 @@
                 },
                 colors: {
                     gem: {
-                        bg: '#131314',
-                        surface: '#1e1f20',
-                        hover: '#282a2c',
-                        border: '#333537',
+                        bg: '#000000',
+                        surface: '#0c0c0d',
+                        hover: '#1a1a1c',
+                        side: '#141416',
+                        border: '#27272a',
                         text: '#e3e3e3',
                         muted: '#9aa0a6',
                         faint: '#757b82'
@@ -59,7 +60,7 @@
         width: 100%;
         margin: 0;
         padding: 0;
-        background-color: #131314;
+        background-color: #000000;
         color: #e3e3e3;
         font-family: 'Inter', sans-serif;
         -webkit-font-smoothing: antialiased;
@@ -74,8 +75,8 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #333537; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #4a4d50; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a3d; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -99,7 +100,7 @@
         100% { background-position: 200% 0; }
     }
     .thinking-bar {
-        background: linear-gradient(90deg, #1e1f20 20%, #303236 50%, #1e1f20 80%);
+        background: linear-gradient(90deg, #0c0c0d 20%, #222224 50%, #0c0c0d 80%);
         background-size: 200% 100%;
         animation: shimmer 1.35s infinite linear;
     }
@@ -121,26 +122,26 @@
         #sidebar.is-collapsed #sidebar-profile { justify-content: center; padding-left: 0; padding-right: 0; }
     }
 
-    .sheet-handle { width: 36px; height: 4px; background-color: #4a4d50; border-radius: 9999px; margin: 10px auto 4px; }
+    .sheet-handle { width: 36px; height: 4px; background-color: #3a3a3d; border-radius: 9999px; margin: 10px auto 4px; }
 
     /* Seamless header: solid at the very top (matches the Android status bar), fading into the content with a progressive blur */
-    #app-header { background: linear-gradient(to bottom, #131314 0%, rgba(19,19,20,.9) 30%, rgba(19,19,20,.45) 62%, rgba(19,19,20,0) 100%); height: calc(env(safe-area-inset-top, 0px) + 4rem); }
+    #app-header { background: linear-gradient(to bottom, #000000 0%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.45) 62%, rgba(0,0,0,0) 100%); height: calc(env(safe-area-inset-top, 0px) + 4rem); }
     #app-header::before { content: ''; position: absolute; inset: 0; z-index: -1; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%); }
     #app-header button, #app-header a { pointer-events: auto; }
     .header-space { padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); }
     .view-tab { color: #9aa0a6; transition: background-color .15s, color .15s; }
     .view-tab:hover { color: #e3e3e3; }
-    .view-tab.is-active { background: #282a2c; color: #ffffff; }
+    .view-tab.is-active { background: #1a1a1c; color: #ffffff; }
     .seg-btn { color: #9aa0a6; }
-    .seg-btn.is-active { background: #333537; color: #ffffff; }
+    .seg-btn.is-active { background: #27272a; color: #ffffff; }
     #chat-disclaimer { display: none; }
     @media (max-width: 767px) { #chat-messages:not(.hidden) + #chat-disclaimer { display: block; } }
     .ins-tab { color: #9aa0a6; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s; }
     .ins-tab:hover { color: #e3e3e3; }
     .ins-tab.is-active { color: #ffffff; border-bottom-color: #ff5757; }
-    .ins-card { background: #1e1f20; border: 1px solid rgba(51,53,55,.55); border-radius: 24px; }
-    .rank-bar { height: 6px; border-radius: 9999px; background: #282a2c; overflow: hidden; }
+    .ins-card { background: #0c0c0d; border: 1px solid rgba(51,53,55,.55); border-radius: 24px; }
+    .rank-bar { height: 6px; border-radius: 9999px; background: #1a1a1c; overflow: hidden; }
     .rank-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #ff5757, #ff8a65); }
 </style>
 </head>
@@ -155,7 +156,7 @@
     <div id="sidebar-overlay" onclick="app.toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[280px] max-w-[85vw] bg-gem-surface flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0 pt-safe pb-safe">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-full max-w-none bg-black lg:w-[280px] lg:bg-gem-side flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static shrink-0 pt-safe pb-safe">
         <!-- Top Controls -->
         <div class="p-3 flex flex-col gap-3 shrink-0">
             <div class="flex items-center justify-between">
@@ -199,6 +200,11 @@
             <button type="button" data-view-btn="insights" onclick="app.setView('insights')" title="Insights" class="view-tab sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover flex items-center gap-3 transition-colors">
                 <i class="ph ph-chart-line-up text-lg shrink-0 text-blue-400"></i>
                 <span class="sidebar-label text-sm font-medium whitespace-nowrap">Insights</span>
+            </button>
+
+            <button type="button" onclick="app.openHelpModal()" title="Help" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
+                <i class="ph ph-info text-lg shrink-0 text-amber-400"></i>
+                <span class="sidebar-label text-sm font-medium whitespace-nowrap">Help</span>
             </button>
 
             <a id="open-timetrekker-link" href="./application.html" title="Open TimeTrekker" class="sidebar-icon-btn w-full min-h-[44px] px-3 rounded-xl hover:bg-gem-hover text-gem-muted hover:text-gem-text flex items-center gap-3 transition-colors">
@@ -345,6 +351,49 @@
     </div>
 </div>
 
+<!-- HELP MODAL -->
+<div id="help-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-[125] hidden flex items-end md:items-center justify-center md:p-6 opacity-0 transition-opacity duration-200">
+    <div id="help-panel" class="bg-gem-surface border-t md:border border-gem-border w-full md:max-w-2xl max-h-[92dvh] md:max-h-[84vh] rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden transform translate-y-full md:translate-y-0 md:scale-95 transition-all duration-250 pb-safe">
+        <div class="md:hidden shrink-0"><div class="sheet-handle"></div></div>
+        <div class="px-5 py-4 border-b border-gem-border/70 flex items-center justify-between shrink-0">
+            <div>
+                <h2 class="font-display text-lg font-medium text-white">Help &amp; how it works</h2>
+                <p class="text-xs text-gem-muted">Data, privacy and search in TimeTrekker Intelligence</p>
+            </div>
+            <button onclick="app.closeHelpModal()" aria-label="Close help" class="w-11 h-11 rounded-full text-gem-muted hover:text-white hover:bg-gem-hover flex items-center justify-center transition-colors">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-5 space-y-5 text-sm leading-relaxed text-gem-text/90">
+            <section>
+                <h3 class="flex items-center gap-2 font-semibold text-white mb-1.5"><i class="ph ph-arrows-clockwise text-coral-soft text-lg"></i> Always fresh data</h3>
+                <p>Every answer is calculated on the spot from your latest TimeTrekker workspace: your tasks, focus sessions, projects and tags. The workspace is kept in a local cache for speed and is silently re-synced in the background whenever it is more than 5 minutes old, or when you come back to this tab.</p>
+            </section>
+            <section>
+                <h3 class="flex items-center gap-2 font-semibold text-white mb-1.5"><i class="ph ph-shield-check text-emerald-400 text-lg"></i> No saved answers</h3>
+                <p>Answers are never stored or replayed. Asking the same question twice runs it against your current data again, so you will never get an outdated reply just because you asked before. If you complete a task and ask again, the answer changes.</p>
+                <p class="mt-2 text-gem-muted">What is kept: only the text of your questions, on this device, so the <strong class="text-gem-text">Recent</strong> list works. Reopening a recent chat re-runs those questions on fresh data. Use <strong class="text-gem-text">Clear</strong> in the sidebar to delete them at any time. Your chats are not uploaded anywhere.</p>
+            </section>
+            <section>
+                <h3 class="flex items-center gap-2 font-semibold text-white mb-1.5"><i class="ph ph-magnifying-glass text-blue-400 text-lg"></i> How search works</h3>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li>Your question is first matched against the built-in questions (the Prompt Library), dates, projects and #tags.</li>
+                    <li>If nothing matches, your whole cached workspace is searched: task titles, descriptions, tags, subtasks, projects and focus sessions.</li>
+                    <li>If it still finds nothing, you will be told it is outside what this assistant knows.</li>
+                </ol>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 rounded-full bg-gem-bg border border-gem-border/60 text-xs">UMA022 → all tasks with that tag</span>
+                    <span class="px-3 py-1.5 rounded-full bg-gem-bg border border-gem-border/60 text-xs">a word from a title or subtask → matching tasks</span>
+                </div>
+            </section>
+            <section>
+                <h3 class="flex items-center gap-2 font-semibold text-white mb-1.5"><i class="ph ph-compass text-amber-400 text-lg"></i> Good to know</h3>
+                <p>This is not a general AI chatbot. It only answers questions about your TimeTrekker data. Checking off a task in a chat reply updates your real task immediately.</p>
+            </section>
+        </div>
+    </div>
+</div>
+
 <!-- CONFIRM MODAL -->
 <div id="confirm-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-[140] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
     <div class="bg-gem-surface border border-gem-border w-full max-w-sm rounded-3xl p-6 shadow-2xl">
@@ -393,10 +442,10 @@ if (typeof Chart !== 'undefined') {
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.font.size = 12;
     if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
-        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(19, 19, 20, 0.96)';
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0, 0, 0, 0.96)';
         Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
         Chart.defaults.plugins.tooltip.bodyColor = '#e3e3e3';
-        Chart.defaults.plugins.tooltip.borderColor = '#333537';
+        Chart.defaults.plugins.tooltip.borderColor = '#27272a';
         Chart.defaults.plugins.tooltip.borderWidth = 1;
         Chart.defaults.plugins.tooltip.padding = 10;
     }
@@ -756,7 +805,7 @@ function renderProgress(label, valuePct, rightText) {
         </div>`;
 }
 
-function renderTaskList(tasks, emptyText = 'No tasks found.', max = 12) {
+function renderTaskList(tasks, emptyText = 'No tasks found.', max = 12, extras = null) {
     if (!tasks || tasks.length === 0) return emptyBox(emptyText);
     const today = ymd(getISTNow());
     const prioBadge = {
@@ -785,6 +834,7 @@ function renderTaskList(tasks, emptyText = 'No tasks found.', max = 12) {
                                 ${t.dueDate ? `<span class="flex items-center gap-1 ${overdue ? 'text-red-400' : ''}"><i class="ph ph-calendar-blank text-xs"></i> ${esc(fmtShortDay(t.dueDate))}</span>` : ''}
                                 <span class="flex items-center gap-1"><i class="ph ph-timer text-xs"></i> ${cP}/${eP} (${fmtMin(eP * du)})</span>
                             </div>
+                            ${extras && extras[t.id] ? extras[t.id] : ''}
                         </div>
                         ${prioBadge[t.priority] || ''}
                     </div>`;
@@ -871,27 +921,111 @@ function projectResponse(c, name) {
     return R(html, `Project ${name}: ${act.length} active, ${dn.length} done, ${fmtMin(mins)} focus.`, F('project_breakdown', 'project_list', 'neglected_projects'));
 }
 
+// ==================== WORKSPACE DATA SEARCH (runs on the cached data) ====================
+const SEARCH_STOP = new Set(['a','an','the','my','me','of','in','on','for','to','and','or','is','are','any','all','task','tasks','todo','todos','tag','tags','tagged','label','about','named','called','with','show','find','search','look','lookup','up','please','can','you','could','where','what','whats','item','items','related','containing','contains','subtask','subtasks','project']);
+const compactStr = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const withName = (s) => { const n = firstNameOf(); return n ? `${esc(n)}, ${s}` : s.charAt(0).toUpperCase() + s.slice(1); };
+const SEARCH_SKIP_KEYS = /^(id|title|note|notes|description|project|tags|subtasks|status|priority)$|(date|at|id|ids|duration|pomos?|color|order|recurrence)$/i;
+const SEARCH_WEIGHT = { 'tag-exact': 100, 'tag': 80, title: 60, subtask: 40, description: 30, project: 20, details: 10 };
+
+function taskSearchFields(t) {
+    const f = [];
+    const add = (kind, val) => { if (val === null || val === undefined || typeof val === 'object') return; const x = String(val).trim(); if (x) f.push({ kind, text: x }); };
+    add('title', t.title);
+    (Array.isArray(t.tags) ? t.tags : []).forEach(g => add('tag', g));
+    (Array.isArray(t.subtasks) ? t.subtasks : []).forEach(sb => add('subtask', sb && typeof sb === 'object' ? (sb.title || sb.text || sb.name || sb.label || '') : sb));
+    add('description', t.note); add('description', t.description); add('description', t.notes);
+    add('project', t.project || 'Inbox');
+    Object.keys(t).forEach(k => { if (!SEARCH_SKIP_KEYS.test(k) && typeof t[k] === 'string') add('details', t[k]); });
+    return f;
+}
+
+function dataSearchResponse(c, raw) {
+    raw = String(raw || '').trim();
+    if (!raw || raw.length > 120) return null;
+    const tokens = normalize(raw).replace(/#/g, ' ').split(' ').filter(w => w && !SEARCH_STOP.has(w));
+    if (!tokens.length) return null;
+    const phrase = tokens.join(' ');
+    const cPhrase = compactStr(phrase);
+    if (cPhrase.length < 2) return null;
+    const hit = (text) => text.toLowerCase().includes(phrase) || (cPhrase.length >= 3 && compactStr(text).includes(cPhrase));
+
+    const results = [];
+    c.tasks.forEach(t => {
+        const fields = taskSearchFields(t);
+        const matched = []; // {kind, text}
+        fields.forEach(fl => {
+            if (!hit(fl.text)) return;
+            const exact = fl.kind === 'tag' && compactStr(fl.text) === cPhrase;
+            matched.push({ kind: exact ? 'tag-exact' : fl.kind, text: fl.text });
+        });
+        if (!matched.length && tokens.length > 1) {
+            const hay = fields.map(fl => fl.text.toLowerCase()).join(' \n ');
+            if (tokens.every(w => hay.includes(w))) {
+                fields.forEach(fl => { if (tokens.some(w => fl.text.toLowerCase().includes(w))) matched.push({ kind: fl.kind, text: fl.text }); });
+            }
+        }
+        if (!matched.length) return;
+        const score = Math.max(...matched.map(m => SEARCH_WEIGHT[m.kind] || 5));
+        results.push({ t, matched, score });
+    });
+
+    const sessionHits = c.logs.filter(l => hit(String(l.taskTitle || '')) || hit(String(l.project || ''))).slice(0, 6);
+    if (!results.length && !sessionHits.length) return null;
+
+    results.sort((a, b) => (b.score - a.score) || ((a.t.status === 'done') - (b.t.status === 'done')) || String(a.t.dueDate || '9999').localeCompare(String(b.t.dueDate || '9999')));
+
+    const tagExactNames = [...new Set(results.flatMap(r => r.matched.filter(m => m.kind === 'tag-exact').map(m => m.text)))];
+    const tagPartialNames = [...new Set(results.flatMap(r => r.matched.filter(m => m.kind === 'tag').map(m => m.text)))];
+    const top = results.length ? results[0].score : 0;
+    const q = esc(raw);
+    const nAct = results.filter(r => r.t.status !== 'done').length;
+    const nDone = results.length - nAct;
+    let intro;
+    if (tagExactNames.length) {
+        intro = withName(`it looks like you are searching for a tag named <strong>${esc(tagExactNames[0])}</strong>. I found <strong>${plural(results.length, 'task')}</strong> (${nAct} active, ${nDone} completed):`);
+    } else if (top >= SEARCH_WEIGHT.tag && tagPartialNames.length) {
+        intro = withName(`it looks like you are searching for tags matching “<strong>${q}</strong>” (${tagPartialNames.slice(0, 5).map(esc).join(', ')}). I found <strong>${plural(results.length, 'task')}</strong>:`);
+    } else if (results.length === 1) {
+        intro = withName(`it looks like you are looking for your task “<strong>${esc(results[0].t.title || 'Untitled')}</strong>”:`);
+    } else if (results.length > 1) {
+        intro = withName(`it looks like you are looking for your tasks related to “<strong>${q}</strong>”. I found <strong>${plural(results.length, 'match', 'matches')}</strong>:`);
+    } else {
+        intro = withName(`it looks like you are looking for your focus sessions on “<strong>${q}</strong>”:`);
+    }
+
+    const chipLabel = { 'tag-exact': 'Tag', tag: 'Tag', title: 'Title', subtask: 'Subtask', description: 'Description', project: 'Project', details: 'Details' };
+    const extras = {};
+    results.forEach(r => {
+        const seen = new Set();
+        const chips = [];
+        r.matched.forEach(m => {
+            const key = (m.kind === 'tag-exact' ? 'tag' : m.kind) + '|' + m.text;
+            if (seen.has(key) || chips.length >= 3) return;
+            seen.add(key);
+            const val = m.text.length > 42 ? m.text.slice(0, 40) + '…' : m.text;
+            chips.push(`<span class="px-2 py-0.5 rounded-full bg-coral/10 text-coral-soft text-[10px] font-medium">${chipLabel[m.kind] || 'Match'}: ${esc(val)}</span>`);
+        });
+        extras[r.t.id] = `<div class="flex flex-wrap gap-1.5 mt-1.5">${chips.join('')}</div>`;
+    });
+
+    let html = P(intro);
+    if (results.length) html += renderTaskList(results.map(r => r.t), '', 15, extras);
+    if (sessionHits.length) html += secLabel('Related focus sessions') + renderRows(sessionHits.map(l => ({
+        title: l.taskTitle || 'Focus Session',
+        sub: `${l.project || 'Inbox'} · ${fmtShortDay(l.day)} · ${fmtClock(l.d)}`,
+        right: `${l.dur}m`
+    })));
+    return R(html, `Found ${results.length} tasks matching "${raw}".`, F('task_overview', 'daily_brief', 'top_tags'));
+}
+
 function tagResponse(c, tag) {
-    const tl = tag.toLowerCase();
-    const has = (t) => Array.isArray(t.tags) && t.tags.some(g => String(g).toLowerCase() === tl);
-    const act = c.todo.filter(has), dn = c.done.filter(has);
-    const mins = c.logs.reduce((a, l) => { const t = c.taskMap.get(l.taskId); return t && has(t) ? a + l.dur : a; }, 0);
-    const html = P(`Tag <strong>#${esc(tag)}</strong> appears on <strong>${plural(act.length + dn.length, 'task')}</strong> (${act.length} active, ${dn.length} completed) with <strong>${fmtMin(mins)}</strong> of focus logged.`) +
-        renderTaskList(act, `No active tasks tagged ${tag}.`);
-    return R(html, `Tag ${tag}: ${act.length} active, ${dn.length} done, ${fmtMin(mins)} focus.`, F('top_tags', 'focus_by_tag'));
+    return dataSearchResponse(c, tag) || R(P(`I couldn't find any tasks tagged <strong>#${esc(tag)}</strong>.`), `No tasks tagged ${tag}.`, F('top_tags', 'task_overview'));
 }
 
 function searchResponse(c, term) {
-    const t0 = term.toLowerCase();
-    const matches = c.tasks.filter(t =>
-        (t.title && t.title.toLowerCase().includes(t0)) ||
-        (t.project && t.project.toLowerCase().includes(t0)) ||
-        (t.note && t.note.toLowerCase().includes(t0)) ||
-        (Array.isArray(t.subtasks) && t.subtasks.some(s => String(s).toLowerCase().includes(t0))) ||
-        (Array.isArray(t.tags) && t.tags.some(g => String(g).toLowerCase().includes(t0)))
-    );
-    if (!matches.length) return R(P(`I couldn't find any task matching "<strong>${esc(term)}</strong>" in your workspace.`), `No tasks match "${term}".`, F('task_overview', 'project_list'));
-    return R(P(`I found <strong>${plural(matches.length, 'task')}</strong> matching "<strong>${esc(term)}</strong>":`) + renderTaskList(matches), `Found ${matches.length} tasks matching "${term}".`, F('daily_brief', 'next_task'));
+    return dataSearchResponse(c, term) ||
+        R(P(`I couldn't find any task matching "<strong>${esc(term)}</strong>" in your workspace.`), `No tasks match "${term}".`, F('task_overview', 'project_list'));
 }
 
 // ==================== INTENT REGISTRY (KNOWLEDGE BASE) ====================
@@ -1960,11 +2094,14 @@ function matchIntent(raw) {
 
 function generateResponse(rawText) {
     const intent = matchIntent(rawText);
-    if (intent.id === 'out_of_scope') return outOfScope(intent.param);
+    if (intent.id === 'out_of_scope') {
+        // No question/intent matched: fall back to searching the cached workspace data
+        return dataSearchResponse(buildCtx(), intent.param) || outOfScope(intent.param);
+    }
     const c = buildCtx();
     if (SPECIAL[intent.id]) {
         const res = SPECIAL[intent.id](c, intent.param);
-        const catMap = { date_query: 'tasks', specific_project: 'projects', specific_tag: 'projects' };
+        const catMap = { date_query: 'tasks', specific_project: 'projects' };
         return catMap[intent.id] ? personalize(res, catMap[intent.id], intent.id, c) : res;
     }
     const def = INTENTS.find(i => i.id === intent.id);
@@ -2188,7 +2325,7 @@ function insBig(label, value, sub, color = 'text-white', icon = '') {
 function insRing(pctVal) {
     const r = 26, circ = 2 * Math.PI * r, off = circ * (1 - Math.min(100, pctVal) / 100);
     return `<svg width="64" height="64" viewBox="0 0 64 64" class="shrink-0">
-        <circle cx="32" cy="32" r="${r}" fill="none" stroke="#333537" stroke-width="6"/>
+        <circle cx="32" cy="32" r="${r}" fill="none" stroke="#27272a" stroke-width="6"/>
         <circle cx="32" cy="32" r="${r}" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/>
         <text x="32" y="36" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="Outfit, Inter, sans-serif">${pctVal}%</text></svg>`;
 }
@@ -2487,10 +2624,10 @@ function renderInsights() {
 
     const dOpts = (unit) => ({ responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => { const tot = x.dataset.data.reduce((a, b) => a + b, 0); return ` ${x.label}: ${Math.round(x.raw)}${unit} (${pct(x.raw, tot)}%)`; } } } } });
     const pj = document.getElementById('ins-project');
-    if (pj) ins.charts.push(new Chart(pj.getContext('2d'), { type: 'doughnut', data: { labels: sp.length ? sp.map(x => x[0]) : ['No data'], datasets: [{ data: sp.length ? sp.map(x => x[1]) : [1], backgroundColor: sp.length ? sp.map((x, i) => INS_COLORS[i % INS_COLORS.length]) : ['#333537'], borderColor: '#1e1f20', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts('m') }));
+    if (pj) ins.charts.push(new Chart(pj.getContext('2d'), { type: 'doughnut', data: { labels: sp.length ? sp.map(x => x[0]) : ['No data'], datasets: [{ data: sp.length ? sp.map(x => x[1]) : [1], backgroundColor: sp.length ? sp.map((x, i) => INS_COLORS[i % INS_COLORS.length]) : ['#27272a'], borderColor: '#0c0c0d', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts('m') }));
     const pr = document.getElementById('ins-priority');
     const priTotal = priData.reduce((a, p) => a + p[1], 0);
-    if (pr) ins.charts.push(new Chart(pr.getContext('2d'), { type: 'doughnut', data: { labels: priTotal ? priData.map(p => p[0]) : ['No data'], datasets: [{ data: priTotal ? priData.map(p => p[1]) : [1], backgroundColor: priTotal ? priData.map(p => p[2]) : ['#333537'], borderColor: '#1e1f20', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts(' tasks') }));
+    if (pr) ins.charts.push(new Chart(pr.getContext('2d'), { type: 'doughnut', data: { labels: priTotal ? priData.map(p => p[0]) : ['No data'], datasets: [{ data: priTotal ? priData.map(p => p[1]) : [1], backgroundColor: priTotal ? priData.map(p => p[2]) : ['#27272a'], borderColor: '#0c0c0d', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts(' tasks') }));
 }
 
 // ==================== PUBLIC APP CONTROLLER ====================
@@ -2627,6 +2764,28 @@ const app = {
             panel.classList.remove('translate-y-full', 'md:scale-95');
             panel.classList.add('translate-y-0', 'md:scale-100');
         });
+    },
+
+    openHelpModal() {
+        this.toggleMobileSidebar(false);
+        const modal = document.getElementById('help-modal');
+        const panel = document.getElementById('help-panel');
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            modal.classList.remove('opacity-0');
+            panel.classList.remove('translate-y-full', 'md:scale-95');
+            panel.classList.add('translate-y-0', 'md:scale-100');
+        });
+    },
+
+    closeHelpModal() {
+        const modal = document.getElementById('help-modal');
+        const panel = document.getElementById('help-panel');
+        if (modal.classList.contains('hidden')) return;
+        modal.classList.add('opacity-0');
+        panel.classList.add('translate-y-full', 'md:scale-95');
+        panel.classList.remove('translate-y-0', 'md:scale-100');
+        setTimeout(() => modal.classList.add('hidden'), 220);
     },
 
     closeQuestionsModal() {
@@ -2853,12 +3012,16 @@ document.addEventListener('click', (e) => {
     if (toggleBtn) { app.toggleTaskFromChat(toggleBtn.dataset.toggleTask, toggleBtn); }
 });
 
+document.getElementById('help-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'help-modal') app.closeHelpModal();
+});
+
 document.getElementById('questions-modal').addEventListener('click', (e) => {
     if (e.target.id === 'questions-modal') app.closeQuestionsModal();
 });
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { app.closeQuestionsModal(); app.closeConfirmModal(); }
+    if (e.key === 'Escape') { app.closeQuestionsModal(); app.closeHelpModal(); app.closeConfirmModal(); }
 });
 
 // Silently refresh stale data when the tab becomes visible again
