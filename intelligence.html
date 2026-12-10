@@ -87,8 +87,6 @@
     }
 
     .ai-prose { line-height: 1.65; color: #e3e3e3; }
-    .ai-box [class*="bg-gem-surface"] { background-color: #0e0e10; border-color: #2a2a30; }
-    .ai-box [class*="bg-gem-bg"] { background-color: #000; }
     .ai-prose strong { color: #ffffff; font-weight: 600; }
 
     @keyframes fadeSlideUp {
@@ -2174,7 +2172,7 @@ function appendAiBubble(res) {
 
     row.innerHTML = `
         <div class="flex-1 min-w-0">
-            <div class="ai-prose ai-box text-[15px] bg-gem-surface border border-gem-border/80 rounded-3xl rounded-tl-md px-4 sm:px-5 py-3.5 shadow-[0_2px_16px_rgba(0,0,0,0.6)]">${res.html}</div>
+            <div class="ai-prose text-[15px]">${res.html}</div>
             ${chartBlock}
             <div class="flex items-center gap-1 mt-3">
                 <button type="button" class="copy-btn w-8 h-8 rounded-full hover:bg-gem-hover text-gem-faint hover:text-gem-text flex items-center justify-center transition-colors" title="Copy response">
