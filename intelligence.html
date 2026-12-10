@@ -30,10 +30,10 @@
                 colors: {
                     gem: {
                         bg: '#000000',
-                        surface: '#0c0c0d',
-                        hover: '#1a1a1c',
+                        surface: '#17171a',
+                        hover: '#232327',
                         side: '#141416',
-                        border: '#27272a',
+                        border: '#34343a',
                         text: '#e3e3e3',
                         muted: '#9aa0a6',
                         faint: '#757b82'
@@ -75,7 +75,7 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #34343a; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3a3a3d; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -87,6 +87,8 @@
     }
 
     .ai-prose { line-height: 1.65; color: #e3e3e3; }
+    .ai-box [class*="bg-gem-surface"] { background-color: #0e0e10; border-color: #2a2a30; }
+    .ai-box [class*="bg-gem-bg"] { background-color: #000; }
     .ai-prose strong { color: #ffffff; font-weight: 600; }
 
     @keyframes fadeSlideUp {
@@ -100,7 +102,7 @@
         100% { background-position: 200% 0; }
     }
     .thinking-bar {
-        background: linear-gradient(90deg, #0c0c0d 20%, #222224 50%, #0c0c0d 80%);
+        background: linear-gradient(90deg, #17171a 20%, #222224 50%, #17171a 80%);
         background-size: 200% 100%;
         animation: shimmer 1.35s infinite linear;
     }
@@ -132,16 +134,16 @@
     .header-space { padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); }
     .view-tab { color: #9aa0a6; transition: background-color .15s, color .15s; }
     .view-tab:hover { color: #e3e3e3; }
-    .view-tab.is-active { background: #1a1a1c; color: #ffffff; }
+    .view-tab.is-active { background: #232327; color: #ffffff; }
     .seg-btn { color: #9aa0a6; }
-    .seg-btn.is-active { background: #27272a; color: #ffffff; }
+    .seg-btn.is-active { background: #34343a; color: #ffffff; }
     #chat-disclaimer { display: none; }
     @media (max-width: 767px) { #chat-messages:not(.hidden) + #chat-disclaimer { display: block; } }
     .ins-tab { color: #9aa0a6; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s; }
     .ins-tab:hover { color: #e3e3e3; }
     .ins-tab.is-active { color: #ffffff; border-bottom-color: #ff5757; }
-    .ins-card { background: #0c0c0d; border: 1px solid rgba(51,53,55,.55); border-radius: 24px; }
-    .rank-bar { height: 6px; border-radius: 9999px; background: #1a1a1c; overflow: hidden; }
+    .ins-card { background: #17171a; border: 1px solid rgba(51,53,55,.55); border-radius: 24px; }
+    .rank-bar { height: 6px; border-radius: 9999px; background: #232327; overflow: hidden; }
     .rank-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #ff5757, #ff8a65); }
 </style>
 </head>
@@ -302,7 +304,7 @@
             <div class="max-w-[780px] mx-auto">
                 <div id="composer-hints" class="hidden mb-2.5 bg-gem-surface border border-gem-border rounded-2xl p-1.5 shadow-2xl max-h-60 overflow-y-auto"></div>
 
-                <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-gem-surface border border-transparent focus-within:border-gem-border rounded-[28px] px-2.5 py-2 shadow-lg transition-colors">
+                <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-gem-surface border border-gem-border focus-within:border-gem-muted rounded-[28px] px-2.5 py-2 shadow-[0_4px_24px_rgba(0,0,0,0.8)] transition-colors">
                     <button type="button" onclick="app.openQuestionsModal()" title="Prompt Library" aria-label="Open Prompt Library" class="w-11 h-11 rounded-full hover:bg-gem-hover flex items-center justify-center text-gem-muted hover:text-gem-text shrink-0 transition-colors">
                         <i class="ph ph-plus text-xl"></i>
                     </button>
@@ -445,7 +447,7 @@ if (typeof Chart !== 'undefined') {
         Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0, 0, 0, 0.96)';
         Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
         Chart.defaults.plugins.tooltip.bodyColor = '#e3e3e3';
-        Chart.defaults.plugins.tooltip.borderColor = '#27272a';
+        Chart.defaults.plugins.tooltip.borderColor = '#34343a';
         Chart.defaults.plugins.tooltip.borderWidth = 1;
         Chart.defaults.plugins.tooltip.padding = 10;
     }
@@ -2148,7 +2150,7 @@ function appendUserBubble(text) {
     const stream = document.getElementById('chat-messages');
     const row = document.createElement('div');
     row.className = 'flex justify-end animate-fade-up';
-    row.innerHTML = `<div class="max-w-[85%] sm:max-w-[75%] bg-gem-surface text-gem-text px-4 py-2.5 rounded-3xl rounded-tr-md text-[15px] leading-relaxed">${esc(text)}</div>`;
+    row.innerHTML = `<div class="max-w-[85%] sm:max-w-[75%] bg-gem-surface border border-gem-border/80 text-gem-text px-4 py-2.5 rounded-3xl rounded-tr-md text-[15px] leading-relaxed">${esc(text)}</div>`;
     stream.appendChild(row);
     scrollToBottom();
 }
@@ -2172,7 +2174,7 @@ function appendAiBubble(res) {
 
     row.innerHTML = `
         <div class="flex-1 min-w-0">
-            <div class="ai-prose text-[15px]">${res.html}</div>
+            <div class="ai-prose ai-box text-[15px] bg-gem-surface border border-gem-border/80 rounded-3xl rounded-tl-md px-4 sm:px-5 py-3.5 shadow-[0_2px_16px_rgba(0,0,0,0.6)]">${res.html}</div>
             ${chartBlock}
             <div class="flex items-center gap-1 mt-3">
                 <button type="button" class="copy-btn w-8 h-8 rounded-full hover:bg-gem-hover text-gem-faint hover:text-gem-text flex items-center justify-center transition-colors" title="Copy response">
@@ -2325,7 +2327,7 @@ function insBig(label, value, sub, color = 'text-white', icon = '') {
 function insRing(pctVal) {
     const r = 26, circ = 2 * Math.PI * r, off = circ * (1 - Math.min(100, pctVal) / 100);
     return `<svg width="64" height="64" viewBox="0 0 64 64" class="shrink-0">
-        <circle cx="32" cy="32" r="${r}" fill="none" stroke="#27272a" stroke-width="6"/>
+        <circle cx="32" cy="32" r="${r}" fill="none" stroke="#34343a" stroke-width="6"/>
         <circle cx="32" cy="32" r="${r}" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/>
         <text x="32" y="36" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="Outfit, Inter, sans-serif">${pctVal}%</text></svg>`;
 }
@@ -2624,10 +2626,10 @@ function renderInsights() {
 
     const dOpts = (unit) => ({ responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => { const tot = x.dataset.data.reduce((a, b) => a + b, 0); return ` ${x.label}: ${Math.round(x.raw)}${unit} (${pct(x.raw, tot)}%)`; } } } } });
     const pj = document.getElementById('ins-project');
-    if (pj) ins.charts.push(new Chart(pj.getContext('2d'), { type: 'doughnut', data: { labels: sp.length ? sp.map(x => x[0]) : ['No data'], datasets: [{ data: sp.length ? sp.map(x => x[1]) : [1], backgroundColor: sp.length ? sp.map((x, i) => INS_COLORS[i % INS_COLORS.length]) : ['#27272a'], borderColor: '#0c0c0d', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts('m') }));
+    if (pj) ins.charts.push(new Chart(pj.getContext('2d'), { type: 'doughnut', data: { labels: sp.length ? sp.map(x => x[0]) : ['No data'], datasets: [{ data: sp.length ? sp.map(x => x[1]) : [1], backgroundColor: sp.length ? sp.map((x, i) => INS_COLORS[i % INS_COLORS.length]) : ['#34343a'], borderColor: '#17171a', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts('m') }));
     const pr = document.getElementById('ins-priority');
     const priTotal = priData.reduce((a, p) => a + p[1], 0);
-    if (pr) ins.charts.push(new Chart(pr.getContext('2d'), { type: 'doughnut', data: { labels: priTotal ? priData.map(p => p[0]) : ['No data'], datasets: [{ data: priTotal ? priData.map(p => p[1]) : [1], backgroundColor: priTotal ? priData.map(p => p[2]) : ['#27272a'], borderColor: '#0c0c0d', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts(' tasks') }));
+    if (pr) ins.charts.push(new Chart(pr.getContext('2d'), { type: 'doughnut', data: { labels: priTotal ? priData.map(p => p[0]) : ['No data'], datasets: [{ data: priTotal ? priData.map(p => p[1]) : [1], backgroundColor: priTotal ? priData.map(p => p[2]) : ['#34343a'], borderColor: '#17171a', borderWidth: 4, hoverOffset: 4 }] }, options: dOpts(' tasks') }));
 }
 
 // ==================== PUBLIC APP CONTROLLER ====================
