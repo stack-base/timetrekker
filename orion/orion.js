@@ -11,9 +11,9 @@ const CACHE_KEY = 'orion_timetrekker_local_cache_v1';
 
 const STAR_KEY = 'orion_starred_users';
 const ADMIN_UIDS = ['oxnHr84lGgOkLQuxSouJaXJDx1I3']; 
-Chart.defaults.font.family='-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-Chart.defaults.color='#a3a3a3';
-Chart.defaults.borderColor='#2a2a2a';
+Chart.defaults.font.family='Inter, -apple-system, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.color='#9aa0a6';
+Chart.defaults.borderColor='rgba(255,255,255,0.06)';
 
 const log=(msg)=>{
     const b=document.getElementById('console-log');
@@ -2106,7 +2106,7 @@ function updateCharts() {
     if(state.charts.activity) state.charts.activity.destroy();
     state.charts.activity = new Chart(document.getElementById('activityChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: displayLabels, datasets: [{ label: 'Focus Minutes', data: focusData, backgroundColor: 'rgba(255, 87, 87, 0.9)', borderRadius: 4 }] },
+        data: { labels: displayLabels, datasets: [{ label: 'Focus Minutes', data: focusData, backgroundColor: 'rgba(255, 87, 87, 0.9)', borderRadius: 8 }] },
         options: cOpts
     });
 
@@ -2121,7 +2121,7 @@ function updateCharts() {
     if(state.charts.taskCompletion) state.charts.taskCompletion.destroy();
     state.charts.taskCompletion = new Chart(document.getElementById('taskBarChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: displayLabels, datasets: [{ label: 'Tasks Completed', data: taskData, backgroundColor: 'rgba(59, 130, 246, 0.9)', borderRadius: 4 }] },
+        data: { labels: displayLabels, datasets: [{ label: 'Tasks Completed', data: taskData, backgroundColor: 'rgba(59, 130, 246, 0.9)', borderRadius: 8 }] },
         options: cOpts
     });
 
@@ -2152,7 +2152,7 @@ function updateCharts() {
     if(state.charts.hourly) state.charts.hourly.destroy();
     state.charts.hourly = new Chart(document.getElementById('hourlyChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: Array.from({ length: 24 }, (_, i) => i), datasets: [{ label: 'Minutes', data: allHours, backgroundColor: '#10b981', borderRadius: 4 }] },
+        data: { labels: Array.from({ length: 24 }, (_, i) => i), datasets: [{ label: 'Minutes', data: allHours, backgroundColor: '#10b981', borderRadius: 8 }] },
         options: cOpts
     });
 
@@ -2167,7 +2167,7 @@ function updateCharts() {
     if(state.charts.weekday) state.charts.weekday.destroy();
     state.charts.weekday = new Chart(document.getElementById('weekdayChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Minutes', data: weekdays, backgroundColor: '#f59e0b', borderRadius: 4 }] },
+        data: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Minutes', data: weekdays, backgroundColor: '#f59e0b', borderRadius: 8 }] },
         options: cOpts
     });
 
@@ -2178,7 +2178,7 @@ function updateCharts() {
     if(state.charts.proj) state.charts.proj.destroy();
     state.charts.proj = new Chart(document.getElementById('projectDistChart').getContext('2d'), {
         type: 'doughnut',
-        data: { labels: sortedProj.map(x=>x[0]), datasets: [{ data: sortedProj.map(x=>x[1]), backgroundColor: ['#ff5757','#3b82f6','#10b981','#f59e0b','#8b5cf6'], borderWidth: 2, borderColor: '#1e1e1e', hoverOffset: 5 }] },
+        data: { labels: sortedProj.map(x=>x[0]), datasets: [{ data: sortedProj.map(x=>x[1]), backgroundColor: ['#ff5757','#3b82f6','#10b981','#f59e0b','#8b5cf6'], borderWidth: 2, borderColor: '#17171a', hoverOffset: 5 }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { display: false } } }
     });
     
@@ -2199,7 +2199,7 @@ function updateCharts() {
     if(state.charts.priority) state.charts.priority.destroy();
     state.charts.priority = new Chart(document.getElementById('priorityChart').getContext('2d'), {
         type: 'doughnut',
-        data: { labels: ['High', 'Medium', 'Low', 'None'], datasets: [{ data: [pri.high, pri.med, pri.low, pri.none], backgroundColor: ['#ef4444', '#eab308', '#3b82f6', '#525252'], borderWidth: 2, borderColor: '#1e1e1e', hoverOffset: 5 }] },
+        data: { labels: ['High', 'Medium', 'Low', 'None'], datasets: [{ data: [pri.high, pri.med, pri.low, pri.none], backgroundColor: ['#ef4444', '#eab308', '#3b82f6', '#525252'], borderWidth: 2, borderColor: '#17171a', hoverOffset: 5 }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { display: false } } }
     });
 
@@ -2282,7 +2282,7 @@ function updateCharts() {
                     data: genderData,
                     backgroundColor: genderColors,
                     borderWidth: 2,
-                    borderColor: '#1e1e1e',
+                    borderColor: '#17171a',
                     hoverOffset: 5
                 }]
             },
