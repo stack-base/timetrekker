@@ -303,7 +303,6 @@
                 <div id="composer-hints" class="hidden mb-2.5 bg-gem-surface border border-gem-border rounded-2xl p-1.5 shadow-2xl max-h-60 overflow-y-auto"></div>
 
                 <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-gem-surface border border-gem-border focus-within:border-gem-muted rounded-[28px] px-2.5 py-2 shadow-[0_4px_24px_rgba(0,0,0,0.8)] transition-colors">
-                    <button type="button" data-share title="Share progress" aria-label="Share progress" class="w-11 h-11 rounded-full hover:bg-gem-hover flex items-center justify-center text-gem-muted hover:text-gem-text"><i class="ph ph-share-network text-lg"></i></button>
                     <button type="button" onclick="app.openQuestionsModal()" title="Prompt Library" aria-label="Open Prompt Library" class="w-11 h-11 rounded-full hover:bg-gem-hover flex items-center justify-center text-gem-muted hover:text-gem-text shrink-0 transition-colors">
                         <i class="ph ph-plus text-xl"></i>
                     </button>
@@ -2415,7 +2414,16 @@ function matchIntent(raw) {
     return { id: 'out_of_scope', param: raw };
 }
 
+const SHARE_INTENTS = new Set(('daily_brief day_progress daily_goal streak_status focus_today focus_yesterday focus_week_compare focus_trend_7d focus_trend_30d ' +
+    'weekly_scorecard monthly_scorecard weekly_review month_compare focus_totals productivity_score consistency avg_daily best_day ' +
+    'completed_today completed_week completed_month sessions_today').split(' '));
+
 function generateResponse(rawText) {
+    const res = answerFor(rawText);
+    return SHARE_INTENTS.has(matchIntent(rawText).id) ? { ...res, share: true } : res;
+}
+
+function answerFor(rawText) {
     const intent = matchIntent(rawText);
     if (intent.id === 'out_of_scope') {
         // No question/intent matched: fall back to searching the cached workspace data
@@ -2501,7 +2509,7 @@ function appendAiBubble(res) {
                 <button type="button" class="copy-btn w-8 h-8 rounded-full hover:bg-gem-hover text-gem-faint hover:text-gem-text flex items-center justify-center transition-colors" title="Copy response">
                     <i class="ph ph-copy text-base"></i>
                 </button>
-                <button type="button" data-share class="h-8 px-3 rounded-full hover:bg-gem-hover text-xs text-gem-faint hover:text-gem-text flex items-center gap-1.5" title="Share my progress as an image"><i class="ph ph-share-network text-base"></i> Share progress</button>
+                ${res.share ? `<button type="button" data-share class="h-8 px-3 rounded-full hover:bg-gem-hover text-xs text-gem-faint hover:text-gem-text flex items-center gap-1.5" title="Share my progress as an image"><i class="ph ph-share-network text-base"></i> Share progress</button>` : ''}
             </div>
             ${followUpsBlock}
         </div>`;
