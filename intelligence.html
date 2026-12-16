@@ -303,6 +303,7 @@
                 <div id="composer-hints" class="hidden mb-2.5 bg-gem-surface border border-gem-border rounded-2xl p-1.5 shadow-2xl max-h-60 overflow-y-auto"></div>
 
                 <form id="chat-form" onsubmit="app.handleFormSubmit(event)" class="flex items-end gap-2 bg-gem-surface border border-gem-border focus-within:border-gem-muted rounded-[28px] px-2.5 py-2 shadow-[0_4px_24px_rgba(0,0,0,0.8)] transition-colors">
+                    <button type="button" data-share title="Share progress" aria-label="Share progress" class="w-11 h-11 rounded-full hover:bg-gem-hover flex items-center justify-center text-gem-muted hover:text-gem-text"><i class="ph ph-share-network text-lg"></i></button>
                     <button type="button" onclick="app.openQuestionsModal()" title="Prompt Library" aria-label="Open Prompt Library" class="w-11 h-11 rounded-full hover:bg-gem-hover flex items-center justify-center text-gem-muted hover:text-gem-text shrink-0 transition-colors">
                         <i class="ph ph-plus text-xl"></i>
                     </button>
@@ -406,6 +407,95 @@
     </div>
 </div>
 
+<!-- ===== SHARE CARD ===== -->
+<div id="share-modal" class="hidden fixed inset-0 z-[80] bg-black/75 items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Share your progress">
+  <div class="bg-gem-surface border border-gem-border rounded-3xl w-full max-w-sm max-h-full overflow-y-auto p-4 text-gem-text">
+    <div class="flex justify-between items-center mb-3"><h3 class="font-display text-lg text-white">Share your progress</h3>
+      <button type="button" id="share-close" class="w-10 h-10 rounded-full hover:bg-gem-hover" aria-label="Close">✕</button></div>
+    <div class="flex gap-2 mb-3 text-xs">
+      <select id="share-range" aria-label="Period" class="flex-1 bg-gem-bg border border-gem-border rounded-full px-3 py-2"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select>
+      <select id="share-size" aria-label="Size" class="flex-1 bg-gem-bg border border-gem-border rounded-full px-3 py-2"><option value="1920">Story / Status</option><option value="1350">Post</option></select>
+    </div>
+    <div class="flex gap-4 mb-3 text-xs text-gem-muted"><label><input type="checkbox" id="share-name" checked> My name</label><label><input type="checkbox" id="share-project"> Top project</label></div>
+    <img id="share-preview" alt="Preview of your share card" class="mx-auto max-h-[45vh] rounded-2xl">
+    <div class="flex gap-2 mt-3"><button type="button" id="share-send" class="flex-1 py-3 rounded-full bg-coral text-white text-sm font-semibold">Share</button>
+      <button type="button" id="share-save" class="flex-1 py-3 rounded-full border border-gem-border text-sm">Save image</button></div>
+  </div>
+</div>
+<script>
+(function () {
+    const $ = (id) => document.getElementById(id);
+    let file = null, run = 0;
+    function close() { $('share-modal').classList.replace('flex', 'hidden'); }
+    function save() {
+        if (!file) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    async function render() {
+        const mine = ++run, data = window.getShareData(+$('share-range').value);
+        file = null;
+        await document.fonts.ready;
+        const H = +$('share-size').value, W = 1080, cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const g = cv.getContext('2d');
+        const text = (t, x, y, size, color = '#fff', weight = 500, max = 920) => {
+            g.fillStyle = color; g.font = `${weight} ${size}px Outfit, Inter, sans-serif`; g.fillText(t, x, y, max);
+        };
+        const box = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); };
+        const bg = g.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#3a1420'); bg.addColorStop(0.55, '#15121c'); bg.addColorStop(1, '#0f1017');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        g.textAlign = 'center';
+        const top = H === 1920 ? 190 : 100, mid = W / 2;
+        const who = $('share-name').checked && data.name ? `${data.name}’s focus` : 'My focus';
+        text(who, mid, top, 60, '#fff', 600);
+        text(data.label, mid, top + 62, 36, '#b9b3c2');
+        // Ring: progress toward 4 hours a day
+        const cy = top + 390, R = 235, part = Math.min(1, data.mins / (240 * data.days));
+        g.lineWidth = 46; g.lineCap = 'round';
+        g.strokeStyle = 'rgba(255,255,255,0.09)'; g.beginPath(); g.arc(mid, cy, R, 0, Math.PI * 2); g.stroke();
+        if (part > 0) { g.strokeStyle = '#ff6b5e'; g.beginPath(); g.arc(mid, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part); g.stroke(); }
+        text(data.time, mid, cy + 25, 100, '#fff', 700, 390);
+        text(`${Math.round(part * 100)}% of 4h a day`, mid, cy + 90, 32, '#b9b3c2');
+        // Bars: at least the last 7 days
+        const by = top + 930, bh = H === 1920 ? 250 : 0;
+        if (bh) {
+            const peak = Math.max(1, ...data.bars), step = 880 / data.bars.length;
+            data.bars.forEach((v, i) => box(100 + i * step + step * 0.15, by - Math.max(8, v / peak * bh), step * 0.7, Math.max(8, v / peak * bh), Math.min(12, step * 0.3), v ? '#ff8a65' : '#3a3444'));
+            text(`Daily focus, last ${data.bars.length} days`, mid, by + 55, 30, '#8f8999');
+        }
+        const sy = bh ? by + 130 : top + 710;
+        [[data.sessions, 'sessions'], [data.done, 'tasks done'], [data.streak, 'day streak']].forEach(([v, l], i) => {
+            const x = 80 + i * 313;
+            box(x, sy, 294, 190, 36, 'rgba(255,255,255,0.07)');
+            text(String(v), x + 147, sy + 100, 72, '#fff', 700, 260);
+            text(l, x + 147, sy + 150, 30, '#b9b3c2');
+        });
+        if ($('share-project').checked && data.project) text(`Most time on ${data.project}`, mid, sy + 255, 38, '#ffb4a6');
+        text('✦ TimeTrekker', mid, H - 60, 36, '#ff8a65', 600);
+        cv.toBlob((blob) => {
+            if (mine !== run || !blob) return;
+            file = new File([blob], 'timetrekker-progress.png', { type: 'image/png' });
+            URL.revokeObjectURL($('share-preview').src);
+            $('share-preview').src = URL.createObjectURL(file);
+        }, 'image/png');
+    }
+    window.openShareCard = () => { $('share-modal').classList.replace('hidden', 'flex'); render(); };
+    ['share-range', 'share-size', 'share-name', 'share-project'].forEach(id => $(id).addEventListener('change', render));
+    $('share-close').addEventListener('click', close);
+    $('share-modal').addEventListener('click', (e) => { if (e.target.id === 'share-modal') close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    $('share-save').addEventListener('click', save);
+    $('share-send').addEventListener('click', async () => {
+        if (!file) return;
+        if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { save(); return; }
+        try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') save(); }
+    });
+})();
+</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
@@ -2411,6 +2501,7 @@ function appendAiBubble(res) {
                 <button type="button" class="copy-btn w-8 h-8 rounded-full hover:bg-gem-hover text-gem-faint hover:text-gem-text flex items-center justify-center transition-colors" title="Copy response">
                     <i class="ph ph-copy text-base"></i>
                 </button>
+                <button type="button" data-share class="h-8 px-3 rounded-full hover:bg-gem-hover text-xs text-gem-faint hover:text-gem-text flex items-center gap-1.5" title="Share my progress as an image"><i class="ph ph-share-network text-base"></i> Share progress</button>
             </div>
             ${followUpsBlock}
         </div>`;
@@ -3171,6 +3262,24 @@ const app = {
 };
 
 window.app = app;
+
+window.getShareData = (days) => {
+    const c = buildCtx(), from = addDays(c.today, 1 - days);
+    const logs = c.logs.filter(l => l.day >= from && l.day <= c.today);
+    const mins = logs.reduce((a, l) => a + l.dur, 0);
+    const byProject = {};
+    logs.forEach(l => { const k = l.project || 'Inbox'; byProject[k] = (byProject[k] || 0) + l.dur; });
+    const span = Math.max(7, days);
+    return {
+        days, mins, time: fmtMin(mins), sessions: logs.length, streak: c.streak,
+        label: days === 1 ? fmtDay(c.today) : `${fmtShortDay(from)} to ${fmtShortDay(c.today)}`,
+        name: firstNameOf(),
+        project: (Object.entries(byProject).sort((a, b) => b[1] - a[1])[0] || [''])[0],
+        done: c.tasks.filter(t => { const d = t.status === 'done' && parseDate(t.completedAt); return d && ymd(d) >= from && ymd(d) <= c.today; }).length,
+        bars: Array.from({ length: span }, (_, i) => c.minsByDay[addDays(c.today, i + 1 - span)] || 0)
+    };
+};
+document.addEventListener('click', (e) => { if (e.target.closest('[data-share]')) window.openShareCard(); });
 
 // ==================== COMPOSER & SLASH COMMANDS ====================
 const chatInput = document.getElementById('chat-input');
