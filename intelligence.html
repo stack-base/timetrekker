@@ -1957,6 +1957,7 @@ const SPECIAL = {
     specific_project: (c, p) => projectResponse(c, p),
     specific_tag: (c, p) => tagResponse(c, p),
     search_fallback: (c, p) => searchResponse(c, p),
+    suggest: (c, p) => suggestResponse(p),
     greeting: () => {
         const first = (state.profile.displayName || '').split(' ')[0];
         return R(P(`Hello${first ? ', ' + esc(first) : ''}! I can answer questions about your tasks, focus sessions, projects and productivity. Try one of these:`), 'Hello!', F('daily_brief', 'next_task', 'focus_trend_7d', 'help'));
@@ -2047,6 +2048,220 @@ function parseDateQuery(ql) {
     return null;
 }
 
+// ==================== SMART MATCHING (synonyms, typos, "Did you mean?") ====================
+const SM_STOP = new Set('a an the my me i im ive of in on for to and or is are am was were be been do does did doing have has had can could would will you u please pls plz show give tell see get check display view what whats which how hows list all with among amongst across between by it its this that these there some any about your so far much many like want need know let lets us bro sir stuff thing things'.split(' ').filter(w => w !== 'this'));
+const SM_PHRASES = [[/\bhow (much|long) time\b/g, 'focus time'], [/\bto ?dos?\b/g, 'task'], [/\bto do\b/g, 'task']];
+const SM_GROUPS = {
+    breakdown: 'breakdown distribution distributed split share spread allocation allocated division divided wise ratio proportion percentage',
+    tag: 'tag tags tagged tagging label labels category categories', project: 'project projects folder folders',
+    task: 'task tasks todo todos item items assignment work_item', focus: 'focus focused focusing study studied studying worked working concentrate concentrated concentration spent spend',
+    time: 'time hour hours minute minutes duration', session: 'session sessions pomodoro pomodoros pomo pomos',
+    use: 'use used using usage popular frequent frequently common', done: 'done complete completed completion finish finished accomplished achieved',
+    pending: 'pending remaining left unfinished incomplete open', overdue: 'overdue late missed delayed',
+    best: 'best top peak most highest maximum max', worst: 'worst least lowest weakest minimum min',
+    productive: 'productive productivity efficient efficiency', trend: 'trend graph chart plot progress',
+    compare: 'compare compared comparison versus vs', priority: 'priority priorities urgent important critical',
+    plan: 'plan planning schedule scheduled', next: 'next upcoming', start: 'start started begin began',
+    today: 'today todays', week: 'week weekly weeks', month: 'month monthly months', day: 'day days daily',
+    delay: 'delay postpone defer reschedule', score: 'score rating scorecard report summary', average: 'average avg mean typical'
+};
+const SM_CANON = {};
+Object.entries(SM_GROUPS).forEach(([c, words]) => words.split(' ').forEach(w => { SM_CANON[w] = c; }));
+
+// Extra ways people phrase things. Add more here to teach new styles.
+const SM_ALT = {
+    top_tags: ['which tag have i used', 'tags i use', 'most used tag', 'favourite tags', 'how often is each tag used', 'tag count'],
+    focus_by_tag: ['focus distribution among tags', 'time spent on each tag', 'tag wise focus', 'how much did i study per tag', 'which tag takes most time'],
+    project_breakdown: ['focus distribution among projects', 'time spent on each project', 'project wise focus', 'which project takes most time'],
+    priority_breakdown: ['tasks by priority', 'priority wise split'],
+    peak_hours: ['when am i most productive', 'what time do i focus best'],
+    weekday_perf: ['which day am i most productive'],
+    focus_today: ['how long did i study today', 'today focus time'],
+    completed_today: ['what have i done today'],
+    overdue_tasks: ['what am i late on', 'what did i miss'],
+    next_task: ['suggest something to work on', 'which task should i pick'],
+    pomos_remaining: ['how many pomodoros pending today'],
+    what_to_defer: ['what can i delay']
+};
+const SM_TIME = ['today', 'yesterday', 'tomorrow', 'week', 'month', 'weekend', '7', '30', 'last', 'next'];
+
+// Question bank: one line per question, "id|wording;wording;..."
+const SM_BANK = `
+daily_brief|brief me on today;what does my day look like;summarise my day;give me todays rundown;morning update please;aaj ka brief;catch me up for today;todays overview;walk me through today
+today_tasks|todays to do list;what is due today;show todays work;what have I got today;tasks for this day;anything due today;list todays assignments;what needs doing today;todays agenda
+overdue_tasks|what is overdue;which tasks did I miss;show late work;what am I behind on;past deadline tasks;pending from earlier days;what slipped past due;delayed tasks list;anything overdue
+tomorrow_tasks|tomorrows to do list;what have I got tomorrow;show tomorrows work;anything due tomorrow;what is on for tomorrow;tasks due next day;tomorrows agenda;what needs doing tomorrow;list tomorrows assignments
+upcoming_tasks|what is coming up;show future tasks;what lies ahead;list upcoming work;tasks after today;whats on the horizon;later assignments;upcoming deadlines;what is scheduled ahead
+week_tasks|this weeks to do list;what is left this week;deadlines this week;show work due this week;anything due before sunday;pending this week;weeks agenda;what needs doing this week;remaining tasks for week
+high_priority|show urgent work;what is most important;critical tasks list;top priority items;which tasks matter most;high priority todos;what is pressing;show my priorities;important pending work
+next_task|what should I do now;suggest something to work on;which task should I pick;where should I begin;what comes next;choose a task for me;what to tackle first;recommend my next move;I am free what now
+no_due_date|tasks without deadline;which tasks are undated;unscheduled work;items missing a due date;show tasks with no date;what has no deadline set;tasks not scheduled yet;list undated todos;anything without due date
+quick_wins|short tasks I can finish;easy wins for now;what can I finish quickly;small jobs list;tasks under half an hour;low effort work;fastest tasks to clear;something quick to do;show light tasks
+today_finish|what time will I be done today;how long to finish todays tasks;when can I wrap up;estimated end of my work today;time needed for todays work;when will todays list be over;how much time to clear today;expected finish time;by when will I be free
+day_progress|how am I doing today;am I on track today;todays progress;how far along is my day;is my day going well;status of today so far;check todays progress;how much of today is done;mid day check
+reminders|tasks with alarms;show my reminders;what will notify me;which tasks have alerts;list reminder tasks;anything with a reminder;upcoming notifications;did I set any reminders;alarm set tasks
+repeating|recurring tasks list;which tasks repeat;show my habits;daily repeating work;routine tasks;what comes back every week;scheduled repeats;list repeat items;my recurring routine
+focus_trend_7d|weekly focus graph;focus over last 7 days;seven day trend;chart my past week;how was focus these seven days;last week daily focus chart;7 day study graph;plot recent week focus;show focus trend
+focus_trend_30d|monthly focus graph;focus over last 30 days;thirty day trend;chart my past month;how was focus these thirty days;30 day study graph;plot last month focus;long term focus trend;month wise daily chart
+focus_today|how long did I study today;todays focus time;hours worked today;how much time spent today;minutes focused so far today;my study time today;did I focus today;total focus for today;today kitna padha
+focus_yesterday|yesterdays focus time;how long did I study yesterday;hours worked yesterday;how was yesterday;what did I do yesterday;yesterdays performance;minutes focused yesterday;recap of yesterday;my study time yesterday
+focus_week_compare|this week versus last week;am I doing better than last week;weekly comparison;did my focus go up this week;compare with previous week;week on week change;more or less than last week;how do both weeks differ;improvement since last week
+peak_hours|when am I most productive;what time do I focus best;my golden hours;hourly focus pattern;which hours work best for me;peak study time;time of day analysis;when is my concentration highest;best hour to focus
+weekday_perf|which day am I most productive;best weekday for focus;focus by day of week;which day do I study most;weekday performance;compare my weekdays;strongest day of week;day wise focus pattern;what day works best
+weekday_weekend|weekdays versus weekends;do I work more on weekends;weekend focus comparison;am I a weekend worker;compare saturday sunday with weekdays;weekend vs weekday split;do I slack on weekends;how are my weekends;working days or holidays more
+morning_vs_night|am I a morning person;do I study more at night;morning or evening worker;early bird or night owl;day versus night focus;when do I work morning or night;my chronotype;night study share;morning study share
+streak_status|show my streak;how many days in a row;current streak count;longest streak so far;am I on a roll;consecutive focus days;is my streak alive;streak kitni hai;days without breaking chain
+recent_sessions|show last sessions;recent pomodoro log;my session history;latest focus entries;list previous sessions;what were my last pomodoros;focus activity log;past sessions list;show study log
+weekly_scorecard|weekly report card;summarise this week;week performance report;weekly summary;how did this week score;give weekly stats;this weeks numbers;weekly productivity report;scorecard for week
+monthly_scorecard|monthly report card;summarise this month;month performance report;monthly summary;how did this month score;give monthly stats;this months numbers;monthly productivity report;scorecard for month
+longest_session|my longest pomodoro;biggest focus session;record session length;longest single sitting;max time in one session;which session was longest;best uninterrupted focus;longest I studied at once;top session duration
+focus_totals|all time statistics;total hours so far;lifetime focus time;how many sessions overall;total pomodoros ever;overall study hours;my complete focus record;how much have I studied in total;cumulative focus
+best_day|my most productive day ever;best single day;record focus date;highest study day;which date did I work most;personal best day;top focus date;when did I focus the most ever;my best day yet
+consistency|how consistent am I;how regular is my study;active days count;how often do I focus;days I skipped;am I studying regularly;consistency report;missed study days;habit strength
+top_tasks_focus|which tasks took most time;where does my time go;time spent per task;tasks I studied most;top tasks by focus;focus by task;what consumed my hours;most worked on tasks;task wise time
+completion_rate|what percent of tasks are done;my completion rate;how efficient am I;finish ratio;done versus pending percentage;task success rate;efficiency report;how much do I actually complete;completion percentage
+task_overview|how many tasks do I have;overview of all tasks;total task count;task statistics;summary of my todos;all tasks status;number of items in list;complete task picture;tally my tasks
+priority_breakdown|priority distribution chart;tasks split by priority;how many high medium low;priority wise tasks;priority pie chart;ratio of priorities;breakdown of priority levels;tasks per priority;graph priorities
+est_accuracy|how accurate are my estimates;pomodoro estimate audit;do I underestimate tasks;estimated versus actual;am I planning time correctly;estimation error report;do tasks take longer than guessed;check my estimating;planned vs real pomodoros
+completed_tasks|show completed tasks;what have I finished recently;list done tasks;my recent accomplishments;finished work list;recently closed tasks;tasks ticked off;show my wins;history of completed todos
+completed_today|what did I finish today;todays completed tasks;what have I done today;tasks closed today;todays accomplishments;did I complete anything today;items ticked off today;todays wins;done list for today
+completed_week|what did I finish this week;tasks done this week;this weeks accomplishments;completed tasks of week;weekly wins;items ticked off this week;what got done this week;closed tasks this week;done list for week
+stale_tasks|tasks sitting too long;which tasks am I neglecting;stale todos;tasks gathering dust;what have I ignored for ages;long pending items;forgotten tasks;aging work list;tasks stuck forever
+in_progress|started but not finished;what is half done;ongoing tasks;partially completed work;what am I currently working on;tasks in progress;begun but incomplete;unfinished started items;show tasks midway
+near_complete|which tasks are almost done;nearly finished work;tasks close to completion;what needs one more pomodoro;about to be completed;tasks near the finish;show almost complete items;what can I wrap up soon;last stretch tasks
+over_budget|tasks exceeding estimate;which went over budget;tasks that took longer;overrun tasks;more pomodoros than planned;past their estimate;where did I overshoot;tasks over time limit;show estimate overflows
+subtasks|tasks with checklists;show subtasks;which tasks have steps;tasks broken into parts;list sub items;checklist progress;tasks containing subtasks;nested todos;show step lists
+project_breakdown|focus distribution among projects;time spent on each project;project wise focus;which project takes most time;hours per project;project time split;chart focus by project;share of study per project;where did project time go
+project_list|list all projects;show my projects;what projects do I have;project names with counts;how many projects;all folders list;tasks count in each project;project directory;view every project
+project_tasks|tasks grouped by project;show work per project;pending tasks project wise;organise todos by project;list tasks under each project;active tasks per project;project wise to do;what is pending in each project;folder wise tasks
+neglected_projects|which projects am I ignoring;neglected projects;projects not touched lately;inactive projects;what project have I abandoned;projects I havent worked on;stalled projects;forgotten folders;which project needs love
+top_tags|which tag have I used;my most used tags;tag usage counts;popular labels;what tags do I have;frequently used tags;list my tags;which label appears most;tag statistics
+focus_by_tag|focus distribution among tags;time spent on each tag;tag wise focus;hours per tag;which tag takes most time;study split by tag;chart focus by tag;share of focus per label;how much did I study per tag
+untagged|tasks without tags;which tasks are untagged;items missing labels;show tasks with no tag;what is not tagged;tasks needing tags;unlabelled todos;list untagged work;anything without a tag
+workload_burnout|am I overworking;check burnout risk;is my workload too heavy;am I overloaded;do I need a break;stress level check;too much on my plate;workload analysis;am I doing too much
+focus_tips|give me productivity tips;how can I improve;advice to focus better;coach me;recommendations for me;suggestions to be productive;how do I get better;personalised study advice;boost my efficiency
+productivity_score|what is my productivity score;rate my productivity;how productive am I;give me a score;my performance rating;score out of hundred;grade my work;overall productivity marks;how good am I doing
+plan_tomorrow|help me plan tomorrow;prepare tomorrows schedule;set up my next day;organise tomorrow;make a plan for tomorrow;tomorrow planning;how should I plan tomorrow;draft tomorrows routine;get me ready for tomorrow
+what_to_defer|what can I postpone;which tasks can wait;what should I reschedule;lighten my load;what can I delay;suggest tasks to push back;what to drop for now;move something to later;deprioritise what
+weekly_review|review my week;how was my week;reflect on this week;weekly retrospective;week in review;look back at my week;analyse my week;what went well this week;weekly reflection
+motivation|motivate me;I cannot focus;give me a pep talk;feeling lazy today;help me get started;I keep procrastinating;encourage me;I am struggling to study;mann nahi lag raha
+data_status|what data do you have;where does your data come from;how fresh is the data;when was data synced;what do you know about me;which information can you see;is my data up to date;data source details;show data status
+next_week_tasks|what is due next week;next weeks tasks;following week schedule;show work for next week;anything due next week;coming weeks deadlines;next week to do;plan items for next week;what have I got next week
+weekend_tasks|what is due this weekend;weekend to do list;tasks for saturday and sunday;my weekend plan;anything this weekend;show weekend work;what have I got this weekend;weekend schedule;weekend deadlines
+month_tasks|what is due this month;this months to do list;deadlines this month;show work due this month;remaining tasks for month;pending this month;months agenda;anything due this month;what is left this month
+pomos_remaining|how many pomodoros left today;pomos pending today;sessions remaining for today;how many more sessions;pomodoros still to do;remaining tomatoes today;sessions left to finish today;count of pending pomodoros;how many rounds left
+biggest_tasks|which tasks need most work;largest tasks;heaviest pending work;most time remaining tasks;big jobs list;which task is the longest to finish;time consuming tasks ahead;tasks with most pomodoros left;hardest workload items
+sessions_today|todays focus sessions;list pomodoros from today;what did I work on today;sessions I did today;todays session log;show todays pomodoros;how many sessions today;todays study entries;today activity log
+start_time|when did I start today;first session time today;what time did I begin;when was my first pomodoro;todays start time;how early did I start;what time did studying begin;when did I last focus today;opening session today
+daily_goal|how close to 4 hours;daily goal progress;did I hit my goal;four hour target status;how far from daily target;goal completion today;am I near 4 hours;remaining for daily goal;focus target check
+avg_daily|average daily focus;average hours per day;how much do I study daily;typical day focus time;mean focus per day;daily average minutes;on average how long;usual study hours;per day average
+month_compare|compare with last month;this month versus last month;monthly comparison;am I better than last month;month over month change;previous month difference;did focus improve this month;both months side by side;growth since last month
+worst_day|which weekday is weakest;my least productive day;worst day of week;which day do I slack;lowest focus weekday;slowest day;day I study least;where is my weak day;poorest performing weekday
+session_lengths|what session lengths do I use;common pomodoro duration;my usual timer length;25 or 50 minutes mostly;session duration breakdown;how long are my sessions;preferred pomodoro size;timer settings used;typical sitting length
+days_since|days since last focus;how long since I studied;when did I last focus;gap since last session;am I away too long;last study date;how many days of break;time since previous pomodoro;when was my last session
+completed_month|how many tasks done this month;completed this month;this months finished tasks;monthly accomplishments;tasks closed this month;what got done this month;monthly wins;done list for month;count of completions this month
+oldest_tasks|oldest open tasks;which tasks were created first;longest waiting items;first added pending tasks;most ancient todos;show oldest work;tasks open since longest;earliest created tasks;what has waited longest
+recent_tasks|recently added tasks;newest tasks;what did I add lately;latest created todos;show new items;just added work;last tasks I created;fresh additions;tasks added recently
+no_priority|tasks without priority;which have no priority set;unprioritised items;priority not assigned;unranked tasks;missing priority list;show tasks needing priority;what has no priority;tasks lacking priority
+with_notes|tasks with notes;which have descriptions;show task notes;items having notes attached;tasks with details written;where did I write notes;list described tasks;todos containing notes;notes attached work
+done_by_weekday|which weekday do I complete most;completions by weekday;tasks finished per day of week;best day for finishing tasks;day wise completed tasks;when do I close most tasks;weekday completion pattern;on which day I finish more;completion chart by weekday
+busiest_project|which project has most tasks;busiest project;largest project;project with most pending;heaviest folder;which project is most loaded;biggest backlog project;top project by open tasks;where are most tasks
+project_completion|completion rate per project;progress of each project;how far is every project;project wise percentage done;project completion status;which project is nearly finished;percent complete by project;project progress report;status of all projects
+project_focus_week|which project got focus this week;this weeks project time;weekly focus per project;what project did I study this week;project hours this week;where did this week go by project;current week project split;this week project wise;top project this week
+empty_projects|projects with no open tasks;empty projects;which projects are finished;projects without pending work;cleared folders;completed projects list;projects having nothing left;idle empty folders;which project has zero tasks
+best_schedule|when should I do deep work;best time to schedule study;when should I focus;suggest a work window;ideal hours for hard tasks;when to plan deep sessions;recommend study timing;what slot should I block;best window for concentration
+daily_target|what daily target should I set;realistic focus goal;how much should I study daily;recommend a daily goal;suggest a target;how many hours should I aim for;ideal daily focus;what goal suits me;set me a goal
+clear_overdue|how to clear overdue tasks;help me catch up;plan to clear backlog;get back on track;recover from late work;how do I finish pending backlog;overdue recovery plan;strategy for late tasks;fix my overdue pile
+help|what can you help with;what can I ask;show your features;how to use this;list of commands;what questions work;guide me;give examples;what are your capabilities
+about|who are you;what are you;are you an AI;who made you;tell me about yourself;what is this assistant;are you ChatGPT;introduce yourself;are you a bot
+`.trim().split('\n').map(l => l.split('|'));
+SM_BANK.forEach(([id, list]) => { SM_ALT[id] = [...(SM_ALT[id] || []), ...list.split(';')]; });
+
+// A known wording matches directly: first word for word, then ignoring filler words and word order
+let smKnownMap = null;
+function smKnown(raw) {
+    if (!smKnownMap) {
+        const exact = {}, loose = {};
+        const add = (map, k, id) => { if (k) map[k] = (k in map && map[k] !== id) ? null : id; };
+        INTENTS.forEach(i => [i.text, ...(SM_ALT[i.id] || [])].forEach(p => {
+            add(exact, normalize(p), i.id);
+            add(loose, smTokens(p, null).sort().join(' '), i.id);
+        }));
+        smKnownMap = { exact, loose };
+    }
+    const { vocab } = smBuild();
+    const plain = normalize(raw).replace(/^((can|could) you |please |pls )+/, '');
+    return smKnownMap.exact[plain] || smKnownMap.loose[smTokens(raw, vocab).sort().join(' ')] || null;
+}
+
+let smIndex = null;
+function smBuild() {
+    if (smIndex) return smIndex;
+    const vocab = new Set(Object.keys(SM_CANON)), docs = [], df = {};
+    INTENTS.forEach(i => [i.text, ...(i.kw || []), ...(SM_ALT[i.id] || [])].forEach(p => normalize(p).split(' ').forEach(w => vocab.add(w))));
+    INTENTS.forEach(i => {
+        const phrases = [i.text, ...(i.kw || []), ...(SM_ALT[i.id] || [])].map(p => smTokens(p, null)).filter(t => t.length);
+        new Set(phrases.flat()).forEach(t => { df[t] = (df[t] || 0) + 1; });
+        docs.push({ id: i.id, text: i.text, phrases });
+    });
+    const weight = (t) => Math.log(1 + docs.length / (df[t] || 4));
+    return (smIndex = { vocab, docs, weight });
+}
+// Edit distance <= 1, counting swapped letters as one edit
+function smNear(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) ||
+        (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+function smTokens(str, vocab) {
+    let n = normalize(str);
+    SM_PHRASES.forEach(([rx, to]) => { n = n.replace(rx, to); });
+    const out = n.split(' ').map(w => {
+        if (vocab && w.length >= 4 && !vocab.has(w) && !SM_STOP.has(w) && !/\d/.test(w)) {
+            w = [...vocab].find(v => v.length >= 3 && v[0] === w[0] && smNear(w, v)) || w;
+        }
+        if (SM_STOP.has(w)) return '';
+        return SM_CANON[w] || (w.length > 3 ? w.replace(/s$/, '') : w);
+    }).filter(Boolean);
+    return [...new Set(out)];
+}
+function smRank(raw) {
+    const { vocab, docs, weight } = smBuild();
+    const q = smTokens(raw, vocab);
+    if (!q.length || q.length > 12) return [];
+    const sum = (arr) => arr.reduce((a, t) => a + weight(t), 0);
+    const qw = sum(q), qTime = q.filter(t => SM_TIME.includes(t)).join();
+    return docs.map(d => {
+        let score = 0;
+        d.phrases.forEach(p => {
+            let v = 2 * sum(q.filter(t => p.includes(t))) / (qw + sum(p));
+            if (qTime !== p.filter(t => SM_TIME.includes(t)).join()) v *= 0.75;
+            if (v > score) score = v;
+        });
+        const cover = q.filter(t => d.phrases.some(p => p.includes(t))).length / q.length;
+        return { id: d.id, text: d.text, score, cover };
+    }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+}
+
+// Remembers the choices you confirm, per user, in this browser
+const smKey = () => `tt_intel_learned_v1_${state.effectiveUid || 'local'}`;
+function smLearned() { try { return JSON.parse(localStorage.getItem(smKey())) || {}; } catch (e) { return {}; } }
+function smLearn(raw, id) { try { const m = smLearned(); m[normalize(raw)] = id; localStorage.setItem(smKey(), JSON.stringify(m)); } catch (e) {} }
+
+function suggestResponse(p) {
+    const [first, ...rest] = p.options;
+    const btn = (o, label, cls) => `<button type="button" data-yes="${o.id}" data-q="${escAttr(p.raw)}" class="px-4 py-2 rounded-full text-xs font-medium border transition-colors text-left ${cls}">${label}</button>`;
+    const quiet = 'bg-gem-surface hover:bg-gem-hover border-gem-border/60 text-gem-text';
+    const html = `<div>${P(`You meant “<strong>${esc(first.text)}</strong>”?`)}
+        <div class="flex gap-2 mt-2">${btn(first, 'Yes', 'bg-coral/15 hover:bg-coral/25 border-coral/40 text-coral-soft')}
+        <button type="button" data-no class="px-4 py-2 rounded-full text-xs font-medium border ${quiet}">No</button></div>
+        <div class="sm-alts hidden mt-3">${P(rest.length ? 'Pick the closest one, or rephrase your question:' : 'Try rephrasing your question.')}
+        <div class="flex flex-wrap gap-2 mt-2">${rest.map(o => btn(o, esc(o.text), quiet)).join('')}</div></div></div>`;
+    return R(html, `Did you mean: ${first.text}`, []);
+}
+
 function matchIntent(raw) {
     const ql = (raw || '').trim().toLowerCase();
     const exact = INTENTS.find(i => i.text && i.text.toLowerCase() === ql);
@@ -2057,6 +2272,12 @@ function matchIntent(raw) {
 
     if (/^(hi+|hello+|hey+|yo|sup|howdy|greetings|good (morning|afternoon|evening|night))( there| timetrekker| intelligence)?$/.test(n)) return { id: 'greeting' };
     if (/^(thanks|thank you|thx|ty|cheers|great thanks|awesome|cool|nice|ok thanks|got it)( a lot| so much)?$/.test(n)) return { id: 'thanks' };
+
+    const learned = smLearned()[n];
+    if (learned && INTENTS.some(i => i.id === learned)) return { id: learned };
+
+    const known = smKnown(raw);
+    if (known) return { id: known };
 
     const ds = parseDateQuery(ql);
     if (ds) return { id: 'date_query', param: ds };
@@ -2084,10 +2305,22 @@ function matchIntent(raw) {
         for (const k of i._rx) if (k.rx.test(n)) score += k.len;
         if (score > bestScore) { bestScore = score; best = i; }
     }
-    if (best && bestScore >= 5) return { id: best.id };
+    const find = n.match(/^(?:please )?(?:can you |could you )?(?:find|search(?: for)?|look(?:up| for)|any task(?:s)?(?: about| named| called| with)?)\s+(?:my |the |all )?(?:tasks? |todos? )?(?:about |named |called |with |containing |for |on |related to )?(.+)$/);
+    const ranked = smRank(raw);
+    const top = ranked[0];
+    const clear = top && top.score >= 0.8 && top.score - (ranked[1] ? ranked[1].score : 0) >= 0.08;
+    if (clear && !find) return { id: top.id };
 
-    const m = n.match(/^(?:please )?(?:can you |could you )?(?:find|search(?: for)?|look(?:up| for)|any task(?:s)?(?: about| named| called| with)?)\s+(?:my |the |all )?(?:tasks? |todos? )?(?:about |named |called |with |containing |for |on |related to )?(.+)$/);
-    if (m && m[1].length >= 2) return { id: 'search_fallback', param: m[1] };
+    const ask = () => ({ id: 'suggest', param: { raw, options: ranked.filter(r => r.score >= 0.25).slice(0, 4) } });
+    if (best && bestScore >= 5) {
+        // Keyword hit that the fuzzy ranking strongly disagrees with: confirm instead of guessing
+        const own = (ranked.find(r => r.id === best.id) || { score: 0 }).score;
+        if (top && top.id !== best.id && top.score >= 0.6 && top.score - own > 0.25) return ask();
+        return { id: best.id };
+    }
+    if (find && find[1].length >= 2) return { id: 'search_fallback', param: find[1] };
+    // Weak match: your own task names and tags win over a guess
+    if (top && top.score >= 0.4 && top.cover >= 0.5 && (top.score >= 0.65 || !dataSearchResponse(buildCtx(), raw))) return ask();
 
     return { id: 'out_of_scope', param: raw };
 }
@@ -3004,6 +3237,14 @@ chatInput.addEventListener('keydown', (e) => {
 
 // Delegated clicks: follow-up chips, library picks, task toggles
 document.addEventListener('click', (e) => {
+    const yesBtn = e.target.closest('[data-yes]');
+    if (yesBtn) {
+        const def = INTENTS.find(i => i.id === yesBtn.dataset.yes);
+        if (def) { smLearn(yesBtn.dataset.q, def.id); app.submitPrompt(def.text); }
+        return;
+    }
+    const noBtn = e.target.closest('[data-no]');
+    if (noBtn) { noBtn.parentElement.nextElementSibling.classList.remove('hidden'); return; }
     const promptBtn = e.target.closest('[data-prompt]');
     if (promptBtn) { app.submitPrompt(promptBtn.dataset.prompt); return; }
     const pickBtn = e.target.closest('[data-pick]');
